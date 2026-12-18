@@ -1,10 +1,14 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.8.0
+// @version      0.8.1
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
+// @homepageURL  https://github.com/HasHfr/tsu-renovate
+// @supportURL   https://github.com/HasHfr/tsu-renovate/issues
+// @updateURL    https://raw.githubusercontent.com/HasHfr/tsu-renovate/main/tsu-renovate.user.js
+// @downloadURL  https://raw.githubusercontent.com/HasHfr/tsu-renovate/main/tsu-renovate.user.js
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue

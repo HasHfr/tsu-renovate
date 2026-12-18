@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blocks a commit that changes the userscript without raising its @version,
+# since Violentmonkey only installs an update when the version goes up.
+f=tsu-renovate.user.js
+git diff --cached --quiet -- "$f" && exit 0
+git show ":$f" > /tmp/tsu-precommit.js && node --check /tmp/tsu-precommit.js || { echo "pre-commit: $f has a syntax error"; exit 1; }
+new=$(git show ":$f" | sed -n 's|^// @version *||p' | head -1)
+old=$(git show "HEAD:$f" 2>/dev/null | sed -n 's|^// @version *||p' | head -1)
+if [ -n "$old" ] && [ "$new" = "$old" ]; then
+  echo "pre-commit: $f changed but @version is still $old. Raise it so installed copies update."
+  exit 1
+fi
+exit 0
