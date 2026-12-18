@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.10.0
+// @version      0.11.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -245,6 +245,7 @@
   // Strings for the study, tasks, notes, chat, and grades features
   const STR2 = {
     en: {
+      packBtn: 'Offline copy', packTitle: 'Save an offline copy of this course', packWhat: 'One file with this course’s sections, your notes, exercise checklists and every file. It opens in Firefox with no internet, on a laptop or a phone.', packSize: 'It is about as big as the course files together. Use Wi-Fi on a phone.', packGo: 'Save offline copy', packListing: 'Collecting course files…', packReading: 'Saving files: {a} of {b}', packBuilding: 'Putting the offline copy together…', packDone: 'Offline copy saved. Open it from your downloads, no internet needed.', packSome: 'Offline copy saved without {n} files that couldn’t be downloaded.', packFail: 'Couldn’t make the offline copy. Check that you’re still logged in, then try again.', packLast: 'Last saved {t}.', packNew: '{n} new files since then', packAndroid: 'On Android, open it from Firefox’s Downloads list.', offTitle: 'Offline copy', offSaved: 'Saved {d}', offFilter: 'Filter materials', offNotes: 'Your notes', offOnline: 'Needs internet', offOpen: 'Open', offSave: 'Save to device', offBack: 'Back', offNoView: 'This file can’t be shown here. Save it to your device to open it with another app.', offTooBig: 'Too large to include. Open it online.', offMissing: 'Couldn’t be downloaded when this copy was made.', offPage: '{a} / {b}', offLoading: 'Opening…', offTicks: 'Ticks you make here stay in this copy only.', offEmpty: 'Nothing matches.', offFiles: '{n} files',
       fFiles: 'Search inside files', fsPartial: '{n} files searchable so far', fsContinue: 'Continue reading', fsTitle: 'Inside files', fsIntro: 'Search the text of the PDFs, slides and Word files in your courses. Each file is downloaded once and its text stays on this device.', fsStart: 'Read course files', fsUpdate: 'Check for new files', fsStatus: '{n} files searchable, updated {t}', fsSkipped: '{n} have no text to read (scanned or old formats)', fsListing: 'Looking for files in your courses…', fsRunning: 'Reading files: {a} of {b}', fsStop: 'Stop', fsStopped: 'Stopped. Everything read so far is searchable.', fsSlide: 'slide {n}', fsMorePages: '+{n} more', fsOpenAt: 'Open at page {n}', ckPdf: 'Reading text from PDFs',
       oldFormat: 'Older .{ext} files can’t be shown in the browser. Download it to open it.', pptNote: 'A simplified view: text, pictures and tables in place, without animations or exact fonts.', sheetMore: 'Showing the first {n} rows. Download the file to see the rest.', sheetEmpty: 'This sheet is empty.', slideN: 'Slide {n}',
       ckAfter: 'Skipped because “{name}” didn’t pass',
@@ -274,6 +275,7 @@
       newMaterials: '{n} new materials', unreadN: '{n} unread', continueWith: 'Continue where you left off', seeAll: 'See all', pickCourse: 'Course', length: 'Length',
     },
     ka: {
+      packBtn: 'ოფლაინ ასლი', packTitle: 'ამ კურსის ოფლაინ ასლის შენახვა', packWhat: 'ერთი ფაილი ამ კურსის განყოფილებებით, შენი ჩანაწერებით, სავარჯიშოების სიებით და ყველა ფაილით. იხსნება Firefox-ში ინტერნეტის გარეშე, ლეპტოპზეც და ტელეფონზეც.', packSize: 'დაახლოებით იმხელაა, რამხელაც კურსის ფაილები ერთად. ტელეფონზე Wi-Fi გამოიყენე.', packGo: 'ოფლაინ ასლის შენახვა', packListing: 'ვაგროვებ კურსის ფაილებს…', packReading: 'ფაილების შენახვა: {a} / {b}', packBuilding: 'ვაწყობ ოფლაინ ასლს…', packDone: 'ოფლაინ ასლი შენახულია. გახსენი ჩამოტვირთვებიდან, ინტერნეტი არ დაგჭირდება.', packSome: 'ოფლაინ ასლი შენახულია {n} ფაილის გარეშე, რომლებიც ვერ ჩამოიტვირთა.', packFail: 'ოფლაინ ასლი ვერ შეიქმნა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', packLast: 'ბოლოს შენახულია {t}.', packNew: 'მას შემდეგ {n} ახალი ფაილი', packAndroid: 'Android-ზე გახსენი Firefox-ის ჩამოტვირთვების სიიდან.', offTitle: 'ოფლაინ ასლი', offSaved: 'შენახულია {d}', offFilter: 'მასალების გაფილტვრა', offNotes: 'შენი ჩანაწერები', offOnline: 'საჭიროებს ინტერნეტს', offOpen: 'გახსნა', offSave: 'მოწყობილობაზე შენახვა', offBack: 'უკან', offNoView: 'ეს ფაილი აქ ვერ გამოჩნდება. შეინახე მოწყობილობაზე და გახსენი სხვა აპით.', offTooBig: 'ძალიან დიდია ჩასართავად. გახსენი ონლაინ.', offMissing: 'ასლის შექმნისას ვერ ჩამოიტვირთა.', offPage: '{a} / {b}', offLoading: 'იხსნება…', offTicks: 'აქ მონიშნული მხოლოდ ამ ასლში რჩება.', offEmpty: 'ვერაფერი მოიძებნა.', offFiles: '{n} ფაილი',
       fFiles: 'ფაილებში ძიება', fsPartial: 'ჯერჯერობით საძიებოა {n} ფაილი', fsContinue: 'კითხვის გაგრძელება', fsTitle: 'ფაილებში', fsIntro: 'მოძებნე ტექსტი შენი კურსების PDF-ებში, სლაიდებსა და Word ფაილებში. თითოეული ფაილი ერთხელ ჩამოიტვირთება და მისი ტექსტი ამ მოწყობილობაზე რჩება.', fsStart: 'კურსის ფაილების წაკითხვა', fsUpdate: 'ახალი ფაილების შემოწმება', fsStatus: 'საძიებოა {n} ფაილი, განახლდა {t}', fsSkipped: '{n} ფაილში წასაკითხი ტექსტი არ არის (დასკანერებული ან ძველი ფორმატი)', fsListing: 'ვეძებ ფაილებს შენს კურსებში…', fsRunning: 'ფაილების კითხვა: {a} / {b}', fsStop: 'შეჩერება', fsStopped: 'შეჩერდა. რაც უკვე წავიკითხე, საძიებოა.', fsSlide: 'სლაიდი {n}', fsMorePages: '+{n} სხვა', fsOpenAt: 'გახსნა {n} გვერდზე', ckPdf: 'PDF-დან ტექსტის წაკითხვა',
       oldFormat: 'ძველი .{ext} ფაილები ბრაუზერში ვერ გამოჩნდება. გასახსნელად ჩამოტვირთე.', pptNote: 'გამარტივებული ხედი: ტექსტი, სურათები და ცხრილები თავის ადგილას, ანიმაციებისა და ზუსტი შრიფტების გარეშე.', sheetMore: 'ნაჩვენებია პირველი {n} სტრიქონი. დანარჩენის სანახავად ჩამოტვირთე ფაილი.', sheetEmpty: 'ეს ფურცელი ცარიელია.', slideN: 'სლაიდი {n}',
       ckAfter: 'გამოტოვდა, რადგან „{name}“ ვერ შემოწმდა',
@@ -303,6 +305,7 @@
       newMaterials: '{n} ახალი მასალა', unreadN: '{n} წაუკითხავი', continueWith: 'განაგრძე იქიდან, სადაც გაჩერდი', seeAll: 'ყველა', pickCourse: 'კურსი', length: 'ხანგრძლივობა',
     },
     fr: {
+      packBtn: 'Copie hors ligne', packTitle: 'Enregistrer une copie hors ligne de ce cours', packWhat: 'Un seul fichier avec les sections du cours, vos notes, les listes d’exercices et tous les fichiers. Il s’ouvre dans Firefox sans internet, sur ordinateur ou téléphone.', packSize: 'Il pèse à peu près autant que les fichiers du cours réunis. Utilisez le Wi-Fi sur un téléphone.', packGo: 'Enregistrer la copie hors ligne', packListing: 'Récupération des fichiers du cours…', packReading: 'Enregistrement des fichiers : {a} sur {b}', packBuilding: 'Assemblage de la copie hors ligne…', packDone: 'Copie hors ligne enregistrée. Ouvrez-la depuis vos téléchargements, sans internet.', packSome: 'Copie hors ligne enregistrée sans {n} fichiers qui n’ont pas pu être téléchargés.', packFail: 'Impossible de créer la copie hors ligne. Vérifiez que vous êtes toujours connecté, puis réessayez.', packLast: 'Dernier enregistrement {t}.', packNew: '{n} nouveaux fichiers depuis', packAndroid: 'Sur Android, ouvrez-la depuis la liste des téléchargements de Firefox.', offTitle: 'Copie hors ligne', offSaved: 'Enregistrée le {d}', offFilter: 'Filtrer les supports', offNotes: 'Vos notes', offOnline: 'Nécessite internet', offOpen: 'Ouvrir', offSave: 'Enregistrer sur l’appareil', offBack: 'Retour', offNoView: 'Ce fichier ne peut pas s’afficher ici. Enregistrez-le sur l’appareil pour l’ouvrir avec une autre application.', offTooBig: 'Trop volumineux pour être inclus. Ouvrez-le en ligne.', offMissing: 'N’a pas pu être téléchargé lors de la création de cette copie.', offPage: '{a} / {b}', offLoading: 'Ouverture…', offTicks: 'Les cases cochées ici restent dans cette copie seulement.', offEmpty: 'Aucun résultat.', offFiles: '{n} fichiers',
       fFiles: 'Recherche dans les fichiers', fsPartial: '{n} fichiers consultables pour l’instant', fsContinue: 'Continuer la lecture', fsTitle: 'Dans les fichiers', fsIntro: 'Cherchez dans le texte des PDF, diapositives et fichiers Word de vos cours. Chaque fichier est téléchargé une fois et son texte reste sur cet appareil.', fsStart: 'Lire les fichiers des cours', fsUpdate: 'Chercher de nouveaux fichiers', fsStatus: '{n} fichiers consultables, mis à jour {t}', fsSkipped: '{n} sans texte lisible (numérisés ou anciens formats)', fsListing: 'Recherche des fichiers dans vos cours…', fsRunning: 'Lecture des fichiers : {a} sur {b}', fsStop: 'Arrêter', fsStopped: 'Arrêté. Tout ce qui a été lu est consultable.', fsSlide: 'diapo {n}', fsMorePages: '+{n} autres', fsOpenAt: 'Ouvrir à la page {n}', ckPdf: 'Lecture du texte des PDF',
       oldFormat: 'Les anciens fichiers .{ext} ne peuvent pas s’afficher dans le navigateur. Téléchargez-le pour l’ouvrir.', pptNote: 'Vue simplifiée : texte, images et tableaux à leur place, sans animations ni polices exactes.', sheetMore: 'Affichage des {n} premières lignes. Téléchargez le fichier pour voir la suite.', sheetEmpty: 'Cette feuille est vide.', slideN: 'Diapositive {n}',
       ckAfter: 'Ignoré car « {name} » n’a pas réussi',
@@ -332,6 +335,7 @@
       newMaterials: '{n} nouveaux supports', unreadN: '{n} non lus', continueWith: 'Reprendre là où vous en étiez', seeAll: 'Tout voir', pickCourse: 'Cours', length: 'Durée',
     },
     ru: {
+      packBtn: 'Офлайн-копия', packTitle: 'Сохранить офлайн-копию курса', packWhat: 'Один файл с разделами курса, вашими заметками, списками упражнений и всеми файлами. Открывается в Firefox без интернета, на ноутбуке или телефоне.', packSize: 'Он весит примерно как все файлы курса вместе. На телефоне используйте Wi-Fi.', packGo: 'Сохранить офлайн-копию', packListing: 'Собираю файлы курса…', packReading: 'Сохранение файлов: {a} из {b}', packBuilding: 'Собираю офлайн-копию…', packDone: 'Офлайн-копия сохранена. Откройте её из загрузок, интернет не нужен.', packSome: 'Офлайн-копия сохранена без {n} файлов, которые не удалось скачать.', packFail: 'Не удалось создать офлайн-копию. Проверьте, что вы всё ещё вошли, и попробуйте снова.', packLast: 'Последнее сохранение {t}.', packNew: 'с тех пор новых файлов: {n}', packAndroid: 'На Android откройте её из списка загрузок Firefox.', offTitle: 'Офлайн-копия', offSaved: 'Сохранено {d}', offFilter: 'Фильтр материалов', offNotes: 'Ваши заметки', offOnline: 'Нужен интернет', offOpen: 'Открыть', offSave: 'Сохранить на устройство', offBack: 'Назад', offNoView: 'Этот файл нельзя показать здесь. Сохраните его на устройство, чтобы открыть в другом приложении.', offTooBig: 'Слишком большой, чтобы включить. Откройте онлайн.', offMissing: 'Не удалось скачать при создании этой копии.', offPage: '{a} / {b}', offLoading: 'Открываю…', offTicks: 'Отметки, сделанные здесь, остаются только в этой копии.', offEmpty: 'Ничего не найдено.', offFiles: 'файлов: {n}',
       fFiles: 'Поиск внутри файлов', fsPartial: 'Пока доступно для поиска файлов: {n}', fsContinue: 'Продолжить чтение', fsTitle: 'Внутри файлов', fsIntro: 'Ищите по тексту PDF, слайдов и файлов Word в ваших курсах. Каждый файл скачивается один раз, а его текст хранится на этом устройстве.', fsStart: 'Прочитать файлы курсов', fsUpdate: 'Проверить новые файлы', fsStatus: 'Доступно для поиска файлов: {n}, обновлено {t}', fsSkipped: 'Без текста для чтения: {n} (сканы или старые форматы)', fsListing: 'Ищу файлы в ваших курсах…', fsRunning: 'Чтение файлов: {a} из {b}', fsStop: 'Остановить', fsStopped: 'Остановлено. Всё прочитанное доступно для поиска.', fsSlide: 'слайд {n}', fsMorePages: 'ещё {n}', fsOpenAt: 'Открыть на странице {n}', ckPdf: 'Чтение текста из PDF',
       oldFormat: 'Старые файлы .{ext} нельзя показать в браузере. Скачайте файл, чтобы открыть его.', pptNote: 'Упрощённый вид: текст, картинки и таблицы на своих местах, без анимаций и точных шрифтов.', sheetMore: 'Показаны первые {n} строк. Скачайте файл, чтобы увидеть остальное.', sheetEmpty: 'Этот лист пуст.', slideN: 'Слайд {n}',
       ckAfter: 'Пропущено, так как «{name}» не прошло',
@@ -1179,6 +1183,14 @@
   .t-ck.fail .t-ck-st{color:#F08C8C;}
   .t-ck .t-icon-btn[hidden]{display:none;}
   @media (max-width:760px){ .t-ck .t-ck-st{display:none;} }
+
+  /* Offline copy */
+  .t-pack-n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--on-acc, #111);font-size:11px;font-weight:700;display:inline-grid;place-items:center;}
+  .t-pack-n[hidden]{display:none;}
+  .t-pack-pop{width:min(360px, calc(100vw - 24px));}
+  .t-pack-pop p{margin:0 0 10px;line-height:1.5;font-size:14px;}
+  .t-pack-pop .t-h3{margin:0 0 10px;font-size:16px;}
+  .t-pack-new{color:var(--acc);font-weight:600;}
 
   /* Search inside files */
   .t-fs{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:-8px 0 28px;}
@@ -2343,6 +2355,7 @@
     tools.append(
       h('button', { class: 't-btn primary', 'data-act': 'dlall' }, icon('download'), t('downloadAll')),
       h('button', { class: 't-btn', onclick: toggleNotes }, icon('note'), t('notes')),
+      HAS_LIBS ? h('button', { class: 't-btn', 'data-act': 'pack', disabled: true }, icon('download'), t('packBtn'), h('span', { class: 't-pack-n', hidden: true })) : null,
       h('button', { class: 't-btn', 'aria-pressed': pinned ? 'true' : 'false', onclick: (e) => {
         const b = e.currentTarget; const on = !pins.has(id);
         on ? pins.add(id) : pins.delete(id); persist.pins();
@@ -2366,6 +2379,15 @@
           const items = data.sections.filter((s) => !s.unavailable).flatMap((s) => s.items.map((it) => Object.assign({ _prefix: safeName(tidy(s.name)) + '/' }, it)));
           downloadItems(items, courseName(c));
         };
+        const pb = tools.querySelector('[data-act="pack"]');
+        if (pb) {
+          pb.disabled = false;
+          pb.onclick = (e) => packDialog(e.currentTarget, id, data, c);
+          const fresh = packNewCount(id, data);
+          const nEl = pb.querySelector('.t-pack-n');
+          nEl.textContent = fresh; nEl.hidden = !fresh;
+          if (fresh) pb.title = t('packNew', { n: fresh });
+        }
       }).catch(() => { if (!stale(tok)) content.replaceChildren(errorBox(() => load(true))); });
     };
     // Show cache instantly, then refresh
@@ -3206,6 +3228,365 @@
     }
   }
 
+
+
+  /* ------------------------------------------------------------------ *
+   * Offline course pack: one .html file with the course's sections,
+   * notes, exercises and files, plus a PDF reader. It needs no internet
+   * (the dashboard itself can't run offline, so this is a separate page).
+   * ------------------------------------------------------------------ */
+  const PACK_MAX_FILE = 80 * 1024 * 1024;
+  const packs = store.get('packs', {}); // courseId -> { t, ids: [cmid] }
+  const packOff = ['offTitle', 'offSaved', 'offFilter', 'offNotes', 'offOnline', 'offOpen', 'offSave', 'offBack', 'offNoView', 'offTooBig',
+    'offMissing', 'offPage', 'offLoading', 'offTicks', 'offEmpty', 'offFiles', 'exPage', 'link', 'folder', 'page', 'forum', 'assign', 'quiz', 'workshop', 'file'];
+  const packFileIds = (data) => data.sections.filter((s) => !s.unavailable).flatMap((s) => s.items)
+    .filter((it) => it.mod === 'resource' || it.mod === 'folder').map((it) => it.id);
+  const packNewCount = (id, data) => { const p = packs[id]; if (!p) return 0; const had = new Set(p.ids); return packFileIds(data).filter((x) => !had.has(x)).length; };
+  function b64(bytes) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(String(fr.result).slice(String(fr.result).indexOf(',') + 1));
+      fr.onerror = () => rej(fr.error);
+      fr.readAsDataURL(new Blob([bytes]));
+    });
+  }
+  const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
+    txt: 'text/plain', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', doc: 'application/msword', ppt: 'application/vnd.ms-powerpoint', xls: 'application/vnd.ms-excel', zip: 'application/zip' };
+
+  async function buildPack(id, data, c) {
+    const p = progressToast(t('packListing'));
+    try {
+      const secs = data.sections.filter((s) => !s.unavailable);
+      const owners = secs.flatMap((s) => s.items).filter((it) => it.mod === 'resource' || it.mod === 'folder');
+      const listed = await pool(owners, 3, (it) => resolveItem(it, ''));
+      const jobs = [];
+      listed.forEach((r, i) => (Array.isArray(r) ? r : []).forEach((e) => jobs.push({ owner: owners[i].id, e })));
+      // Files go into the page one by one, as small Blobs, so a big course never sits in memory as one string
+      const parts = [];
+      let failed = 0, n = 0;
+      await pool(jobs, 3, async (j) => {
+        try {
+          const f = await fetchFile(j.e);
+          const name = (j.e.name || f.path.split('/').pop() || 'file').split('/').pop();
+          if (f.data.length > PACK_MAX_FILE) { j.meta = { name, size: f.data.length, st: 'big', url: f.url }; return; }
+          const ext = (name.split('.').pop() || '').toLowerCase();
+          const fid = 'f' + (n++);
+          j.meta = { id: fid, name, size: f.data.length, mime: MIME[ext] || 'application/octet-stream', st: 'ok' };
+          parts.push(new Blob(['<script type="text/plain" id="' + fid + '">', await b64(f.data), '</script>\n']));
+        } catch (e) { failed++; j.meta = { name: j.e.name || '', st: 'missing' }; }
+      }, (d, total) => p.set(t('packReading', { a: d, b: total }), d / Math.max(1, total)));
+      p.set(t('packBuilding'), 1);
+      const filesOf = {};
+      jobs.forEach((j) => { (filesOf[j.owner] = filesOf[j.owner] || []).push(j.meta); });
+      const strings = {};
+      packOff.forEach((k) => { strings[k] = t(k); });
+      const packEx = {};
+      const pack = {
+        v: 1, lang: LANG, s: strings, accent: settings.accent || '#9AA8FF', saved: NOW(),
+        course: { id, name: courseName(c), full: tidy(c.fullname || data.title || ''), url: ROOT + '/course/view.php?id=' + id },
+        notes: notes[id] || '', exDone: packEx,
+        sections: secs.map((s) => ({ name: tidy(s.name), items: s.items.map((it) => {
+          const o = { id: it.id, mod: it.mod, name: it.name || '', ftype: it.ftype || '' };
+          if (it.text) o.text = it.text;
+          if (it.desc) o.desc = it.desc;
+          if (it.ex) o.ex = it.ex;
+          if (it.url && it.mod !== 'label') o.url = it.url;
+          if (filesOf[it.id]) o.files = filesOf[it.id];
+          if (itemNotes[it.id] && itemNotes[it.id].x) o.note = itemNotes[it.id].x;
+          if (exDone[it.id]) packEx[it.id] = exDone[it.id];
+          return o;
+        }) })),
+      };
+      // Libraries as base64, so no "</script>" inside them can end the tag early
+      const lib = async (name) => b64(new TextEncoder().encode(GM_getResourceText(name) || ''));
+      const json = JSON.stringify(pack).replace(/</g, '\\u003c');
+      const esc = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      const blob = new Blob([
+        '<!DOCTYPE html>\n<html lang="', esc(pack.lang), '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+        '<meta name="color-scheme" content="dark"><title>', esc(pack.course.name), ' · ', esc(t('offTitle')), '</title><style>', PACK_CSS, '</style></head>\n<body><div id="app"></div>\n',
+        '<script type="application/json" id="pack-data">', json, '</script>\n',
+        '<script type="text/plain" id="lib-pdf">', await lib('pdfjs'), '</script>\n',
+        '<script type="text/plain" id="lib-pdfw">', await lib('pdfworker'), '</script>\n',
+        ...parts,
+        '<script>(', packMain.toString(), ')();</script>\n</body></html>\n',
+      ], { type: 'text/html' });
+      const d0 = new Date();
+      const day = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+      saveBlob(blob, safeName(courseName(c)) + ' (' + t('offTitle') + ' ' + day + ').html');
+      packs[id] = { t: NOW(), ids: packFileIds(data) };
+      store.set('packs', packs);
+      p.done(failed ? t('packSome', { n: failed }) : t('packDone'));
+    } catch (e) {
+      console.warn('[tsu] offline copy failed', e);
+      p.done(t('packFail'));
+    }
+  }
+
+  function packDialog(anchor, id, data, c) {
+    const old = document.querySelector('.t-pop');
+    if (old) { old.remove(); return; }
+    const p = packs[id];
+    const fresh = packNewCount(id, data);
+    const pop = h('div', { class: 't-pop t-pack-pop', role: 'dialog', 'aria-label': t('packTitle') },
+      h('h3', { class: 't-h3' }, t('packTitle')),
+      h('p', null, t('packWhat')),
+      h('p', { class: 't-muted' }, t('packSize'), ' ', /Android/i.test(navigator.userAgent) ? t('packAndroid') : ''),
+      p ? h('p', { class: 't-muted' }, t('packLast', { t: fmtRel(p.t) }), fresh ? h('b', { class: 't-pack-new' }, ' ' + t('packNew', { n: fresh })) : null) : null,
+      h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } },
+        h('button', { class: 't-btn primary', onclick: () => { pop.remove(); buildPack(id, data, c); } }, icon('download'), t('packGo'))));
+    const rect = anchor.getBoundingClientRect();
+    pop.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+    pop.style.left = Math.max(12, Math.min(rect.left + window.scrollX - 120, window.innerWidth - 372)) + 'px';
+    document.getElementById('tsu').appendChild(pop);
+    setTimeout(() => document.addEventListener('mousedown', function off(e) { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('mousedown', off); } }), 0);
+  }
+
+  const PACK_CSS = `
+:root{--bg:#14161c;--panel:#1b1e26;--raise:#232733;--line:#2c313d;--text:#e9ebf0;--muted:#a3a9b6;--faint:#6f7684;--acc:#9AA8FF;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Georgian",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+.head h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.head p{margin:0;color:var(--muted);font-size:14px}
+.filter{display:block;width:100%;margin:24px 0 8px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 14px;font:inherit}
+.notes{margin:24px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.notes h2,.sec h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.notes pre{margin:0;white-space:pre-wrap;font:inherit;color:var(--text)}
+.sec{margin-top:32px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.badge{flex:none;min-width:40px;height:22px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--tc)}
+.main{flex:1;min-width:0}
+.title{display:block;font-weight:500;overflow-wrap:anywhere}
+button.title{text-align:left;padding:0}
+button.title:hover{text-decoration:underline}
+.sub{display:block;color:var(--muted);font-size:13px;white-space:pre-line;margin-top:2px}
+.label{white-space:pre-line;color:var(--muted);font-size:14px;padding:10px 4px;border-top:1px solid var(--line)}
+.files{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.files button{text-align:left;color:var(--acc);font-size:14px;padding:2px 0}
+.dim{color:var(--faint);font-size:13px}
+.note{display:block;margin-top:6px;padding:8px 10px;border-left:2px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0;font-size:13px;white-space:pre-wrap}
+.ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ex .pg{font-size:12px;color:var(--muted);margin-right:2px}
+.ex button{min-width:34px;height:30px;padding:0 8px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.ex button[aria-pressed=true]{background:var(--acc);color:#111;box-shadow:none;text-decoration:line-through}
+.viewer{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10}
+.vbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.vbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.vbar button{height:36px;min-width:36px;padding:0 10px;border-radius:8px}
+.vbar button:hover{background:var(--raise)}
+.vbar .pgn{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vbody{flex:1;min-height:0;overflow:auto}
+.pages{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+.slot{background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:none}
+.slot canvas{display:block;width:100%;height:100%}
+.vimg{display:grid;place-items:center;padding:16px}.vimg img{max-width:100%}
+.msg{padding:32px 20px;color:var(--muted);max-width:560px}
+.save{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--acc);color:#111;font-weight:600;margin-top:12px}
+iframe.pdf{flex:1;border:0;width:100%;background:#fff}
+`;
+
+  /* The pack's own script. It runs inside the saved file, so it uses nothing from the dashboard. */
+  function packMain() {
+    const D = JSON.parse(document.getElementById('pack-data').textContent);
+    const T = (k, v) => (D.s[k] || k).replace(/\{(\w+)\}/g, (_, x) => (v && v[x] != null ? v[x] : ''));
+    document.documentElement.style.setProperty('--acc', D.accent);
+    const h = (tag, attrs, ...kids) => {
+      const el = document.createElement(tag);
+      Object.entries(attrs || {}).forEach(([k, v]) => {
+        if (v == null || v === false) return;
+        if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else if (k === 'style') Object.assign(el.style, v);
+        else el.setAttribute(k, v === true ? '' : v);
+      });
+      kids.flat(Infinity).forEach((x) => { if (x != null && x !== false) el.append(x instanceof Node ? x : String(x)); });
+      return el;
+    };
+    const norm = (x) => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const fmtSize = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+    const bytesOf = async (id) => {
+      const b = document.getElementById(id).textContent;
+      try { return new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + b)).arrayBuffer()); } catch (e) {
+        const s = atob(b); const out = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+        return out;
+      }
+    };
+    // Exercise ticks start from the dashboard's and then live in this file's storage
+    const exKey = 'tsu-pack-ex-' + D.course.id;
+    let ex = D.exDone;
+    try { const saved = JSON.parse(localStorage.getItem(exKey) || 'null'); if (saved && saved.saved === D.saved) ex = saved.ex; } catch (e) { /* storage may be off for local files */ }
+    const saveEx = () => { try { localStorage.setItem(exKey, JSON.stringify({ saved: D.saved, ex })); } catch (e) { /* ignore */ } };
+
+    const TYPE = { pdf: ['PDF', '#EE8B8B'], powerpoint: ['PPT', '#E8A56B'], document: ['DOC', '#7CA8F0'], spreadsheet: ['XLS', '#7FC79A'], archive: ['ZIP', '#C3A3F0'],
+      image: ['IMG', '#7CC4E8'], video: ['VID', '#EE9AB0'], audio: ['AUD', '#EE9AB0'], text: ['TXT', '#A0A6B3'] };
+    const MODS = { url: ['URL', '#7CC4E8', 'link'], folder: ['DIR', '#E8B86B', 'folder'], page: ['PAGE', '#A0A6B3', 'page'], forum: ['FRM', '#8FC9A3', 'forum'],
+      assign: ['TASK', '#E89A7A', 'assign'], quiz: ['QUIZ', '#C3A3F0', 'quiz'], workshop: ['WKS', '#E89A7A', 'workshop'] };
+    const badge = (it) => {
+      const [label, color] = it.mod === 'resource' ? (TYPE[it.ftype] || ['FILE', '#A0A6B3']) : (MODS[it.mod] || [it.mod.slice(0, 4).toUpperCase(), '#A0A6B3']);
+      const b = h('span', { class: 'badge' }, label);
+      b.style.setProperty('--tc', color);
+      return b;
+    };
+
+    let pdfP = null;
+    const pdfjs = () => {
+      if (!pdfP) {
+        pdfP = (async () => {
+          const lib = await import(URL.createObjectURL(new Blob([await bytesOf('lib-pdf')], { type: 'text/javascript' })));
+          lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await bytesOf('lib-pdfw')], { type: 'text/javascript' }));
+          return lib;
+        })();
+        pdfP.catch(() => { pdfP = null; });
+      }
+      return pdfP;
+    };
+
+    function openFile(f) {
+      const body = h('div', { class: 'vbody' }, h('p', { class: 'msg' }, T('offLoading')));
+      const pg = h('span', { class: 'pgn' });
+      const zoomBtns = h('span', { hidden: true }, h('button', { 'aria-label': '−', onclick: () => zoom(-1) }, '−'), h('button', { 'aria-label': '+', onclick: () => zoom(1) }, '+'));
+      let url = null, zoom = () => {}, cleanup = () => {};
+      const close = () => { cleanup(); if (url) URL.revokeObjectURL(url); v.remove(); document.removeEventListener('keydown', esc); };
+      const esc = (e) => { if (e.key === 'Escape') close(); };
+      const saveBtn = h('button', { onclick: () => save() }, '⤓ ', T('offSave'));
+      const v = h('div', { class: 'viewer', role: 'dialog', 'aria-label': f.name },
+        h('div', { class: 'vbar' }, h('button', { onclick: close, 'aria-label': T('offBack') }, '←'), h('b', null, f.name), pg, zoomBtns, saveBtn), body);
+      document.body.append(v);
+      document.addEventListener('keydown', esc);
+      let bytes = null;
+      const save = () => {
+        if (!bytes) return;
+        const a = h('a', { href: url || (url = URL.createObjectURL(new Blob([bytes], { type: f.mime }))), download: f.name });
+        document.body.append(a); a.click(); a.remove();
+      };
+      (async () => {
+        bytes = await bytesOf(f.id);
+        if (/^image\//.test(f.mime)) {
+          url = URL.createObjectURL(new Blob([bytes], { type: f.mime }));
+          body.replaceChildren(h('div', { class: 'vimg' }, h('img', { src: url, alt: f.name })));
+        } else if (f.mime === 'application/pdf') {
+          try { await showPdf(); } catch (e) {
+            // No pdf.js here: try the browser's own PDF viewer
+            url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            body.replaceWith(h('iframe', { class: 'pdf', src: url, title: f.name }));
+          }
+        } else {
+          body.replaceChildren(h('div', { class: 'msg' }, h('p', null, T('offNoView')), h('button', { class: 'save', onclick: save }, T('offSave'))));
+        }
+      })();
+
+      async function showPdf() {
+        const lib = await pdfjs();
+        const task = lib.getDocument({ data: bytes.slice(), isEvalSupported: false });
+        const doc = await task.promise;
+        cleanup = () => task.destroy();
+        const pages = h('div', { class: 'pages' });
+        body.replaceChildren(pages);
+        zoomBtns.hidden = false;
+        let z = 1;
+        const first = (await doc.getPage(1)).getViewport({ scale: 1 });
+        const slots = [];
+        const width = () => Math.min(body.clientWidth - 24, 1000) * z;
+        for (let i = 1; i <= doc.numPages; i++) {
+          const s = h('div', { class: 'slot', 'data-n': i });
+          s.style.width = width() + 'px';
+          s.style.aspectRatio = first.width + ' / ' + first.height;
+          slots.push(s);
+          pages.append(s);
+        }
+        const drawn = new Map();
+        const draw = async (s) => {
+          const n = +s.dataset.n;
+          if (drawn.has(n)) return;
+          drawn.set(n, true);
+          const page = await doc.getPage(n);
+          const vp0 = page.getViewport({ scale: 1 });
+          s.style.aspectRatio = vp0.width + ' / ' + vp0.height;
+          const w = width(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const vp = page.getViewport({ scale: (w / vp0.width) * dpr });
+          const cv = h('canvas', { width: Math.floor(vp.width), height: Math.floor(vp.height) });
+          await page.render({ canvasContext: cv.getContext('2d'), viewport: vp, canvas: cv }).promise.catch(() => {});
+          if (drawn.get(n)) s.replaceChildren(cv);
+        };
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting) draw(e.target);
+          else if (drawn.has(+e.target.dataset.n)) { drawn.delete(+e.target.dataset.n); e.target.replaceChildren(); }
+        }), { root: body, rootMargin: '1500px 0px' });
+        slots.forEach((s) => io.observe(s));
+        const upd = () => {
+          const top = body.getBoundingClientRect().top + body.clientHeight / 3;
+          const cur = slots.find((s) => s.getBoundingClientRect().bottom > top) || slots[0];
+          pg.textContent = T('offPage', { a: cur.dataset.n, b: doc.numPages });
+        };
+        body.addEventListener('scroll', upd, { passive: true });
+        upd();
+        zoom = (d) => {
+          const keep = body.scrollTop / Math.max(1, body.scrollHeight);
+          z = Math.max(0.5, Math.min(3, z + d * 0.25));
+          drawn.clear();
+          slots.forEach((s) => { s.style.width = width() + 'px'; s.replaceChildren(); io.unobserve(s); io.observe(s); });
+          body.scrollTop = keep * body.scrollHeight;
+        };
+      }
+    }
+
+    // Course page
+    const app = document.getElementById('app');
+    const list = h('div');
+    const filter = h('input', { class: 'filter', type: 'search', placeholder: T('offFilter'), 'aria-label': T('offFilter') });
+    const total = D.sections.reduce((n, s) => n + s.items.reduce((m, it) => m + (it.files ? it.files.filter((f) => f.st === 'ok').length : 0), 0), 0);
+    app.append(h('div', { class: 'wrap' },
+      h('div', { class: 'head' }, h('h1', null, D.course.name),
+        h('p', null, T('offTitle'), '. ', T('offSaved', { d: new Date(D.saved * 1000).toLocaleString(D.lang) }), '. ', T('offFiles', { n: total }), '. ',
+          h('a', { href: D.course.url }, D.course.full || D.course.name))),
+      D.notes ? h('section', { class: 'notes' }, h('h2', null, T('offNotes')), h('pre', null, D.notes)) : null,
+      filter, list));
+
+    const fileList = (it) => h('div', { class: 'files' }, it.files.map((f) => (f.st === 'ok'
+      ? h('button', { onclick: () => openFile(f) }, f.name, h('span', { class: 'dim' }, ' · ' + fmtSize(f.size)))
+      : h('span', { class: 'dim' }, f.name ? f.name + ': ' : '', f.st === 'big' ? T('offTooBig') : T('offMissing')))));
+    const exChips = (it) => h('div', { class: 'ex' }, it.ex.map((x) => [
+      x.p ? h('span', { class: 'pg' }, T('exPage', { n: x.p })) : null,
+      x.n.map((n) => {
+        const key = x.p + ':' + n;
+        const on = (ex[it.id] || []).includes(key);
+        return h('button', { 'aria-pressed': on ? 'true' : 'false', title: T('offTicks'), onclick: (e) => {
+          const set = new Set(ex[it.id] || []);
+          const now = !set.has(key);
+          now ? set.add(key) : set.delete(key);
+          ex = Object.assign({}, ex, { [it.id]: [...set] });
+          e.currentTarget.setAttribute('aria-pressed', now ? 'true' : 'false');
+          saveEx();
+        } }, n);
+      }),
+    ]));
+    const row = (it) => {
+      if (it.mod === 'label') return it.text ? h('div', { class: 'label' }, it.text) : null;
+      const single = it.mod === 'resource' && it.files && it.files.length === 1 && it.files[0].st === 'ok';
+      const kind = MODS[it.mod] ? T(MODS[it.mod][2]) : '';
+      return h('div', { class: 'row' }, badge(it), h('div', { class: 'main' },
+        single ? h('button', { class: 'title', onclick: () => openFile(it.files[0]) }, it.name)
+          : it.url && !it.files ? h('a', { class: 'title', href: it.url, target: '_blank', rel: 'noopener' }, it.name) : h('span', { class: 'title' }, it.name),
+        it.desc && !it.ex ? h('span', { class: 'sub' }, it.desc) : null,
+        it.ex ? exChips(it) : null,
+        it.files && !single ? fileList(it) : null,
+        !it.files && it.mod !== 'resource' ? h('span', { class: 'dim' }, kind ? kind + ' · ' : '', T('offOnline')) : null,
+        it.note ? h('span', { class: 'note' }, it.note) : null));
+    };
+    const draw = () => {
+      const q = norm(filter.value.trim());
+      const match = (it) => !q || norm([it.name, it.text, it.desc, it.note, ...(it.files || []).map((f) => f.name)].join(' ')).includes(q);
+      const secs = D.sections.map((s) => ({ s, items: s.items.filter(match) })).filter((x) => x.items.length || (!q && x.s.name));
+      list.replaceChildren(...(secs.length ? secs.map(({ s, items }) => h('section', { class: 'sec' }, h('h2', null, s.name), items.map(row)))
+        : [h('p', { class: 'dim', style: { marginTop: '24px' } }, T('offEmpty'))]));
+    };
+    filter.addEventListener('input', draw);
+    draw();
+  }
 
   /* ------------------------------------------------------------------ *
    * Search inside files. Text of course PDFs, slides and Word files is
@@ -5251,7 +5632,7 @@
   function resetAll() {
     if (!confirm(t('resetConfirm'))) return;
     ['settings', 'pins', 'hiddenCourses', 'notes', 'courseMeta', 'seen', 'gone', 'recentSearches', 'coursesList', 'lastBgCheck',
-      'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast'].forEach(store.del);
+      'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast', 'packs'].forEach(store.del);
       if (typeof indexedDB !== 'undefined') fsClear().catch(() => {});
     store.get('cachedCourses', []).forEach((id) => store.del(cacheKey(id)));
     store.del('cachedCourses');

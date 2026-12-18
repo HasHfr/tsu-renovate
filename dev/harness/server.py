@@ -14,6 +14,7 @@ Useful extra addresses:
 
 Sample files: set SAMPLES to a folder of .pdf/.docx/.xlsx/.pptx files (kept outside the
 repository). They show up in an extra "Sample files" section of the course page.
+SAVE_DIR=<folder> lets a test POST a file to /__save/<name> (used to check offline copies).
 @resource libraries are downloaded once into dev/harness/.cache (not committed).
 """
 import http.server, json, os, re, sys, time, urllib.parse, urllib.request
@@ -254,6 +255,21 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         n = int(self.headers.get('Content-Length', 0))
+        if self.path.startswith('/__save/'):
+            # Dev only: lets a test write a downloaded file (an offline copy) into SAVE_DIR
+            folder = os.environ.get('SAVE_DIR')
+            name = os.path.basename(urllib.parse.unquote(self.path[8:]))
+            if not folder or not name:
+                return self.send(403, 'set SAVE_DIR')
+            with open(os.path.join(folder, name), 'wb') as f:
+                left = n
+                while left:
+                    chunk = self.rfile.read(min(left, 1 << 20))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    left -= len(chunk)
+            return self.send(200, 'saved')
         body = json.loads(self.rfile.read(n))
         m = body[0]['methodname']
         reply = lambda data: self.send(200, json.dumps([{'error': False, 'data': data}]), 'application/json')
