@@ -1,0 +1,4801 @@
+// ==UserScript==
+// @name         TSU e-learning, renovated
+// @namespace    tsu-renovate
+// @version      0.8.0
+// @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
+// @match        https://e-learning.tsu.ge/*
+// @run-at       document-start
+// @noframes
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_deleteValue
+// @grant        GM_xmlhttpRequest
+// @connect      e-learning.tsu.ge
+// @require      https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  const ROOT = location.origin;
+  const NOW = () => Math.floor(Date.now() / 1000);
+
+  /* ------------------------------------------------------------------ *
+   * Storage
+   * ------------------------------------------------------------------ */
+  const DEFAULTS = {
+    variant: 'minimal',      // minimal | lively
+    theme: 'slate',          // slate | midnight | paper
+    accent: '#9AA8FF',
+    textSize: 'medium',      // small | medium | large
+    density: 'comfortable',  // comfortable | compact
+    corners: 'soft',         // soft | square
+    lang: 'auto',            // auto | ka | en | fr | ru
+    showUnavailable: false,
+    tidyNames: true,
+    bgCheckHours: 6,         // 0 = off
+    restyleOther: true,
+    features: { tasks: true, news: true, preview: true, itemNotes: true, chat: true, grades: true, study: true, exercises: true },
+  };
+  const store = {
+    get(k, d) { try { const v = GM_getValue(k); return v === undefined ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { GM_setValue(k, v); } catch (e) { /* ignore */ } },
+    del(k) { try { GM_deleteValue(k); } catch (e) { /* ignore */ } },
+  };
+  const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+  settings.features = Object.assign({}, DEFAULTS.features, settings.features || {});
+  const saveSettings = () => store.set('settings', settings);
+  const feat = (f) => settings.features[f] !== false;
+
+  // Small persistent maps
+  const pins = new Set(store.get('pins', []));
+  const hiddenCourses = new Set(store.get('hiddenCourses', []));
+  const notes = store.get('notes', {});            // courseId -> text
+  const courseMeta = store.get('courseMeta', {});  // courseId -> {color, nick}
+  const seen = store.get('seen', {});              // courseId -> [cmid]
+  const gone = store.get('gone', {});              // courseId -> [{id,name,section,when}]
+  const recentSearches = store.get('recentSearches', []);
+  const opened = store.get('opened', {});         // courseId -> [cmid] the user actually opened
+  const persist = {
+    pins: () => store.set('pins', [...pins]),
+    hidden: () => store.set('hiddenCourses', [...hiddenCourses]),
+    notes: () => store.set('notes', notes),
+    meta: () => store.set('courseMeta', courseMeta),
+    seen: () => store.set('seen', seen),
+    gone: () => store.set('gone', gone),
+    recent: () => store.set('recentSearches', recentSearches.slice(0, 8)),
+    opened: () => store.set('opened', opened),
+  };
+  // Course content cache: one key per course so writes stay small
+  const cacheKey = (id) => 'course:' + id;
+  const getCached = (id) => store.get(cacheKey(id), null);
+  const setCached = (id, data) => {
+    store.set(cacheKey(id), data);
+    const idx = new Set(store.get('cachedCourses', []));
+    idx.add(id); store.set('cachedCourses', [...idx]);
+  };
+
+  /* ------------------------------------------------------------------ *
+   * i18n
+   * ------------------------------------------------------------------ */
+  const STR = {
+    en: {
+      home: 'Home', courses: 'Courses', search: 'Search', inbox: 'Inbox', settings: 'Settings',
+      greetMorning: 'Good morning, {n}', greetDay: 'Hello, {n}', greetEvening: 'Good evening, {n}',
+      dueSoon: 'Next two weeks', nothingDue: 'Nothing due in the next two weeks.', overdue: 'Overdue',
+      today: 'Today', tomorrow: 'Tomorrow',
+      yourCourses: 'Your courses', allCourses: 'All', pinned: 'Pinned', hiddenByYou: 'Hidden',
+      newCount: '{n} new', noCourses: 'No courses here.', noHidden: 'Courses you hide as outdated show up here.',
+      pin: 'Pin', unpin: 'Unpin', hide: 'Hide as outdated', unhide: 'Show again',
+      openMoodle: 'Open in Moodle', downloadAll: 'Download all', downloadSection: 'Download section', download: 'Download',
+      notes: 'Notes', notesPh: 'Write anything about this course. It saves automatically and stays on this device.', saved: 'Saved',
+      announcements: 'Announcements', noAnnouncements: 'No announcements yet.', moreInMoodle: 'See all in Moodle',
+      unavailable: 'Not available yet ({n})', unavailableHint: 'Your teacher has hidden or restricted these sections.',
+      removed: 'Removed since your last visit', removedHint: 'These were in the course before and are gone now. The links may no longer work.', dismiss: 'Dismiss',
+      markAllSeen: 'Mark all as seen', newBadge: 'New',
+      searchPh: 'Search courses, files, and notes', recent: 'Recent searches',
+      indexAge: 'Search covers {n} courses, updated {t}.', indexNone: 'No courses indexed yet.', refreshIndex: 'Update index',
+      indexing: 'Updating index… {a} of {b}', noResults: 'No matches for “{q}”.',
+      notifications: 'Notifications', messages: 'Messages', markAllRead: 'Mark all as read',
+      noNotifications: 'You’re all caught up.', noMessages: 'No conversations yet.', openMessages: 'Open messages',
+      appearance: 'Appearance', theme: 'Theme', themeSlate: 'Slate', themeMidnight: 'Midnight', themePaper: 'Paper',
+      accent: 'Accent color', custom: 'Custom', textSize: 'Text size', small: 'Small', medium: 'Medium', large: 'Large',
+      density: 'Density', comfortable: 'Comfortable', compact: 'Compact', corners: 'Corners', soft: 'Rounded', square: 'Square',
+      language: 'Interface language', langAuto: 'Same as Moodle', langHint: 'Changes this interface only, not Moodle’s own pages.',
+      materials: 'Materials', showUnavailable: 'Show sections that aren’t available', tidyNames: 'Tidy course names (replace underscores with spaces)',
+      bgCheck: 'Check courses for new materials', off: 'Off', everyH: 'Every {n} hours',
+      otherPages: 'Other Moodle pages', restyle: 'Use the dark style on assignment, forum, and other pages',
+      data: 'Your data', exportData: 'Export', importData: 'Import', reset: 'Reset everything',
+      resetConfirm: 'Reset all settings, notes, pins, and course colors?', importDone: 'Imported. Reloading…', importFail: 'That file isn’t a valid export.',
+      classic: 'Original Moodle', classicHint: 'Opens Moodle’s own dashboard for this tab. Reload to come back.',
+      courseSettings: 'Course options', nickname: 'Display name', color: 'Color', resetName: 'Use original',
+      loading: 'Loading…', error: 'Couldn’t load this. Check that you’re still logged in, then try again.', retry: 'Try again',
+      downloading: 'Downloading {a} of {b}', zipping: 'Packing zip…', downloadDone: 'Downloaded {n} files',
+      downloadFail: '{n} files couldn’t be downloaded', nothingToDownload: 'No downloadable files here.',
+      link: 'Link', page: 'Page', forum: 'Forum', assign: 'Assignment', quiz: 'Quiz', workshop: 'Workshop', folder: 'Folder', file: 'File',
+      checking: 'Checking courses for new materials…', justNow: 'just now', emptyCourse: 'This course has no materials yet.',
+      logout: 'Log out', profile: 'Profile', due: 'Due {t}', noSections: 'Nothing in this section.',
+      shortcuts: 'Press / to search from anywhere.', save: 'Save', university: 'University', uniSub: 'Information from the site’s front page.', categories: 'Course categories', siteMore: 'More from the front page', video: 'Video', catalog: 'Catalog', catalogSub: 'Every faculty and course in one place. Categories open right here, no page jumps.', catSearchPh: 'Find a category or course', savedCats: 'Saved categories', saveCat: 'Save category', unsaveCat: 'Remove from saved', enrolled: 'Enrolled', teachers: 'Teachers', noCoursesInCat: 'No courses directly in this category.', matchCats: 'Categories', matchCourses: 'Courses', searchingAll: 'Searching all courses…', pressEnter: 'Press Enter to search every course on the site.', browseAll: 'Browse all courses', collapseAll: 'Collapse all', noCatMatch: 'No categories match.', noCourseMatch: 'No courses match.', catEmptyTree: 'Couldn’t read the category list.', style: 'Style', minimal: 'Minimal', lively: 'Lively', minimalHint: 'Quiet, flat, and fast.', livelyHint: 'Motion, depth, and a live countdown to your next deadline.', upNext: 'Up next', open: 'Open', thisWeek: 'This week', openedOf: 'You’ve opened {a} of {b} materials', overdueN: '{n} overdue', jumpTo: 'Sections', itemsN: '{n} materials', allClear: 'Your week is clear',
+    },
+    ka: {
+      home: 'მთავარი', courses: 'კურსები', search: 'ძიება', inbox: 'შემოსული', settings: 'პარამეტრები',
+      greetMorning: 'დილა მშვიდობისა, {n}', greetDay: 'გამარჯობა, {n}', greetEvening: 'საღამო მშვიდობისა, {n}',
+      dueSoon: 'მომდევნო ორი კვირა', nothingDue: 'მომდევნო ორ კვირაში ჩასაბარებელი არაფერი გაქვს.', overdue: 'ვადაგადაცილებული',
+      today: 'დღეს', tomorrow: 'ხვალ',
+      yourCourses: 'შენი კურსები', allCourses: 'ყველა', pinned: 'მიმაგრებული', hiddenByYou: 'დამალული',
+      newCount: '{n} ახალი', noCourses: 'აქ კურსები არ არის.', noHidden: 'მოძველებულად მონიშნული კურსები აქ გამოჩნდება.',
+      pin: 'მიმაგრება', unpin: 'მოხსნა', hide: 'მოძველებულად დამალვა', unhide: 'დაბრუნება',
+      openMoodle: 'Moodle-ში გახსნა', downloadAll: 'ყველას ჩამოტვირთვა', downloadSection: 'განყოფილების ჩამოტვირთვა', download: 'ჩამოტვირთვა',
+      notes: 'ჩანაწერები', notesPh: 'ჩაწერე რაც გინდა ამ კურსზე. ავტომატურად ინახება ამ მოწყობილობაზე.', saved: 'შენახულია',
+      announcements: 'სიახლეები', noAnnouncements: 'სიახლეები ჯერ არ არის.', moreInMoodle: 'ყველა Moodle-ში',
+      unavailable: 'ჯერ მიუწვდომელია ({n})', unavailableHint: 'ეს განყოფილებები ლექტორმა დამალა ან შეზღუდა.',
+      removed: 'წაიშალა ბოლო ვიზიტის შემდეგ', removedHint: 'ეს მასალები ადრე კურსში იყო და ახლა აღარ არის. ბმულები შეიძლება აღარ მუშაობდეს.', dismiss: 'დახურვა',
+      markAllSeen: 'ყველა ნანახად მონიშვნა', newBadge: 'ახალი',
+      searchPh: 'მოძებნე კურსები, ფაილები და ჩანაწერები', recent: 'ბოლო ძიებები',
+      indexAge: 'ძიება მოიცავს {n} კურსს, განახლდა {t}.', indexNone: 'კურსები ჯერ არ არის ინდექსირებული.', refreshIndex: 'ინდექსის განახლება',
+      indexing: 'ინდექსის განახლება… {a} / {b}', noResults: '„{q}“ ვერ მოიძებნა.',
+      notifications: 'შეტყობინებები', messages: 'მიმოწერა', markAllRead: 'ყველა წაკითხულად',
+      noNotifications: 'ახალი არაფერია.', noMessages: 'მიმოწერა ჯერ არ გაქვს.', openMessages: 'მიმოწერის გახსნა',
+      appearance: 'იერსახე', theme: 'თემა', themeSlate: 'ფიქალი', themeMidnight: 'შუაღამე', themePaper: 'ქაღალდი',
+      accent: 'აქცენტის ფერი', custom: 'საკუთარი', textSize: 'ტექსტის ზომა', small: 'პატარა', medium: 'საშუალო', large: 'დიდი',
+      density: 'სიმჭიდროვე', comfortable: 'ფართო', compact: 'კომპაქტური', corners: 'კუთხეები', soft: 'მომრგვალებული', square: 'მართკუთხა',
+      language: 'ინტერფეისის ენა', langAuto: 'როგორც Moodle-ში', langHint: 'ცვლის მხოლოდ ამ ინტერფეისს და არა Moodle-ის გვერდებს.',
+      materials: 'მასალები', showUnavailable: 'მიუწვდომელი განყოფილებების ჩვენება', tidyNames: 'კურსის სახელების გასუფთავება (ქვედა ტირეების ნაცვლად გამოტოვება)',
+      bgCheck: 'ახალი მასალების შემოწმება', off: 'გამორთული', everyH: 'ყოველ {n} საათში',
+      otherPages: 'Moodle-ის სხვა გვერდები', restyle: 'მუქი სტილი დავალების, ფორუმის და სხვა გვერდებზე',
+      data: 'შენი მონაცემები', exportData: 'ექსპორტი', importData: 'იმპორტი', reset: 'ყველაფრის განულება',
+      resetConfirm: 'წაიშალოს ყველა პარამეტრი, ჩანაწერი, მიმაგრება და კურსის ფერი?', importDone: 'იმპორტირდა. იტვირთება…', importFail: 'ეს ფაილი სწორი ექსპორტი არ არის.',
+      classic: 'ორიგინალი Moodle', classicHint: 'ამ ჩანართში Moodle-ის ძველ პანელს გახსნის. დასაბრუნებლად განაახლე გვერდი.',
+      courseSettings: 'კურსის პარამეტრები', nickname: 'საჩვენებელი სახელი', color: 'ფერი', resetName: 'ორიგინალი',
+      loading: 'იტვირთება…', error: 'ვერ ჩაიტვირთა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', retry: 'თავიდან ცდა',
+      downloading: 'იტვირთება {a} / {b}', zipping: 'არქივის შექმნა…', downloadDone: 'ჩამოიტვირთა {n} ფაილი',
+      downloadFail: '{n} ფაილი ვერ ჩამოიტვირთა', nothingToDownload: 'აქ ჩამოსატვირთი ფაილები არ არის.',
+      link: 'ბმული', page: 'გვერდი', forum: 'ფორუმი', assign: 'დავალება', quiz: 'ქვიზი', workshop: 'ვორქშოპი', folder: 'საქაღალდე', file: 'ფაილი',
+      checking: 'ახალი მასალების შემოწმება…', justNow: 'ახლახან', emptyCourse: 'ამ კურსში მასალები ჯერ არ არის.',
+      logout: 'გასვლა', profile: 'პროფილი', due: 'ვადა: {t}', noSections: 'ამ განყოფილებაში არაფერია.',
+      shortcuts: 'ძიებისთვის ნებისმიერ ადგილას დააჭირე /.', save: 'შენახვა', university: 'უნივერსიტეტი', uniSub: 'ინფორმაცია საიტის მთავარი გვერდიდან.', categories: 'კურსების კატეგორიები', siteMore: 'სხვა მასალა მთავარი გვერდიდან', video: 'ვიდეო', catalog: 'კატალოგი', catalogSub: 'ყველა ფაკულტეტი და კურსი ერთ ადგილას. კატეგორიები აქვე იხსნება, გვერდებს შორის ხტუნვის გარეშე.', catSearchPh: 'მოძებნე კატეგორია ან კურსი', savedCats: 'შენახული კატეგორიები', saveCat: 'კატეგორიის შენახვა', unsaveCat: 'შენახულიდან ამოშლა', enrolled: 'ჩარიცხული ხარ', teachers: 'ლექტორები', noCoursesInCat: 'ამ კატეგორიაში პირდაპირ კურსები არ არის.', matchCats: 'კატეგორიები', matchCourses: 'კურსები', searchingAll: 'ყველა კურსში ძიება…', pressEnter: 'დააჭირე Enter-ს, რომ მოძებნო საიტის ყველა კურსში.', browseAll: 'ყველა კურსის დათვალიერება', collapseAll: 'ყველას ჩაკეცვა', noCatMatch: 'კატეგორია ვერ მოიძებნა.', noCourseMatch: 'კურსი ვერ მოიძებნა.', catEmptyTree: 'კატეგორიების სია ვერ წავიკითხე.', style: 'სტილი', minimal: 'მინიმალური', lively: 'ცოცხალი', minimalHint: 'მშვიდი, ბრტყელი და სწრაფი.', livelyHint: 'მოძრაობა, სიღრმე და შემდეგი ვადის ცოცხალი ათვლა.', upNext: 'შემდეგი', open: 'გახსნა', thisWeek: 'ეს კვირა', openedOf: 'გახსნილი გაქვს {a} მასალა {b}-დან', overdueN: '{n} ვადაგადაცილებული', jumpTo: 'განყოფილებები', itemsN: '{n} მასალა', allClear: 'ეს კვირა თავისუფალია',
+    },
+    fr: {
+      home: 'Accueil', courses: 'Cours', search: 'Recherche', inbox: 'Boîte', settings: 'Réglages',
+      greetMorning: 'Bonjour, {n}', greetDay: 'Bonjour, {n}', greetEvening: 'Bonsoir, {n}',
+      dueSoon: 'Les deux prochaines semaines', nothingDue: 'Rien à rendre dans les deux prochaines semaines.', overdue: 'En retard',
+      today: 'Aujourd’hui', tomorrow: 'Demain',
+      yourCourses: 'Vos cours', allCourses: 'Tous', pinned: 'Épinglés', hiddenByYou: 'Masqués',
+      newCount: '{n} nouveau(x)', noCourses: 'Aucun cours ici.', noHidden: 'Les cours que vous masquez comme obsolètes apparaissent ici.',
+      pin: 'Épingler', unpin: 'Désépingler', hide: 'Masquer comme obsolète', unhide: 'Réafficher',
+      openMoodle: 'Ouvrir dans Moodle', downloadAll: 'Tout télécharger', downloadSection: 'Télécharger la section', download: 'Télécharger',
+      notes: 'Notes', notesPh: 'Écrivez ce que vous voulez sur ce cours. Enregistré automatiquement sur cet appareil.', saved: 'Enregistré',
+      announcements: 'Annonces', noAnnouncements: 'Aucune annonce pour l’instant.', moreInMoodle: 'Tout voir dans Moodle',
+      unavailable: 'Pas encore disponible ({n})', unavailableHint: 'L’enseignant a masqué ou restreint ces sections.',
+      removed: 'Retiré depuis votre dernière visite', removedHint: 'Ces éléments étaient dans le cours et n’y sont plus. Les liens peuvent ne plus fonctionner.', dismiss: 'Ignorer',
+      markAllSeen: 'Tout marquer comme vu', newBadge: 'Nouveau',
+      searchPh: 'Rechercher cours, fichiers et notes', recent: 'Recherches récentes',
+      indexAge: 'La recherche couvre {n} cours, mise à jour {t}.', indexNone: 'Aucun cours indexé pour l’instant.', refreshIndex: 'Mettre à jour l’index',
+      indexing: 'Mise à jour de l’index… {a} sur {b}', noResults: 'Aucun résultat pour « {q} ».',
+      notifications: 'Notifications', messages: 'Messages', markAllRead: 'Tout marquer comme lu',
+      noNotifications: 'Vous êtes à jour.', noMessages: 'Aucune conversation.', openMessages: 'Ouvrir les messages',
+      appearance: 'Apparence', theme: 'Thème', themeSlate: 'Ardoise', themeMidnight: 'Minuit', themePaper: 'Papier',
+      accent: 'Couleur d’accent', custom: 'Personnalisée', textSize: 'Taille du texte', small: 'Petite', medium: 'Moyenne', large: 'Grande',
+      density: 'Densité', comfortable: 'Aérée', compact: 'Compacte', corners: 'Coins', soft: 'Arrondis', square: 'Droits',
+      language: 'Langue de l’interface', langAuto: 'Comme Moodle', langHint: 'Change uniquement cette interface, pas les pages de Moodle.',
+      materials: 'Supports', showUnavailable: 'Afficher les sections non disponibles', tidyNames: 'Noms de cours épurés (espaces au lieu des tirets bas)',
+      bgCheck: 'Rechercher de nouveaux supports', off: 'Désactivé', everyH: 'Toutes les {n} heures',
+      otherPages: 'Autres pages Moodle', restyle: 'Style sombre sur les devoirs, forums et autres pages',
+      data: 'Vos données', exportData: 'Exporter', importData: 'Importer', reset: 'Tout réinitialiser',
+      resetConfirm: 'Réinitialiser réglages, notes, épingles et couleurs ?', importDone: 'Importé. Rechargement…', importFail: 'Ce fichier n’est pas un export valide.',
+      classic: 'Moodle d’origine', classicHint: 'Ouvre le tableau de bord d’origine dans cet onglet. Rechargez pour revenir.',
+      courseSettings: 'Options du cours', nickname: 'Nom affiché', color: 'Couleur', resetName: 'Nom d’origine',
+      loading: 'Chargement…', error: 'Chargement impossible. Vérifiez que vous êtes connecté, puis réessayez.', retry: 'Réessayer',
+      downloading: 'Téléchargement {a} sur {b}', zipping: 'Création du zip…', downloadDone: '{n} fichiers téléchargés',
+      downloadFail: '{n} fichiers n’ont pas pu être téléchargés', nothingToDownload: 'Aucun fichier téléchargeable ici.',
+      link: 'Lien', page: 'Page', forum: 'Forum', assign: 'Devoir', quiz: 'Test', workshop: 'Atelier', folder: 'Dossier', file: 'Fichier',
+      checking: 'Recherche de nouveaux supports…', justNow: 'à l’instant', emptyCourse: 'Ce cours n’a pas encore de supports.',
+      logout: 'Déconnexion', profile: 'Profil', due: 'À rendre {t}', noSections: 'Rien dans cette section.',
+      shortcuts: 'Appuyez sur / pour rechercher depuis n’importe où.', save: 'Enregistrer', university: 'Université', uniSub: 'Informations de la page d’accueil du site.', categories: 'Catégories de cours', siteMore: 'Autres contenus de la page d’accueil', video: 'Vidéo', catalog: 'Catalogue', catalogSub: 'Toutes les facultés et tous les cours au même endroit. Les catégories s’ouvrent ici, sans changer de page.', catSearchPh: 'Trouver une catégorie ou un cours', savedCats: 'Catégories enregistrées', saveCat: 'Enregistrer la catégorie', unsaveCat: 'Retirer des enregistrées', enrolled: 'Inscrit', teachers: 'Enseignants', noCoursesInCat: 'Aucun cours directement dans cette catégorie.', matchCats: 'Catégories', matchCourses: 'Cours', searchingAll: 'Recherche dans tous les cours…', pressEnter: 'Appuyez sur Entrée pour chercher dans tous les cours du site.', browseAll: 'Parcourir tous les cours', collapseAll: 'Tout replier', noCatMatch: 'Aucune catégorie trouvée.', noCourseMatch: 'Aucun cours trouvé.', catEmptyTree: 'Impossible de lire la liste des catégories.', style: 'Style', minimal: 'Minimal', lively: 'Vivant', minimalHint: 'Calme, plat et rapide.', livelyHint: 'Mouvement, profondeur et compte à rebours jusqu’à la prochaine échéance.', upNext: 'À venir', open: 'Ouvrir', thisWeek: 'Cette semaine', openedOf: 'Vous avez ouvert {a} supports sur {b}', overdueN: '{n} en retard', jumpTo: 'Sections', itemsN: '{n} supports', allClear: 'Semaine libre',
+    },
+    ru: {
+      home: 'Главная', courses: 'Курсы', search: 'Поиск', inbox: 'Входящие', settings: 'Настройки',
+      greetMorning: 'Доброе утро, {n}', greetDay: 'Здравствуйте, {n}', greetEvening: 'Добрый вечер, {n}',
+      dueSoon: 'Ближайшие две недели', nothingDue: 'В ближайшие две недели сдавать нечего.', overdue: 'Просрочено',
+      today: 'Сегодня', tomorrow: 'Завтра',
+      yourCourses: 'Ваши курсы', allCourses: 'Все', pinned: 'Закреплённые', hiddenByYou: 'Скрытые',
+      newCount: 'новых: {n}', noCourses: 'Здесь нет курсов.', noHidden: 'Курсы, скрытые как устаревшие, появятся здесь.',
+      pin: 'Закрепить', unpin: 'Открепить', hide: 'Скрыть как устаревший', unhide: 'Вернуть',
+      openMoodle: 'Открыть в Moodle', downloadAll: 'Скачать всё', downloadSection: 'Скачать раздел', download: 'Скачать',
+      notes: 'Заметки', notesPh: 'Пишите что угодно об этом курсе. Сохраняется автоматически на этом устройстве.', saved: 'Сохранено',
+      announcements: 'Объявления', noAnnouncements: 'Объявлений пока нет.', moreInMoodle: 'Все в Moodle',
+      unavailable: 'Пока недоступно ({n})', unavailableHint: 'Преподаватель скрыл или ограничил эти разделы.',
+      removed: 'Удалено с прошлого визита', removedHint: 'Эти материалы были в курсе, а теперь их нет. Ссылки могут не работать.', dismiss: 'Скрыть',
+      markAllSeen: 'Отметить всё просмотренным', newBadge: 'Новое',
+      searchPh: 'Поиск по курсам, файлам и заметкам', recent: 'Недавние запросы',
+      indexAge: 'Поиск охватывает курсов: {n}, обновлено {t}.', indexNone: 'Курсы ещё не проиндексированы.', refreshIndex: 'Обновить индекс',
+      indexing: 'Обновление индекса… {a} из {b}', noResults: 'По запросу «{q}» ничего не найдено.',
+      notifications: 'Уведомления', messages: 'Сообщения', markAllRead: 'Прочитать все',
+      noNotifications: 'Ничего нового.', noMessages: 'Переписок пока нет.', openMessages: 'Открыть сообщения',
+      appearance: 'Внешний вид', theme: 'Тема', themeSlate: 'Сланец', themeMidnight: 'Полночь', themePaper: 'Бумага',
+      accent: 'Цвет акцента', custom: 'Свой', textSize: 'Размер текста', small: 'Мелкий', medium: 'Средний', large: 'Крупный',
+      density: 'Плотность', comfortable: 'Свободно', compact: 'Компактно', corners: 'Углы', soft: 'Скруглённые', square: 'Прямые',
+      language: 'Язык интерфейса', langAuto: 'Как в Moodle', langHint: 'Меняет только этот интерфейс, не страницы Moodle.',
+      materials: 'Материалы', showUnavailable: 'Показывать недоступные разделы', tidyNames: 'Аккуратные названия курсов (пробелы вместо подчёркиваний)',
+      bgCheck: 'Проверять новые материалы', off: 'Выкл.', everyH: 'Каждые {n} ч',
+      otherPages: 'Другие страницы Moodle', restyle: 'Тёмный стиль на страницах заданий, форумов и других',
+      data: 'Ваши данные', exportData: 'Экспорт', importData: 'Импорт', reset: 'Сбросить всё',
+      resetConfirm: 'Сбросить все настройки, заметки, закрепления и цвета курсов?', importDone: 'Импортировано. Перезагрузка…', importFail: 'Этот файл не является экспортом.',
+      classic: 'Исходный Moodle', classicHint: 'Открывает исходную панель Moodle в этой вкладке. Перезагрузите, чтобы вернуться.',
+      courseSettings: 'Параметры курса', nickname: 'Отображаемое имя', color: 'Цвет', resetName: 'Исходное',
+      loading: 'Загрузка…', error: 'Не удалось загрузить. Проверьте, что вы вошли в систему, и попробуйте снова.', retry: 'Повторить',
+      downloading: 'Загрузка {a} из {b}', zipping: 'Упаковка в zip…', downloadDone: 'Скачано файлов: {n}',
+      downloadFail: 'Не удалось скачать файлов: {n}', nothingToDownload: 'Здесь нет файлов для скачивания.',
+      link: 'Ссылка', page: 'Страница', forum: 'Форум', assign: 'Задание', quiz: 'Тест', workshop: 'Семинар', folder: 'Папка', file: 'Файл',
+      checking: 'Проверка новых материалов…', justNow: 'только что', emptyCourse: 'В этом курсе пока нет материалов.',
+      logout: 'Выйти', profile: 'Профиль', due: 'Срок: {t}', noSections: 'В этом разделе ничего нет.',
+      shortcuts: 'Нажмите /, чтобы искать откуда угодно.', save: 'Сохранить', university: 'Университет', uniSub: 'Информация с главной страницы сайта.', categories: 'Категории курсов', siteMore: 'Другое с главной страницы', video: 'Видео', catalog: 'Каталог', catalogSub: 'Все факультеты и курсы в одном месте. Категории открываются прямо здесь, без переходов.', catSearchPh: 'Найти категорию или курс', savedCats: 'Сохранённые категории', saveCat: 'Сохранить категорию', unsaveCat: 'Убрать из сохранённых', enrolled: 'Вы записаны', teachers: 'Преподаватели', noCoursesInCat: 'В этой категории нет курсов напрямую.', matchCats: 'Категории', matchCourses: 'Курсы', searchingAll: 'Поиск по всем курсам…', pressEnter: 'Нажмите Enter, чтобы искать по всем курсам сайта.', browseAll: 'Все курсы сайта', collapseAll: 'Свернуть всё', noCatMatch: 'Категории не найдены.', noCourseMatch: 'Курсы не найдены.', catEmptyTree: 'Не удалось прочитать список категорий.', style: 'Стиль', minimal: 'Минимальный', lively: 'Живой', minimalHint: 'Спокойный, плоский и быстрый.', livelyHint: 'Движение, глубина и живой отсчёт до ближайшего срока.', upNext: 'Далее', open: 'Открыть', thisWeek: 'Эта неделя', openedOf: 'Вы открыли {a} из {b} материалов', overdueN: 'просрочено: {n}', jumpTo: 'Разделы', itemsN: 'материалов: {n}', allClear: 'Неделя свободна',
+    },
+  };
+  // Strings for the study, tasks, notes, chat, and grades features
+  const STR2 = {
+    en: {
+      ckAfter: 'Skipped because “{name}” didn’t pass',
+      ckTitle: 'Self-check', ckSub: 'Tests every part of the dashboard against the live site, using the same code the app uses.', ckOpen: 'Run self-check', ckHint: 'Run this when something looks wrong, or after the university updates the site.', ckRunAgain: 'Run again', ckCopy: 'Copy report', ckCopied: 'Report copied', ckRunning: 'Checking {a} of {b}…', ckSummary: '{p} working, {w} to look at, {f} broken, {s} not tested', ckPass: 'Works', ckWarn: 'Look at this', ckFail: 'Broken', ckSkip: 'Not tested', ckFound: '{n} found', ckNone: 'None in your courses, so it couldn’t be tested', ckEmpty: 'The page loaded, but nothing could be read from it', ckTimeout: 'No answer after {n} seconds', ckReportHint: 'The report lists results and page addresses only, no names or messages. Send it along with a description of what looks wrong.', ckSession: 'Signed-in session', ckCourses: 'Your course list', ckCourse: 'Reading a course page', ckDeadlines: 'Upcoming deadlines', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'Assignment status', ckQuiz: 'Quiz grade and dates', ckReview: 'Quiz attempt review', ckWorkshop: 'Workshop phase', ckFolder: 'Folder contents', ckForum: 'Course announcements', ckThread: 'Forum discussion', ckEx: 'Textbook exercises', ckFront: 'University front page', ckCatalog: 'Course catalog', ckZip: 'Zip downloads', ckStorage: 'Saving your data',
+      exTab: 'Exercises', exMaterials: 'Materials', exPage: 'p. {n}', exLeft: '{n} left', exMarkAll: 'Mark all done', exClear: 'Clear', exHideDone: 'Hide finished', exProgress: '{a} of {b} exercises done', exTextbook: 'Textbook exercises', exAllDone: 'Every exercise is ticked off.', exHint: 'Tap a number once you’ve solved it. Progress is saved in this browser.', exCurrent: 'This week', fEx: 'Exercises: tick off textbook exercises listed under course files',
+      gLoginTitle: 'Log in', gLoginSub: 'Use your TSU e-learning account.', gUser: 'Username or email', gPass: 'Password', gShowPw: 'Show password', gHidePw: 'Hide password', gCaps: 'Caps Lock is on', gLogin: 'Log in', gForgot: 'Forgot your password?', gOr: 'or', gGuest: 'Continue as guest', gNoAcc: 'No account yet?', gSignup: 'Create one', gUni: 'Ivane Javakhishvili Tbilisi State University', gTag: 'Courses, deadlines and files in one place.', gHeroT: 'Your courses, deadlines and files', gHeroP: 'Log in to pick up where you left off. You can search the course catalog without an account.', gSearchPh: 'Search courses', gFaculties: 'Faculties', gContact: 'Questions about your account? Write to', gLoginFail: 'The login form didn’t load.', gOpenLogin: 'Open the login page', gLoggingIn: 'Logging in…',
+      quizInfo: 'About this quiz', attemptN: 'Attempt {n}', startAttempt: 'Start attempt', continueAttempt: 'Continue attempt', finalGrade: 'Final grade', noAttempts: 'You haven’t attempted this quiz yet.',
+      review: 'Review', yourAnswer: 'Your answer', teacherComment: 'Teacher’s comment', questionN: 'Question {n}', closedL: 'Closed', correctAnswer: 'Correct answer', noReview: 'This review isn’t available. Open it in Moodle instead.',
+      yesterday: 'Yesterday', allDone: 'Nothing to do right now.', nothingNew: 'Nothing new yet.', notifyEnd: 'Notify me when it ends',
+      tasks: 'Tasks', news: 'What’s new', grades: 'Grades', study: 'Study', notesAll: 'Notes', more: 'More',
+      tasksSub: 'Assignments, quizzes and workshops from all your courses.', todo: 'To do', submittedL: 'Submitted', gradedL: 'Graded', draftL: 'Draft',
+      tasksEmpty: 'No assignments, quizzes or workshops found in your courses.', refresh: 'Refresh', updatedAgo: 'Updated {t}', checkingN: 'Checking {a} of {b} courses…',
+      workshops: 'Workshops', yourTasks: 'Your tasks', gradeL: 'Grade', phaseL: 'Phase',
+      gradesSub: 'Grades found in your assignments and workshops, plus any you add yourself.', addGrade: 'Add grade', gradeName: 'What was it?', score: 'Score', outOf: 'Out of',
+      average: 'Average', fromMoodle: 'From Moodle', yours: 'Added by you', noGrades: 'No grades yet. Add one, or they appear here once your work is graded.', remove: 'Remove', overall: 'Overall',
+      newsSub: 'New and removed materials across all your courses.', addedL: 'Added', removedL: 'Removed', checkNow: 'Check now', newsEmpty: 'Nothing new yet. New materials show up here after the next check.',
+      preview: 'Preview', close: 'Close', openTab: 'Open in new tab', previewFail: 'This file can’t be previewed here. Download it instead.',
+      notesSub: 'All your notes in one place.', exportNotes: 'Export as Markdown', edit: 'Edit', done: 'Done', itemNote: 'Note for this file', notesEmpty: 'No notes yet. Open a course and press Notes, or add a note to any file.',
+      notesHint: 'Formatting: # heading, **bold**, *italic*, - list, - [ ] checklist', courseNotes: 'Course notes',
+      typeMessage: 'Write a message', send: 'Send', sendFail: 'Couldn’t send. Try again.', back: 'Back', thread: 'Thread', replyMoodle: 'Reply in Moodle',
+      studySub: 'A focus timer and the time you spend on each course.', start: 'Start', stop: 'Stop', noLimit: 'No limit', minN: '{n} min',
+      studying: 'Studying {c}', general: 'General', sessions: 'Recent sessions', noStudy: 'No study sessions yet. Pick a course and start the timer.',
+      focusDone: 'Session finished: {t} of {c}', studiedWeek: 'Studied {t} this week', weekTotal: 'This week',
+      features: 'Features', featuresHint: 'Turn off what you don’t use. Turned-off features disappear from the menu.',
+      fTasks: 'Tasks: assignments, quizzes and workshops in one list', fNews: 'What’s new: a feed of new and removed materials', fPreview: 'Preview PDFs and images inside the site',
+      fItemNotes: 'Notes on individual files', fChat: 'Read and reply to messages here', fGrades: 'Grade tracker', fStudy: 'Study timer',
+      newMaterials: '{n} new materials', unreadN: '{n} unread', continueWith: 'Continue where you left off', seeAll: 'See all', pickCourse: 'Course', length: 'Length',
+    },
+    ka: {
+      ckAfter: 'გამოტოვდა, რადგან „{name}“ ვერ შემოწმდა',
+      ckTitle: 'თვითშემოწმება', ckSub: 'ამოწმებს პანელის ყველა ნაწილს ცოცხალ საიტზე, იმავე კოდით, რასაც აპი იყენებს.', ckOpen: 'შემოწმების გაშვება', ckHint: 'გაუშვი, როცა რამე არასწორად ჩანს, ან როცა უნივერსიტეტი საიტს განაახლებს.', ckRunAgain: 'თავიდან გაშვება', ckCopy: 'ანგარიშის კოპირება', ckCopied: 'ანგარიში დაკოპირდა', ckRunning: 'მოწმდება {a} / {b}…', ckSummary: 'მუშაობს {p}, სანახავია {w}, გაფუჭებულია {f}, არ შემოწმდა {s}', ckPass: 'მუშაობს', ckWarn: 'ნახე', ckFail: 'გაფუჭებულია', ckSkip: 'არ შემოწმდა', ckFound: 'ნაპოვნია {n}', ckNone: 'შენს კურსებში არ არის, ამიტომ ვერ შემოწმდა', ckEmpty: 'გვერდი ჩაიტვირთა, მაგრამ მისგან ვერაფერი წავიკითხე', ckTimeout: '{n} წამში პასუხი არ მოვიდა', ckReportHint: 'ანგარიშში მხოლოდ შედეგები და გვერდების მისამართებია, სახელები და შეტყობინებები არა. გაგზავნე იმის აღწერასთან ერთად, რაც არასწორად ჩანს.', ckSession: 'შესული სესია', ckCourses: 'შენი კურსების სია', ckCourse: 'კურსის გვერდის წაკითხვა', ckDeadlines: 'მოახლოებული ვადები', ckNotif: 'შეტყობინებები', ckMsgs: 'მიმოწერა', ckAssign: 'დავალების სტატუსი', ckQuiz: 'ქვიზის შეფასება და თარიღები', ckReview: 'ქვიზის მცდელობის მიმოხილვა', ckWorkshop: 'ვორქშოპის ეტაპი', ckFolder: 'საქაღალდის შიგთავსი', ckForum: 'კურსის განცხადებები', ckThread: 'ფორუმის დისკუსია', ckEx: 'სახელმძღვანელოს სავარჯიშოები', ckFront: 'უნივერსიტეტის მთავარი გვერდი', ckCatalog: 'კურსების კატალოგი', ckZip: 'Zip ჩამოტვირთვა', ckStorage: 'მონაცემების შენახვა',
+      exTab: 'სავარჯიშოები', exMaterials: 'მასალები', exPage: 'გვ. {n}', exLeft: 'დარჩა {n}', exMarkAll: 'ყველას მონიშვნა', exClear: 'გასუფთავება', exHideDone: 'დასრულებულების დამალვა', exProgress: 'შესრულებულია {a} / {b}', exTextbook: 'სახელმძღვანელოს სავარჯიშოები', exAllDone: 'ყველა სავარჯიშო მონიშნულია.', exHint: 'დააჭირე ნომერს, როცა ამოხსნი. პროგრესი ამ ბრაუზერში ინახება.', exCurrent: 'ეს კვირა', fEx: 'სავარჯიშოები: მონიშნე ფაილების ქვეშ მითითებული სავარჯიშოები',
+      gLoginTitle: 'შესვლა', gLoginSub: 'გამოიყენე შენი თსუ e-learning ანგარიში.', gUser: 'მომხმარებელი ან ელფოსტა', gPass: 'პაროლი', gShowPw: 'პაროლის ჩვენება', gHidePw: 'პაროლის დამალვა', gCaps: 'Caps Lock ჩართულია', gLogin: 'შესვლა', gForgot: 'დაგავიწყდა პაროლი?', gOr: 'ან', gGuest: 'სტუმრად შესვლა', gNoAcc: 'ჯერ არ გაქვს ანგარიში?', gSignup: 'შექმენი', gUni: 'ივანე ჯავახიშვილის სახელობის თბილისის სახელმწიფო უნივერსიტეტი', gTag: 'კურსები, ვადები და ფაილები ერთ ადგილას.', gHeroT: 'შენი კურსები, ვადები და ფაილები', gHeroP: 'შედი და გააგრძელე იქიდან, სადაც გაჩერდი. კურსების კატალოგში ძებნა ანგარიშის გარეშეც შეგიძლია.', gSearchPh: 'მოძებნე კურსები', gFaculties: 'ფაკულტეტები', gContact: 'ანგარიშთან დაკავშირებული კითხვებისთვის მოგვწერე:', gLoginFail: 'შესვლის ფორმა ვერ ჩაიტვირთა.', gOpenLogin: 'შესვლის გვერდის გახსნა', gLoggingIn: 'შესვლა…',
+      quizInfo: 'ქვიზის შესახებ', attemptN: 'მცდელობა {n}', startAttempt: 'მცდელობის დაწყება', continueAttempt: 'მცდელობის გაგრძელება', finalGrade: 'საბოლოო შეფასება', noAttempts: 'ეს ქვიზი ჯერ არ გაგივლია.',
+      review: 'მიმოხილვა', yourAnswer: 'შენი პასუხი', teacherComment: 'ლექტორის კომენტარი', questionN: 'კითხვა {n}', closedL: 'დახურულია', correctAnswer: 'სწორი პასუხი', noReview: 'მიმოხილვა მიუწვდომელია. გახსენი Moodle-ში.',
+      yesterday: 'გუშინ', allDone: 'ახლა გასაკეთებელი არაფერია.', nothingNew: 'ჯერ ახალი არაფერია.', notifyEnd: 'შემატყობინე დასრულებისას',
+      tasks: 'დავალებები', news: 'სიახლეები', grades: 'ქულები', study: 'სწავლა', notesAll: 'ჩანაწერები', more: 'მეტი',
+      tasksSub: 'დავალებები, ქვიზები და ვორქშოპები ყველა კურსიდან.', todo: 'გასაკეთებელი', submittedL: 'გაგზავნილი', gradedL: 'შეფასებული', draftL: 'მონახაზი',
+      tasksEmpty: 'შენს კურსებში დავალებები, ქვიზები და ვორქშოპები ვერ მოიძებნა.', refresh: 'განახლება', updatedAgo: 'განახლდა {t}', checkingN: 'მოწმდება {a} / {b} კურსი…',
+      workshops: 'ვორქშოპები', yourTasks: 'შენი ამოცანები', gradeL: 'ქულა', phaseL: 'ეტაპი',
+      gradesSub: 'დავალებებსა და ვორქშოპებში ნაპოვნი ქულები და ის, რასაც თავად დაამატებ.', addGrade: 'ქულის დამატება', gradeName: 'რა იყო?', score: 'ქულა', outOf: 'მაქსიმუმი',
+      average: 'საშუალო', fromMoodle: 'Moodle-დან', yours: 'შენი დამატებული', noGrades: 'ქულები ჯერ არ არის. დაამატე ან დაელოდე შეფასებას.', remove: 'წაშლა', overall: 'სულ',
+      newsSub: 'ახალი და წაშლილი მასალები ყველა კურსში.', addedL: 'დაემატა', removedL: 'წაიშალა', checkNow: 'შემოწმება', newsEmpty: 'ჯერ ახალი არაფერია. ახალი მასალები შემდეგი შემოწმების შემდეგ გამოჩნდება.',
+      preview: 'ნახვა', close: 'დახურვა', openTab: 'ახალ ჩანართში გახსნა', previewFail: 'ამ ფაილის აქ ნახვა შეუძლებელია. ჩამოტვირთე.',
+      notesSub: 'ყველა ჩანაწერი ერთ ადგილას.', exportNotes: 'Markdown-ად ექსპორტი', edit: 'რედაქტირება', done: 'მზადაა', itemNote: 'ჩანაწერი ამ ფაილზე', notesEmpty: 'ჩანაწერები ჯერ არ გაქვს. გახსენი კურსი და დააჭირე „ჩანაწერებს“ ან დაამატე ჩანაწერი ფაილზე.',
+      notesHint: 'ფორმატი: # სათაური, **მუქი**, *დახრილი*, - სია, - [ ] ჩამონათვალი', courseNotes: 'კურსის ჩანაწერები',
+      typeMessage: 'დაწერე შეტყობინება', send: 'გაგზავნა', sendFail: 'ვერ გაიგზავნა. სცადე თავიდან.', back: 'უკან', thread: 'თემა', replyMoodle: 'პასუხი Moodle-ში',
+      studySub: 'ფოკუსის ტაიმერი და თითოეულ კურსზე დახარჯული დრო.', start: 'დაწყება', stop: 'შეჩერება', noLimit: 'ლიმიტის გარეშე', minN: '{n} წთ',
+      studying: 'სწავლობ: {c}', general: 'ზოგადი', sessions: 'ბოლო სესიები', noStudy: 'სესიები ჯერ არ არის. აირჩიე კურსი და ჩართე ტაიმერი.',
+      focusDone: 'სესია დასრულდა: {t}, {c}', studiedWeek: 'ამ კვირაში: {t}', weekTotal: 'ეს კვირა',
+      features: 'ფუნქციები', featuresHint: 'გამორთე ის, რასაც არ იყენებ. გამორთული ფუნქციები მენიუდან ქრება.',
+      fTasks: 'დავალებები: დავალებები, ქვიზები და ვორქშოპები ერთ სიაში', fNews: 'სიახლეები: ახალი და წაშლილი მასალების ნაკადი', fPreview: 'PDF-ების და სურათების ნახვა საიტზევე',
+      fItemNotes: 'ჩანაწერები ცალკეულ ფაილებზე', fChat: 'შეტყობინებების წაკითხვა და პასუხი აქვე', fGrades: 'ქულების აღრიცხვა', fStudy: 'სწავლის ტაიმერი',
+      newMaterials: '{n} ახალი მასალა', unreadN: '{n} წაუკითხავი', continueWith: 'განაგრძე იქიდან, სადაც გაჩერდი', seeAll: 'ყველა', pickCourse: 'კურსი', length: 'ხანგრძლივობა',
+    },
+    fr: {
+      ckAfter: 'Ignoré car « {name} » n’a pas réussi',
+      ckTitle: 'Autodiagnostic', ckSub: 'Teste chaque partie du tableau de bord sur le site réel, avec le même code que l’application.', ckOpen: 'Lancer l’autodiagnostic', ckHint: 'À lancer quand quelque chose semble faux, ou après une mise à jour du site par l’université.', ckRunAgain: 'Relancer', ckCopy: 'Copier le rapport', ckCopied: 'Rapport copié', ckRunning: 'Vérification {a} sur {b}…', ckSummary: '{p} fonctionnent, {w} à vérifier, {f} en panne, {s} non testés', ckPass: 'Fonctionne', ckWarn: 'À vérifier', ckFail: 'En panne', ckSkip: 'Non testé', ckFound: '{n} trouvés', ckNone: 'Aucun dans vos cours, donc impossible à tester', ckEmpty: 'La page s’est chargée, mais rien n’a pu y être lu', ckTimeout: 'Pas de réponse après {n} secondes', ckReportHint: 'Le rapport contient seulement les résultats et les adresses des pages, sans noms ni messages. Envoyez-le avec une description du problème.', ckSession: 'Session connectée', ckCourses: 'Votre liste de cours', ckCourse: 'Lecture d’une page de cours', ckDeadlines: 'Échéances à venir', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'État des devoirs', ckQuiz: 'Note et dates des tests', ckReview: 'Relecture d’une tentative', ckWorkshop: 'Phase de l’atelier', ckFolder: 'Contenu des dossiers', ckForum: 'Annonces du cours', ckThread: 'Discussion du forum', ckEx: 'Exercices du manuel', ckFront: 'Page d’accueil de l’université', ckCatalog: 'Catalogue des cours', ckZip: 'Téléchargements zip', ckStorage: 'Enregistrement de vos données',
+      exTab: 'Exercices', exMaterials: 'Supports', exPage: 'p. {n}', exLeft: '{n} restants', exMarkAll: 'Tout cocher', exClear: 'Effacer', exHideDone: 'Masquer les terminés', exProgress: '{a} exercices faits sur {b}', exTextbook: 'Exercices du manuel', exAllDone: 'Tous les exercices sont cochés.', exHint: 'Touchez un numéro une fois l’exercice résolu. La progression est enregistrée dans ce navigateur.', exCurrent: 'Cette semaine', fEx: 'Exercices : cocher les exercices indiqués sous les fichiers du cours',
+      gLoginTitle: 'Connexion', gLoginSub: 'Utilisez votre compte TSU e-learning.', gUser: 'Nom d’utilisateur ou e-mail', gPass: 'Mot de passe', gShowPw: 'Afficher le mot de passe', gHidePw: 'Masquer le mot de passe', gCaps: 'Verr. Maj est activé', gLogin: 'Se connecter', gForgot: 'Mot de passe oublié ?', gOr: 'ou', gGuest: 'Continuer en invité', gNoAcc: 'Pas encore de compte ?', gSignup: 'Créer un compte', gUni: 'Université d’État de Tbilissi Ivane Javakhishvili', gTag: 'Cours, échéances et fichiers au même endroit.', gHeroT: 'Vos cours, échéances et fichiers', gHeroP: 'Connectez-vous pour reprendre là où vous en étiez. Le catalogue des cours est consultable sans compte.', gSearchPh: 'Rechercher des cours', gFaculties: 'Facultés', gContact: 'Une question sur votre compte ? Écrivez à', gLoginFail: 'Le formulaire de connexion n’a pas pu être chargé.', gOpenLogin: 'Ouvrir la page de connexion', gLoggingIn: 'Connexion…',
+      quizInfo: 'À propos de ce test', attemptN: 'Tentative {n}', startAttempt: 'Commencer', continueAttempt: 'Continuer la tentative', finalGrade: 'Note finale', noAttempts: 'Vous n’avez pas encore fait ce test.',
+      review: 'Relecture', yourAnswer: 'Votre réponse', teacherComment: 'Commentaire de l’enseignant', questionN: 'Question {n}', closedL: 'Fermé', correctAnswer: 'Bonne réponse', noReview: 'Cette relecture n’est pas disponible. Ouvrez-la dans Moodle.',
+      yesterday: 'Hier', allDone: 'Rien à faire pour le moment.', nothingNew: 'Rien de nouveau pour l’instant.', notifyEnd: 'Me prévenir à la fin',
+      tasks: 'Tâches', news: 'Nouveautés', grades: 'Notes obtenues', study: 'Étude', notesAll: 'Notes', more: 'Plus',
+      tasksSub: 'Devoirs, tests et ateliers de tous vos cours.', todo: 'À faire', submittedL: 'Remis', gradedL: 'Évalué', draftL: 'Brouillon',
+      tasksEmpty: 'Aucun devoir, test ni atelier dans vos cours.', refresh: 'Actualiser', updatedAgo: 'Mis à jour {t}', checkingN: 'Vérification de {a} cours sur {b}…',
+      workshops: 'Ateliers', yourTasks: 'Vos tâches', gradeL: 'Note', phaseL: 'Phase',
+      gradesSub: 'Les notes trouvées dans vos devoirs et ateliers, plus celles que vous ajoutez.', addGrade: 'Ajouter une note', gradeName: 'De quoi s’agissait-il ?', score: 'Score', outOf: 'Sur',
+      average: 'Moyenne', fromMoodle: 'Depuis Moodle', yours: 'Ajoutée par vous', noGrades: 'Pas encore de notes. Ajoutez-en une, ou elles apparaîtront une fois votre travail évalué.', remove: 'Supprimer', overall: 'Global',
+      newsSub: 'Supports ajoutés et retirés dans tous vos cours.', addedL: 'Ajouté', removedL: 'Retiré', checkNow: 'Vérifier', newsEmpty: 'Rien de nouveau. Les nouveaux supports apparaîtront après la prochaine vérification.',
+      preview: 'Aperçu', close: 'Fermer', openTab: 'Ouvrir dans un onglet', previewFail: 'Ce fichier ne peut pas être prévisualisé ici. Téléchargez-le.',
+      notesSub: 'Toutes vos notes au même endroit.', exportNotes: 'Exporter en Markdown', edit: 'Modifier', done: 'Terminé', itemNote: 'Note sur ce fichier', notesEmpty: 'Aucune note. Ouvrez un cours et appuyez sur Notes, ou ajoutez une note à un fichier.',
+      notesHint: 'Mise en forme : # titre, **gras**, *italique*, - liste, - [ ] case à cocher', courseNotes: 'Notes du cours',
+      typeMessage: 'Écrire un message', send: 'Envoyer', sendFail: 'Envoi impossible. Réessayez.', back: 'Retour', thread: 'Discussion', replyMoodle: 'Répondre dans Moodle',
+      studySub: 'Un minuteur de concentration et le temps passé sur chaque cours.', start: 'Démarrer', stop: 'Arrêter', noLimit: 'Sans limite', minN: '{n} min',
+      studying: 'Étude : {c}', general: 'Général', sessions: 'Sessions récentes', noStudy: 'Aucune session. Choisissez un cours et lancez le minuteur.',
+      focusDone: 'Session terminée : {t} de {c}', studiedWeek: '{t} d’étude cette semaine', weekTotal: 'Cette semaine',
+      features: 'Fonctions', featuresHint: 'Désactivez ce que vous n’utilisez pas. Les fonctions désactivées disparaissent du menu.',
+      fTasks: 'Tâches : devoirs, tests et ateliers dans une liste', fNews: 'Nouveautés : fil des supports ajoutés et retirés', fPreview: 'Aperçu des PDF et images dans le site',
+      fItemNotes: 'Notes sur chaque fichier', fChat: 'Lire et répondre aux messages ici', fGrades: 'Suivi des notes', fStudy: 'Minuteur d’étude',
+      newMaterials: '{n} nouveaux supports', unreadN: '{n} non lus', continueWith: 'Reprendre là où vous en étiez', seeAll: 'Tout voir', pickCourse: 'Cours', length: 'Durée',
+    },
+    ru: {
+      ckAfter: 'Пропущено, так как «{name}» не прошло',
+      ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа за {n} секунд', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckStorage: 'Сохранение ваших данных',
+      exTab: 'Упражнения', exMaterials: 'Материалы', exPage: 'стр. {n}', exLeft: 'осталось {n}', exMarkAll: 'Отметить все', exClear: 'Сбросить', exHideDone: 'Скрыть выполненные', exProgress: 'Выполнено {a} из {b}', exTextbook: 'Упражнения из учебника', exAllDone: 'Все упражнения отмечены.', exHint: 'Нажмите на номер, когда решите задачу. Прогресс сохраняется в этом браузере.', exCurrent: 'Эта неделя', fEx: 'Упражнения: отмечать задачи, указанные под файлами курса',
+      gLoginTitle: 'Вход', gLoginSub: 'Используйте свою учётную запись TSU e-learning.', gUser: 'Логин или e-mail', gPass: 'Пароль', gShowPw: 'Показать пароль', gHidePw: 'Скрыть пароль', gCaps: 'Включён Caps Lock', gLogin: 'Войти', gForgot: 'Забыли пароль?', gOr: 'или', gGuest: 'Войти как гость', gNoAcc: 'Нет учётной записи?', gSignup: 'Создать', gUni: 'Тбилисский государственный университет имени Иване Джавахишвили', gTag: 'Курсы, сроки и файлы в одном месте.', gHeroT: 'Ваши курсы, сроки и файлы', gHeroP: 'Войдите, чтобы продолжить с того места, где остановились. Каталог курсов доступен и без учётной записи.', gSearchPh: 'Поиск курсов', gFaculties: 'Факультеты', gContact: 'Вопросы об учётной записи? Пишите на', gLoginFail: 'Не удалось загрузить форму входа.', gOpenLogin: 'Открыть страницу входа', gLoggingIn: 'Вход…',
+      quizInfo: 'О тесте', attemptN: 'Попытка {n}', startAttempt: 'Начать попытку', continueAttempt: 'Продолжить попытку', finalGrade: 'Итоговая оценка', noAttempts: 'Вы ещё не проходили этот тест.',
+      review: 'Просмотр', yourAnswer: 'Ваш ответ', teacherComment: 'Комментарий преподавателя', questionN: 'Вопрос {n}', closedL: 'Закрыт', correctAnswer: 'Правильный ответ', noReview: 'Просмотр недоступен. Откройте его в Moodle.',
+      yesterday: 'Вчера', allDone: 'Сейчас делать нечего.', nothingNew: 'Пока ничего нового.', notifyEnd: 'Уведомить по окончании',
+      tasks: 'Задания', news: 'Новое', grades: 'Оценки', study: 'Учёба', notesAll: 'Заметки', more: 'Ещё',
+      tasksSub: 'Задания, тесты и семинары из всех ваших курсов.', todo: 'Сделать', submittedL: 'Отправлено', gradedL: 'Оценено', draftL: 'Черновик',
+      tasksEmpty: 'В ваших курсах нет заданий, тестов и семинаров.', refresh: 'Обновить', updatedAgo: 'Обновлено {t}', checkingN: 'Проверка курсов: {a} из {b}…',
+      workshops: 'Семинары', yourTasks: 'Ваши задачи', gradeL: 'Оценка', phaseL: 'Этап',
+      gradesSub: 'Оценки из заданий и семинаров, а также добавленные вами.', addGrade: 'Добавить оценку', gradeName: 'За что?', score: 'Баллы', outOf: 'Из',
+      average: 'Среднее', fromMoodle: 'Из Moodle', yours: 'Добавлено вами', noGrades: 'Оценок пока нет. Добавьте свою или дождитесь проверки работ.', remove: 'Удалить', overall: 'Итого',
+      newsSub: 'Новые и удалённые материалы во всех курсах.', addedL: 'Добавлено', removedL: 'Удалено', checkNow: 'Проверить', newsEmpty: 'Пока ничего нового. Новые материалы появятся после следующей проверки.',
+      preview: 'Просмотр', close: 'Закрыть', openTab: 'Открыть в новой вкладке', previewFail: 'Этот файл нельзя просмотреть здесь. Скачайте его.',
+      notesSub: 'Все ваши заметки в одном месте.', exportNotes: 'Экспорт в Markdown', edit: 'Изменить', done: 'Готово', itemNote: 'Заметка к файлу', notesEmpty: 'Заметок пока нет. Откройте курс и нажмите «Заметки» или добавьте заметку к файлу.',
+      notesHint: 'Формат: # заголовок, **жирный**, *курсив*, - список, - [ ] чек-лист', courseNotes: 'Заметки курса',
+      typeMessage: 'Напишите сообщение', send: 'Отправить', sendFail: 'Не удалось отправить. Попробуйте снова.', back: 'Назад', thread: 'Обсуждение', replyMoodle: 'Ответить в Moodle',
+      studySub: 'Таймер концентрации и время, потраченное на каждый курс.', start: 'Старт', stop: 'Стоп', noLimit: 'Без лимита', minN: '{n} мин',
+      studying: 'Учёба: {c}', general: 'Общее', sessions: 'Недавние сессии', noStudy: 'Сессий пока нет. Выберите курс и запустите таймер.',
+      focusDone: 'Сессия завершена: {t}, {c}', studiedWeek: 'На этой неделе: {t}', weekTotal: 'Эта неделя',
+      features: 'Функции', featuresHint: 'Отключите то, чем не пользуетесь. Отключённые функции исчезают из меню.',
+      fTasks: 'Задания: задания, тесты и семинары одним списком', fNews: 'Новое: лента новых и удалённых материалов', fPreview: 'Просмотр PDF и изображений прямо на сайте',
+      fItemNotes: 'Заметки к отдельным файлам', fChat: 'Читать и отвечать на сообщения здесь', fGrades: 'Учёт оценок', fStudy: 'Таймер учёбы',
+      newMaterials: 'новых материалов: {n}', unreadN: 'непрочитанных: {n}', continueWith: 'Продолжить с того же места', seeAll: 'Все', pickCourse: 'Курс', length: 'Длительность',
+    },
+  };
+  for (const l in STR2) Object.assign(STR[l], STR2[l]);
+
+  let LANG = 'en';
+  const LOCALES = { en: 'en-GB', ka: 'ka-GE', fr: 'fr-FR', ru: 'ru-RU' };
+  function t(key, vars) {
+    let s = (STR[LANG] && STR[LANG][key]) || STR.en[key] || key;
+    if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+    return s;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Page detection
+   * ------------------------------------------------------------------ */
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(location.search);
+  const isTakeover =
+    /^\/my(\/index\.php)?$/.test(path) ||
+    path === '/my/courses.php' ||
+    path === '/course/view.php' ||
+    path === '/' || path === '/index.php' ||
+    path === '/course/index.php' || path === '/course/search.php' ||
+    path === '/mod/quiz/view.php' || path === '/mod/quiz/review.php' ||
+    path === '/login/index.php';
+  const classicMode = params.has('classic') || sessionStorage.getItem('tsu-classic') === '1';
+  if (params.has('classic')) sessionStorage.setItem('tsu-classic', '1');
+
+  /* ------------------------------------------------------------------ *
+   * Styles
+   * ------------------------------------------------------------------ */
+  const FONT_URL = 'https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Noto+Sans+Georgian:wght@400;600&display=swap';
+
+  const THEMES = {
+    slate:    { bg: '#191C24', panel: '#1F232D', raise: '#272C38', line: '#2F3441', text: '#E8E6E1', muted: '#A0A6B3', faint: '#6E7482', scheme: 'dark' },
+    midnight: { bg: '#050608', panel: '#0D0F13', raise: '#15181E', line: '#20242C', text: '#E6E4DF', muted: '#979CA8', faint: '#5F6470', scheme: 'dark' },
+    paper:    { bg: '#F1F2F5', panel: '#FFFFFF', raise: '#F6F7F9', line: '#E1E3E9', text: '#1B1E26', muted: '#575D6B', faint: '#8A8F9C', scheme: 'light' },
+  };
+  const ACCENTS = [
+    ['Iris', '#9AA8FF'], ['Sage', '#8FC9A3'], ['Amber', '#E8B86B'],
+    ['Rose', '#EE9AB0'], ['Sky', '#7CC4E8'], ['Lilac', '#C3A3F0'],
+  ];
+  const COURSE_COLORS = ['#9AA8FF', '#8FC9A3', '#E8B86B', '#EE9AB0', '#7CC4E8', '#C3A3F0', '#E89A7A', '#B5C46A'];
+
+  function contrastText(hex) {
+    const m = hex.replace('#', '');
+    const n = parseInt(m.length === 3 ? m.split('').map((c) => c + c).join('') : m, 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    return lum > 0.55 ? '#14161C' : '#FFFFFF';
+  }
+
+  function themeVars() {
+    const th = THEMES[settings.theme] || THEMES.slate;
+    const fs = { small: 14, medium: 15, large: 16.5 }[settings.textSize] || 15;
+    const pad = settings.density === 'compact' ? 0.72 : 1;
+    const r = settings.corners === 'square' ? 2 : 10;
+    return `:root{
+      --bg:${th.bg};--panel:${th.panel};--raise:${th.raise};--line:${th.line};
+      --text:${th.text};--muted:${th.muted};--faint:${th.faint};
+      --acc:${settings.accent};--on-acc:${contrastText(settings.accent)};
+      --acc-soft:color-mix(in srgb, ${settings.accent} 16%, transparent);
+      --fs:${fs}px;--k:${pad};--r:${r}px;--r-sm:${Math.max(2, r - 4)}px;
+      color-scheme:${th.scheme};
+    }`;
+  }
+
+  const APP_CSS = `
+  html,body{margin:0;padding:0;background:var(--bg)!important;}
+  body > *:not(#tsu):not(#tsu-toast){display:none!important;}
+  #tsu, #tsu *{box-sizing:border-box;}
+  #tsu{
+    font-family:Onest,"Noto Sans Georgian",system-ui,sans-serif;font-size:var(--fs);line-height:1.5;
+    color:var(--text);background:var(--bg);min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr);
+    -webkit-font-smoothing:antialiased;
+  }
+  :where(#tsu) a{color:inherit;text-decoration:none;}
+  :where(#tsu) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;}
+  :where(#tsu) input,:where(#tsu) textarea,:where(#tsu) select{font:inherit;color:var(--text);}
+  #tsu :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:var(--r-sm);}
+  #tsu svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* Rail */
+  .t-rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:24px 12px;border-right:1px solid var(--line);background:var(--bg);}
+  .t-brand{display:flex;align-items:center;gap:10px;padding:0 12px 20px;font-weight:600;letter-spacing:-.01em;}
+  .t-brand i{width:10px;height:10px;border-radius:50%;background:var(--acc);display:block;}
+  .t-nav{display:flex;align-items:center;gap:12px;padding:calc(9px*var(--k)) 12px;border-radius:var(--r-sm);color:var(--muted);position:relative;}
+  .t-nav:hover{color:var(--text);background:var(--panel);}
+  .t-nav[aria-current="page"]{color:var(--text);background:var(--panel);}
+  .t-nav[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--acc);}
+  .t-count{margin-left:auto;font-size:12px;font-weight:600;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:var(--on-acc);display:inline-flex;align-items:center;justify-content:center;}
+  .t-rail-sep{height:1px;background:var(--line);margin:16px 12px;}
+  .t-rail-head{padding:0 12px 6px;font-size:13px;color:var(--faint);}
+  .t-pin{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:var(--r-sm);color:var(--muted);font-size:14px;}
+  .t-pin:hover,.t-pin[aria-current="page"]{color:var(--text);background:var(--panel);}
+  .t-pin span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .t-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,var(--acc));}
+  .t-rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;}
+  .t-rail-foot a{padding:6px 12px;font-size:13px;color:var(--faint);border-radius:var(--r-sm);}
+  .t-rail-foot a:hover{color:var(--text);}
+
+  /* Main */
+  .t-main{min-width:0;padding:40px clamp(20px,4vw,56px) 96px;max-width:1120px;width:100%;}
+  .t-h1{font-size:calc(var(--fs)*1.75);font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0 0 6px;}
+  .t-sub{color:var(--muted);margin:0 0 32px;}
+  .t-h2{font-size:calc(var(--fs)*1.1);font-weight:600;margin:0;letter-spacing:-.01em;}
+  .t-block{margin:0 0 calc(40px*var(--k));}
+  .t-blockhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;}
+  .t-muted{color:var(--muted);} .t-faint{color:var(--faint);} .t-small{font-size:13px;}
+  .t-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text);font-size:14px;white-space:nowrap;}
+  .t-btn:hover{border-color:var(--faint)!important;}
+  .t-btn.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on-acc)!important;}
+  .t-btn.ghost{background:transparent!important;border-color:transparent!important;color:var(--muted);}
+  .t-btn.ghost:hover{color:var(--text);background:var(--panel)!important;}
+  .t-btn[disabled]{opacity:.5;cursor:progress;}
+  .t-icon-btn{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--muted);}
+  .t-icon-btn:hover{background:var(--raise);color:var(--text);}
+  .t-icon-btn[aria-pressed="true"]{color:var(--acc);}
+  .t-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);}
+  .t-empty{padding:20px;color:var(--muted);}
+  .t-err{padding:20px;color:var(--muted);display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+  .t-skel{height:14px;border-radius:4px;background:var(--raise);margin:14px 20px;animation:tpulse 1.4s ease-in-out infinite;}
+  @keyframes tpulse{50%{opacity:.45}}
+
+  /* Deadlines */
+  .t-due-line{display:flex;align-items:center;gap:10px;color:var(--muted);padding:14px 18px;}
+  .t-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;scrollbar-width:thin;}
+  .t-day{border-right:1px solid var(--line);padding:12px 10px 14px;min-height:120px;display:flex;flex-direction:column;gap:6px;}
+  .t-day:last-child{border-right:0;}
+  .t-day-h{font-size:13px;color:var(--faint);display:flex;justify-content:space-between;}
+  .t-day-h b{font-weight:600;color:var(--muted);}
+  .t-day.today .t-day-h b{color:var(--acc);}
+  .t-day.over .t-day-h b{color:#F08C8C;}
+  .t-ev{display:block;font-size:13px;line-height:1.35;padding:6px 8px;border-radius:var(--r-sm);background:var(--raise);border-left:3px solid var(--c,var(--acc));}
+  .t-ev:hover{background:var(--line);}
+  .t-ev small{display:block;color:var(--faint);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .t-agenda{display:none;}
+
+  /* Course list (the signature) */
+  .t-courses{border-top:1px solid var(--line);}
+  .t-course{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:0 18px;align-items:center;padding:calc(18px*var(--k)) 4px;border-bottom:1px solid var(--line);}
+  .t-course::before{content:"";grid-row:1/3;align-self:stretch;border-radius:2px;background:var(--c);}
+  .t-course-name{font-size:calc(var(--fs)*1.33);font-weight:600;letter-spacing:-.015em;line-height:1.25;overflow-wrap:anywhere;}
+  .t-course:hover .t-course-name{color:var(--c);}
+  .t-course-meta{grid-column:2;display:flex;gap:16px;flex-wrap:wrap;color:var(--faint);font-size:13px;margin-top:4px;}
+  .t-course-meta .new{color:var(--acc);font-weight:600;}
+  .t-course-act{grid-column:3;grid-row:1/3;display:flex;gap:2px;}
+  .t-tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;}
+  .t-tab{height:32px;padding:0 12px;border-radius:16px;color:var(--muted);font-size:14px;}
+  .t-tab[aria-selected="true"]{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);}
+
+  /* Home grid */
+  .t-home-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;}
+
+  /* Rows */
+  .t-list{display:flex;flex-direction:column;}
+  .t-row{display:flex;align-items:center;gap:14px;padding:calc(10px*var(--k)) 12px;border-radius:var(--r-sm);min-height:44px;}
+  .t-row:hover{background:var(--panel);}
+  .t-row-main{min-width:0;flex:1;display:flex;flex-direction:column;}
+  .t-row-title{overflow-wrap:anywhere;}
+  .t-row-title a:hover{color:var(--acc);}
+  .t-row-sub{font-size:13px;color:var(--faint);}
+  .t-row-act{display:flex;gap:2px;flex:none;}
+  .t-type{flex:none;width:38px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;letter-spacing:.02em;background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--tc);}
+  .t-new{font-size:11.5px;font-weight:600;color:var(--on-acc);background:var(--acc);border-radius:9px;padding:1px 8px;margin-left:8px;vertical-align:2px;}
+  .t-unread{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;}
+  .t-read{width:8px;height:8px;flex:none;}
+
+  /* Course page */
+  .t-course-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:28px;}
+  .t-course-head::before{content:"";width:6px;align-self:stretch;border-radius:3px;background:var(--c);flex:none;}
+  .t-course-head .t-h1{margin:0;}
+  .t-course-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .t-course-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;}
+  .t-course-wrap.notes-open{grid-template-columns:minmax(0,1fr) 300px;}
+  .t-sec{margin-bottom:calc(28px*var(--k));}
+  .t-sec-h{display:flex;align-items:center;gap:12px;padding:0 12px 8px;border-bottom:1px solid var(--line);margin-bottom:6px;}
+  .t-sec-h h3{margin:0;font-size:var(--fs);font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere;}
+  .t-sec-h .t-faint{font-size:13px;}
+  .t-label{padding:8px 12px 8px 64px;color:var(--muted);font-size:14px;white-space:pre-line;}
+  .t-avail{font-size:12.5px;color:#E8B86B;}
+  .t-files{padding:2px 0 6px 52px;}
+  .t-files .t-row{min-height:36px;padding:6px 12px;}
+  .t-details{border:1px dashed var(--line);border-radius:var(--r);padding:4px 8px;margin-bottom:28px;}
+  .t-details summary{cursor:pointer;padding:10px 8px;color:var(--muted);list-style:none;display:flex;gap:10px;align-items:center;}
+  .t-details summary::-webkit-details-marker{display:none;}
+  .t-details[open] summary svg.chev{transform:rotate(90deg);}
+  .t-notes{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:8px;}
+  .t-notes textarea{width:100%;min-height:340px;resize:vertical;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;line-height:1.6;}
+  .t-notes textarea:focus{outline:none;border-color:var(--acc);}
+  .t-notes-h{display:flex;justify-content:space-between;align-items:center;}
+  .t-sheet-back{display:none;}
+  .t-pop{position:absolute;z-index:20;background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:16px;width:280px;box-shadow:0 12px 32px rgba(0,0,0,.35);}
+
+  /* Search */
+  .t-search{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);margin-bottom:24px;}
+  .t-search:focus-within{border-color:var(--acc);}
+  .t-search input{flex:1;background:none;border:0;outline:none;font-size:calc(var(--fs)*1.1);min-width:0;}
+  .t-chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line)!important;color:var(--muted);font-size:14px;margin:0 6px 6px 0;}
+  .t-chip:hover{color:var(--text);}
+  .t-res-group{margin-bottom:24px;}
+  .t-res-group h3{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--muted);margin:0 0 4px 12px;}
+  mark.t-hl{background:var(--acc-soft);color:inherit;border-radius:3px;padding:0 1px;}
+
+  /* Settings */
+  .t-set{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px 32px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start;}
+  .t-set-l{color:var(--muted);padding-top:6px;}
+  .t-seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;gap:2px;flex-wrap:wrap;}
+  .t-seg button{height:32px;padding:0 14px;border-radius:calc(var(--r-sm) - 2px);color:var(--muted);font-size:14px;}
+  .t-seg button[aria-pressed="true"]{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);}
+  .t-swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .t-sw{width:32px;height:32px;border-radius:50%;background:var(--s);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);}
+  .t-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--s);}
+  .t-sw-custom{position:relative;overflow:hidden;width:32px;height:32px;border-radius:50%;border:1px dashed var(--faint);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);}
+  .t-sw-custom input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .t-check{display:flex;gap:12px;align-items:flex-start;padding:6px 0;cursor:pointer;}
+  .t-check input{width:18px;height:18px;accent-color:var(--acc);margin:3px 0 0;flex:none;}
+  .t-input{height:38px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--panel);width:100%;}
+  .t-input:focus{outline:none;border-color:var(--acc);}
+  .t-hint{font-size:13px;color:var(--faint);margin-top:6px;}
+
+  /* University info */
+  .t-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;margin-bottom:40px;align-items:start;}
+  .t-tile{padding:24px 28px;}
+  .t-tile h2{margin:0 0 16px;font-size:calc(var(--fs)*1.2);font-weight:600;letter-spacing:-.01em;line-height:1.3;}
+  .t-rich{color:var(--muted);max-width:68ch;}
+  .t-rich p,.t-rich div{margin:0 0 12px;}
+  .t-rich div:has(> p:only-child){margin:0;}
+  .t-rich strong,.t-rich b{color:var(--text);font-weight:600;}
+  .t-rich a{color:var(--acc);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--acc) 40%,transparent);text-underline-offset:3px;}
+  .t-rich ul,.t-rich ol{margin:0 0 12px;padding-left:20px;}
+  .t-rich li{margin:0 0 6px;}
+  .t-rich li::marker{color:var(--faint);}
+  .t-rich img{display:block;max-width:min(100%,280px);height:auto;border-radius:var(--r-sm);margin:4px 0 16px;}
+  .t-rich .t-vid{display:inline-flex;align-items:center;gap:8px;text-decoration:none;}
+  .t-cats{display:flex;flex-wrap:wrap;gap:0;}
+  .t-cats a{display:inline-flex;align-items:center;gap:8px;}
+  .t-cats .n{color:var(--faint);font-size:12.5px;}
+
+  /* Catalog */
+  .t-saved{display:flex;flex-wrap:wrap;margin-bottom:24px;}
+  .t-saved .t-chip{gap:8px;}
+  .t-saved .t-chip svg{width:14px;height:14px;color:var(--acc);}
+  .t-tree{border-top:1px solid var(--line);}
+  .t-node{position:relative;}
+  .t-node-row{display:flex;align-items:center;gap:4px;min-height:44px;border-bottom:1px solid var(--line);padding-left:calc(var(--d) * 22px);}
+  .t-node-row:hover{background:var(--panel);}
+  .t-node-row.flash{animation:tflash 1.6s ease-out;}
+  @keyframes tflash{0%{background:var(--acc-soft)}100%{background:transparent}}
+  .t-node-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 8px;min-height:44px;}
+  .t-node-toggle svg{color:var(--faint);transition:transform .15s;}
+  .t-node-toggle[aria-expanded="true"] svg.chev{transform:rotate(90deg);color:var(--acc);}
+  .t-node-name{overflow-wrap:anywhere;}
+  .t-node-toggle[aria-expanded="true"] .t-node-name{font-weight:600;}
+  .t-node-kids{position:relative;}
+  .t-node-kids::before{content:"";position:absolute;top:0;bottom:8px;left:calc(var(--d) * 22px + 16px);width:1px;background:var(--line);}
+  .t-node .t-star{opacity:.0;}
+  .t-node-row:hover .t-star,.t-node .t-star[aria-pressed="true"],.t-node .t-star:focus-visible{opacity:1;}
+  .t-node .t-star[aria-pressed="true"]{color:var(--acc);}
+  .t-node .t-star[aria-pressed="true"] svg{fill:currentColor;}
+  .t-crs{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px 8px calc(var(--d) * 22px + 34px);border-bottom:1px solid var(--line);}
+  .t-crs:hover{background:var(--panel);}
+  .t-crs-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .t-crs-main a:hover{color:var(--acc);}
+  .t-crs-sub{font-size:13px;color:var(--faint);}
+  .t-tag{font-size:11.5px;padding:1px 8px;border-radius:9px;background:var(--raise);color:var(--muted);white-space:nowrap;}
+  .t-tag.acc{background:var(--acc-soft);color:var(--acc);font-weight:600;}
+  .t-crumb{font-size:13px;color:var(--faint);overflow-wrap:anywhere;}
+  .t-node-note{padding:10px 12px 10px calc(var(--d) * 22px + 34px);color:var(--faint);font-size:14px;border-bottom:1px solid var(--line);}
+  @media (max-width:760px){ .t-node-row{padding-left:calc(var(--d) * 14px);} .t-crs,.t-node-note{padding-left:calc(var(--d) * 14px + 22px);} .t-node-kids::before{left:calc(var(--d) * 14px + 16px);} .t-node .t-star{opacity:1;} }
+
+  .t-mono{display:none;}
+  .t-variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:560px;}
+  .t-variant{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:var(--r);border:1px solid var(--line)!important;background:var(--panel)!important;}
+  .t-variant[aria-pressed="true"]{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc);}
+  .t-variant-art{flex:none;width:56px;height:44px;border-radius:var(--r-sm);background:var(--raise);display:flex;align-items:center;justify-content:center;color:var(--muted);}
+  .t-variant[aria-pressed="true"] .t-variant-art{color:var(--acc);}
+  .t-variant-art svg{width:40px;height:30px;fill:currentColor;stroke:none;opacity:.8;}
+  .t-variant-txt{display:flex;flex-direction:column;gap:2px;}
+  .t-variant-txt small{color:var(--faint);font-size:12.5px;line-height:1.35;}
+  .t-tag.bad{background:color-mix(in srgb,#F08C8C 18%,transparent);color:#F08C8C;font-weight:600;}
+
+  /* Toast */
+  #tsu-toast{position:fixed;right:20px;bottom:20px;z-index:99999;display:flex;flex-direction:column;gap:8px;font-family:Onest,"Noto Sans Georgian",system-ui,sans-serif;font-size:14px;}
+  .t-toast{background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;min-width:240px;max-width:340px;box-shadow:0 12px 32px rgba(0,0,0,.35);}
+  .t-bar{height:3px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden;}
+  .t-bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s;}
+
+  .t-checking{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--faint);}
+  .t-checking::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);animation:tpulse 1.2s infinite;}
+
+  /* Mobile */
+  .t-tabbar{display:none;}
+  .t-topbar{display:none;}
+  @media (max-width: 760px){
+    #tsu{grid-template-columns:minmax(0,1fr);}
+    .t-rail{display:none;}
+    .t-main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));}
+    .t-topbar{display:flex;align-items:center;gap:8px;height:52px;margin:-16px -16px 12px;padding:0 8px 0 16px;position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+    .t-topbar b{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .t-tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);}
+    .t-tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;color:var(--faint);position:relative;min-height:48px;justify-content:center;}
+    .t-tabbar a[aria-current="page"]{color:var(--acc);}
+    .t-tabbar svg{width:22px;height:22px;}
+    .t-tabbar .t-count{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:11px;margin:0;}
+    .t-h1{font-size:calc(var(--fs)*1.45);}
+    .t-sub{margin-bottom:20px;}
+    .t-home-grid{grid-template-columns:minmax(0,1fr);gap:8px;}
+    .t-strip{display:none;}
+    .t-agenda{display:block;}
+    .t-agenda .t-ev{margin:0 12px 8px;}
+    .t-agenda h4{margin:12px 12px 6px;font-size:13px;font-weight:600;color:var(--muted);}
+    .t-course{grid-template-columns:4px minmax(0,1fr) auto;gap:0 14px;padding:14px 0;}
+    .t-course-name{font-size:calc(var(--fs)*1.12);}
+    .t-course-wrap.notes-open{grid-template-columns:minmax(0,1fr);}
+    .t-notes{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;background:var(--raise);border-top-left-radius:16px;border-top-right-radius:16px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 32px rgba(0,0,0,.35);}
+    .t-notes::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px;}
+    .t-notes textarea{min-height:40vh;}
+    .t-sheet-back{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.45);}
+    .t-set{grid-template-columns:minmax(0,1fr);gap:10px;}
+    .t-label{padding-left:12px;}
+    .t-tile{padding:18px 16px;}
+    .t-files{padding-left:20px;}
+    .t-course-head::before{width:4px;}
+    .t-row-act .t-icon-btn{width:44px;height:44px;}
+    #tsu-toast{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));}
+    .t-toast{max-width:none;}
+    .t-pop{left:12px!important;right:12px;width:auto;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} }
+  `;
+
+  const LIVELY_CSS = `
+  #tsu.lv{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--rl:calc(var(--r) + 6px);
+    background:radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb,var(--acc) 7%,transparent), transparent 60%), var(--bg);}
+  @keyframes lvIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes lvFade{from{opacity:0}to{opacity:1}}
+  @keyframes lvDrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @keyframes lvShimmer{to{background-position:-200% 0}}
+  @keyframes lvPop{0%{transform:scale(1)}40%{transform:scale(1.4) rotate(-8deg)}100%{transform:scale(1)}}
+  @keyframes lvGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes lvSheet{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes lvSlideL{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  @keyframes lvToast{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+
+  #tsu.lv .t-main > *{animation:lvIn .5s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms);}
+  #tsu.lv .t-courses,#tsu.lv .t-list,#tsu.lv .t-strip,#tsu.lv .t-tiles,#tsu.lv .t-tree,#tsu.lv .t-agenda{animation:lvFade .35s ease-out both;}
+  #tsu.lv .t-skel{background:linear-gradient(90deg,var(--raise) 0%,var(--line) 50%,var(--raise) 100%);background-size:200% 100%;animation:lvShimmer 1.4s linear infinite;}
+  #tsu.lv .pop{animation:lvPop .45s var(--spring);}
+
+  /* Rail */
+  #tsu.lv .t-rail{background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(16px);}
+  #tsu.lv .t-nav{border-radius:12px;transition:color .2s;position:relative;z-index:1;}
+  #tsu.lv .t-nav:hover{background:transparent;}
+  #tsu.lv .t-nav[aria-current="page"]{background:transparent;}
+  #tsu.lv .t-nav[aria-current="page"]::before{display:none;}
+  #tsu.lv .t-nav svg{transition:transform .3s var(--spring);}
+  #tsu.lv .t-nav:hover svg{transform:translateX(2px);}
+  #tsu.lv .t-rail-ind{position:absolute;left:12px;right:12px;top:0;border-radius:12px;background:var(--raise);opacity:0;pointer-events:none;
+    box-shadow:inset 3px 0 0 var(--acc),0 8px 20px -12px rgba(0,0,0,.6);}
+  #tsu.lv .t-rail-ind.go{transition:transform .45s var(--spring),height .3s var(--ease);}
+  #tsu.lv .t-count{animation:lvPop .5s var(--spring);}
+
+  /* Buttons */
+  #tsu.lv .t-btn{border-radius:12px;transition:transform .15s var(--ease),border-color .2s,background .2s,box-shadow .2s;}
+  #tsu.lv .t-btn:active,#tsu.lv .t-icon-btn:active,#tsu.lv .t-chip:active,#tsu.lv .t-tab:active{transform:scale(.96);}
+  #tsu.lv .t-btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 22px -10px var(--acc);}
+  #tsu.lv .t-btn.primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 28px -10px var(--acc);transform:translateY(-1px);}
+  #tsu.lv .t-icon-btn{border-radius:12px;transition:background .2s,color .2s,transform .15s var(--ease);}
+  #tsu.lv .t-icon-btn[aria-pressed="true"] svg{fill:color-mix(in srgb,currentColor 25%,transparent);}
+  #tsu.lv .t-panel{border-radius:var(--rl);box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 18px 40px -28px rgba(0,0,0,.7);}
+  #tsu.lv .t-chip{transition:background .2s,color .2s,border-color .2s,transform .15s var(--ease);}
+  #tsu.lv .t-chip:hover{border-color:var(--faint)!important;}
+
+  /* Hero */
+  #tsu.lv .t-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;padding:28px 32px;margin-bottom:40px;
+    background:radial-gradient(520px 240px at 0% 0%, color-mix(in srgb,var(--c,var(--acc)) 24%,transparent), transparent 70%), var(--panel);
+    border-color:color-mix(in srgb,var(--c,var(--acc)) 30%,var(--line));}
+  #tsu.lv .t-hero-main{display:flex;flex-direction:column;gap:10px;min-width:0;}
+  #tsu.lv .t-hero-top{display:flex;align-items:center;gap:12px;}
+  #tsu.lv .t-hero-label{font-size:13px;color:var(--c);font-weight:600;}
+  #tsu.lv .t-hero-title{font-size:calc(var(--fs)*1.7);font-weight:600;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere;}
+  #tsu.lv .t-hero-title:hover{color:var(--c);}
+  #tsu.lv .t-hero-course{display:flex;align-items:center;gap:8px;color:var(--muted);}
+  #tsu.lv .t-hero-course .t-dot{--c:inherit;background:var(--c);}
+  #tsu.lv .t-hero-due{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:6px 0 8px;}
+  #tsu.lv .t-clock{display:flex;gap:14px;font-variant-numeric:tabular-nums;}
+  #tsu.lv .t-clock-seg b{font-size:calc(var(--fs)*2.6);font-weight:600;letter-spacing:-.04em;line-height:1;}
+  #tsu.lv .t-clock-seg small{font-size:14px;color:var(--muted);margin-left:3px;}
+  #tsu.lv .t-hero-side{align-self:end;}
+  #tsu.lv .t-meter{display:flex;gap:10px;align-items:flex-end;height:84px;}
+  #tsu.lv .t-meter-col{display:flex;flex-direction:column;align-items:center;gap:8px;width:18px;}
+  #tsu.lv .t-meter-col i{display:block;width:100%;border-radius:6px;background:color-mix(in srgb,var(--text) 14%,transparent);transform-origin:bottom;
+    animation:lvGrow .7s var(--spring) both;animation-delay:calc(300ms + var(--d) * 60ms);}
+  #tsu.lv .t-meter-col.today i{background:var(--c);}
+  #tsu.lv .t-meter-col span{font-size:11.5px;color:var(--faint);}
+  #tsu.lv .t-meter-col.today span{color:var(--text);font-weight:600;}
+
+  /* Deadline strip */
+  #tsu.lv .t-ev{border-radius:10px;border-left-width:0;box-shadow:inset 3px 0 0 var(--c);transition:transform .2s var(--ease),background .2s;}
+  #tsu.lv .t-ev:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--c) 14%,var(--raise));}
+
+  /* Course tiles */
+  #tsu.lv .t-hero-side{display:flex;flex-direction:column;justify-content:flex-end;}
+  #tsu.lv .t-lv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;border-top:0;}
+  #tsu.lv .t-ctile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px;min-height:148px;padding:18px 18px 16px;border-radius:var(--rl);
+    background:linear-gradient(160deg, color-mix(in srgb,var(--c) 16%,var(--panel)), var(--panel) 70%);
+    border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));
+    transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .3s;}
+  #tsu.lv .t-ctile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 50%,var(--line));box-shadow:0 18px 36px -22px color-mix(in srgb,var(--c) 70%,black);}
+  #tsu.lv .t-ctile:active{transform:translateY(-1px) scale(.99);}
+  #tsu.lv .t-mono{display:block;position:absolute;right:-8px;bottom:-26px;font-size:104px;font-weight:600;letter-spacing:-.06em;line-height:1;color:var(--c);opacity:.15;pointer-events:none;transition:transform .6s var(--ease),opacity .4s;}
+  #tsu.lv .t-ctile:hover .t-mono{transform:translate(-6px,-6px) rotate(-3deg);opacity:.24;}
+  #tsu.lv .t-ctile-name{position:relative;font-size:calc(var(--fs)*1.1);font-weight:600;line-height:1.3;letter-spacing:-.01em;padding-right:36px;overflow-wrap:anywhere;}
+  #tsu.lv .t-ctile-cat{position:relative;font-size:13px;color:var(--muted);}
+  #tsu.lv .t-ctile-foot{position:relative;margin-top:auto;padding-top:14px;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--faint);}
+  #tsu.lv .t-tile-pin{position:absolute;top:8px;right:8px;z-index:1;}
+  #tsu.lv .t-tile-pin[aria-pressed="false"]{opacity:.0;}
+  #tsu.lv .t-ctile:hover .t-tile-pin,#tsu.lv .t-tile-pin:focus-visible{opacity:1;}
+  #tsu.lv .t-course{transition:background .2s;border-radius:0;}
+  #tsu.lv .t-course:hover{background:color-mix(in srgb,var(--c) 6%,transparent);}
+
+  /* Course page */
+  #tsu.lv .t-course-head{position:relative;overflow:hidden;padding:28px 28px 24px;border-radius:var(--rl);
+    background:linear-gradient(135deg, color-mix(in srgb,var(--c) 22%,var(--panel)), var(--panel) 65%);
+    border:1px solid color-mix(in srgb,var(--c) 26%,var(--line));}
+  #tsu.lv .t-course-head::before{display:none;}
+  #tsu.lv .t-course-head .t-mono{font-size:180px;bottom:-56px;right:-4px;opacity:.14;}
+  #tsu.lv .t-progress{display:flex;align-items:center;gap:16px;margin:-8px 0 20px;flex-wrap:wrap;}
+  #tsu.lv .t-progress-txt{font-size:13px;color:var(--muted);}
+  #tsu.lv .t-progress-bar{flex:1;min-width:120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;}
+  #tsu.lv .t-progress-bar i{display:block;height:100%;width:var(--p);border-radius:3px;background:var(--c,var(--acc));transform-origin:left;animation:lvGrowX .9s var(--ease) both .2s;}
+  @keyframes lvGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  #tsu.lv .t-secnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:0 0 16px;
+    background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);}
+  #tsu.lv .t-secnav .t-chip{flex:none;margin:0;}
+  #tsu.lv .t-secnav .t-chip[aria-current="true"]{background:var(--c,var(--acc))!important;border-color:transparent!important;color:var(--on-acc);}
+  #tsu.lv .t-sec{scroll-margin-top:72px;padding:16px 8px 8px;border-radius:var(--rl);background:color-mix(in srgb,var(--panel) 60%,transparent);border:1px solid var(--line);}
+  #tsu.lv .t-sec-h{border-bottom:0;}
+  #tsu.lv .t-row{transition:background .2s,box-shadow .2s;}
+  #tsu.lv .t-sec .t-row:hover{background:color-mix(in srgb,var(--c,var(--acc)) 9%,transparent);box-shadow:inset 3px 0 0 var(--c,var(--acc));}
+  #tsu.lv .t-type{transition:transform .25s var(--spring);}
+  #tsu.lv .t-row:hover .t-type{transform:scale(1.08);}
+  #tsu.lv .t-new{animation:lvPop .6s var(--spring) .4s both;}
+  #tsu.lv .t-notes{animation:lvSlideL .35s var(--ease);}
+  #tsu.lv .t-files > *,#tsu.lv .t-node-kids > *,#tsu.lv .t-details[open] > :not(summary){animation:lvDrop .25s var(--ease) both;}
+  #tsu.lv .t-details{border-style:solid;border-radius:var(--rl);background:color-mix(in srgb,var(--panel) 50%,transparent);}
+  #tsu.lv .t-details summary svg.chev,#tsu.lv .t-node-toggle svg{transition:transform .3s var(--spring);}
+  #tsu.lv .t-node-row{transition:background .2s;}
+  #tsu.lv .t-node-row.flash{animation:tflash 1.8s var(--ease);}
+  #tsu.lv .t-node .t-star{transition:opacity .2s,color .2s;}
+
+  /* Settings and search */
+  #tsu.lv .t-search{border-radius:16px;transition:border-color .2s,box-shadow .3s;}
+  #tsu.lv .t-search:focus-within{box-shadow:0 0 0 4px var(--acc-soft);}
+  #tsu.lv .t-seg button{transition:background .2s,color .2s;}
+  #tsu.lv .t-sw{transition:transform .2s var(--spring);}
+  #tsu.lv .t-sw:hover{transform:scale(1.12);}
+  #tsu.lv .t-variant{transition:border-color .2s,box-shadow .2s,transform .15s var(--ease);}
+  #tsu.lv .t-variant:active{transform:scale(.98);}
+  #tsu.lv .t-pop{border-radius:var(--rl);animation:lvDrop .2s var(--ease);}
+
+  /* Toasts (outside #tsu) */
+  html:has(#tsu.lv) .t-toast{border-radius:16px;animation:lvToast .4s var(--spring,cubic-bezier(.34,1.56,.64,1));backdrop-filter:blur(14px);background:color-mix(in srgb,var(--raise) 88%,transparent);}
+
+  /* Mobile */
+  #tsu.lv .t-tabbar .t-tab-ind{display:none;}
+  @media (max-width:760px){
+    #tsu.lv{background:var(--bg);}
+    #tsu.lv .t-main{padding-bottom:calc(120px + env(safe-area-inset-bottom));}
+    #tsu.lv .t-tabbar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px;border-radius:24px;border:1px solid var(--line);
+      background:color-mix(in srgb,var(--raise) 82%,transparent);backdrop-filter:blur(18px);box-shadow:0 16px 40px -12px rgba(0,0,0,.6);}
+    #tsu.lv .t-tabbar a{z-index:1;border-radius:18px;transition:color .25s;}
+    #tsu.lv .t-tabbar a[aria-current="page"]{color:var(--on-acc);}
+    #tsu.lv .t-tabbar a[aria-current="page"] svg{animation:lvPop .45s var(--spring);}
+    #tsu.lv .t-tabbar .t-tab-ind{display:block;position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:18px;background:var(--acc);opacity:0;
+      transform:translateX(calc(var(--ti,0) * 100%));box-shadow:0 6px 18px -6px var(--acc);}
+    #tsu.lv .t-tabbar .t-tab-ind.go{transition:transform .45s var(--spring);}
+    #tsu.lv .t-tabbar .t-count{box-shadow:0 0 0 2px var(--raise);}
+    #tsu.lv .t-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:22px 20px;margin-bottom:28px;}
+    #tsu.lv .t-hero-title{font-size:calc(var(--fs)*1.4);}
+    #tsu.lv .t-clock-seg b{font-size:calc(var(--fs)*2.2);}
+    #tsu.lv .t-hero-side{align-self:stretch;}
+    #tsu.lv .t-meter{justify-content:space-between;height:72px;}
+    #tsu.lv .t-meter-col{width:28px;}
+    #tsu.lv .t-hero .t-btn.primary{width:100%;justify-content:center;height:48px;}
+    #tsu.lv .t-lv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    #tsu.lv .t-ctile{min-height:128px;padding:14px 14px 12px;}
+    #tsu.lv .t-ctile-name{font-size:var(--fs);padding-right:28px;}
+    #tsu.lv .t-mono{font-size:80px;bottom:-20px;}
+    #tsu.lv .t-tile-pin[aria-pressed="false"]{opacity:.5;}
+    #tsu.lv .t-course-head{padding:20px 18px 18px;}
+    #tsu.lv .t-course-head .t-mono{font-size:120px;bottom:-36px;}
+    #tsu.lv .t-secnav{top:52px;margin-left:-16px;margin-right:-16px;padding:10px 16px;}
+    #tsu.lv .t-sec{scroll-margin-top:120px;padding:12px 4px 4px;}
+    #tsu.lv .t-notes{animation:lvSheet .4s var(--ease);}
+    #tsu.lv .t-topbar{background:color-mix(in srgb,var(--bg) 75%,transparent);}
+  }
+  @media (prefers-reduced-motion: reduce){ #tsu.lv *,#tsu.lv *::before{animation:none!important;transition:none!important;} }
+  `;
+
+  // Light-touch dark style for Moodle pages we don't replace
+  const FEAT_CSS = `
+  /* Layout: centred main, wide home with a side column */
+  .t-main{margin-inline:auto;}
+  .t-main.wide{max-width:1500px;}
+  .t-rail{overflow-y:auto;scrollbar-width:none;}
+  .t-home2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px;align-items:start;}
+  .t-home-main,.t-side{min-width:0;}
+  .t-side{display:flex;flex-direction:column;}
+  @media (min-width:1240px){ .t-home2{grid-template-columns:minmax(0,1fr) minmax(300px,360px);} }
+  @media (min-width:761px) and (max-width:1239px){ .t-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;} }
+  .t-widget .t-blockhead{margin-bottom:10px;}
+  .t-widget .t-empty{padding:14px;}
+  .t-h2-n{font-size:12px;font-weight:600;color:var(--muted);background:var(--raise);border-radius:10px;padding:1px 8px;margin-left:10px;vertical-align:2px;}
+  .t-pad{padding:6px;}
+  .t-done-line{display:flex;align-items:center;gap:10px;}
+  .t-done-line svg{color:#8FC9A3;}
+  .t-pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:28px;}
+  .t-pagehead .t-h1{margin:0 0 6px;}
+  .t-pagehead-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .t-meta{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--faint);margin-top:2px;}
+  .t-meta > span{display:inline-flex;align-items:center;gap:6px;}
+  .t-meta svg{width:14px;height:14px;}
+  .t-ctag{display:inline-flex;align-items:center;gap:6px;color:var(--muted);min-width:0;max-width:100%;}
+  .t-ctag:hover{color:var(--text);}
+  .t-ctag .t-dot{background:var(--c);}
+  .t-late{color:#F08C8C;}
+  select.t-input{appearance:auto;}
+
+  /* Status pills */
+  .t-pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap;background:var(--raise);color:var(--muted);}
+  .t-pill.good{background:color-mix(in srgb,#8FC9A3 18%,transparent);color:#8FC9A3;}
+  .t-pill.ok{background:color-mix(in srgb,#7CC4E8 16%,transparent);color:#7CC4E8;}
+  .t-pill.warn{background:color-mix(in srgb,#E8B86B 18%,transparent);color:#D9A452;}
+  .t-pill.bad{background:color-mix(in srgb,#F08C8C 18%,transparent);color:#F08C8C;}
+
+  /* Tasks */
+  .t-task{align-items:flex-start;}
+  .t-task .t-type{margin-top:2px;}
+  .t-task-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;}
+  .t-task.compact .t-task-end{flex-direction:row;align-items:center;}
+  .t-task.compact .t-task-end .t-grade{display:none;}
+  .t-grade{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;}
+  .t-steps{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);}
+  .t-steps li{display:flex;gap:8px;align-items:flex-start;}
+  .t-steps li svg{width:14px;height:14px;margin-top:3px;color:var(--faint);}
+  .t-steps li.done{color:var(--faint);text-decoration:line-through;}
+  .t-steps li.done svg{color:#8FC9A3;}
+  .t-news.del .t-row-title{color:var(--faint);}
+  .t-news.del .t-row-title > span:first-child{text-decoration:line-through;}
+
+  /* Bars and rings */
+  .t-mbar{height:6px;border-radius:3px;background:var(--raise);overflow:hidden;}
+  .t-mbar i{display:block;height:100%;width:var(--p);background:var(--c,var(--acc));border-radius:3px;}
+  .t-ring{position:relative;display:inline-grid;place-items:center;width:120px;height:120px;flex:none;}
+  #tsu .t-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
+  .t-ring circle{fill:none;stroke-width:8;}
+  .t-ring .bg{stroke:var(--raise);}
+  .t-ring .fg{stroke:var(--c,var(--acc));stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0));transition:stroke-dashoffset .6s;}
+  .t-ring-l{position:relative;font-size:22px;font-variant-numeric:tabular-nums;}
+
+  /* Grades */
+  .t-gsum{display:flex;align-items:center;gap:28px;padding:24px 28px;margin-bottom:24px;}
+  .t-big{display:block;font-size:calc(var(--fs)*2.2);font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;}
+  .t-gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+  .t-gcard{padding:18px 18px 10px;display:flex;flex-direction:column;gap:12px;}
+  .t-gcard-h{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .t-gcard-h .t-ctag{color:var(--text);font-weight:600;}
+  .t-gcard-h b{font-variant-numeric:tabular-nums;font-size:calc(var(--fs)*1.2);}
+  .t-gcard .t-row{padding-left:4px;padding-right:0;}
+  .t-gform{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:16px;}
+  .t-gform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);min-width:180px;}
+  .t-gform label.grow{flex:1;}
+  .t-gform label.num{min-width:0;width:110px;}
+  .t-gform .t-btn{height:38px;}
+
+  /* Notes */
+  .t-md{line-height:1.6;overflow-wrap:anywhere;}
+  .t-md p{margin:0 0 8px;}
+  .t-md h3,.t-md h4,.t-md h5{margin:14px 0 6px;font-weight:600;line-height:1.3;}
+  .t-md h3{font-size:calc(var(--fs)*1.15);}
+  .t-md h4{font-size:var(--fs);}
+  .t-md h5{font-size:var(--fs);color:var(--muted);}
+  .t-md ul,.t-md ol{margin:0 0 8px;padding-left:22px;}
+  .t-md li{margin:2px 0;}
+  .t-md .t-md-task{list-style:none;margin-left:-22px;}
+  .t-md-task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+  .t-md-task input{width:16px;height:16px;margin:4px 0 0;accent-color:var(--acc);flex:none;}
+  .t-md-task.done span{color:var(--faint);text-decoration:line-through;}
+  .t-md code{font-family:ui-monospace,monospace;font-size:.9em;background:var(--raise);padding:1px 5px;border-radius:4px;}
+  .t-md a{color:var(--acc);text-decoration:underline;text-underline-offset:2px;}
+  .t-md > :first-child{margin-top:0;}
+  .t-notebox{display:flex;flex-direction:column;gap:8px;}
+  .t-notearea{width:100%;min-height:120px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;line-height:1.6;}
+  .t-notearea:focus{outline:none;border-color:var(--acc);}
+  .t-notebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;}
+  .t-notebar .t-hint{margin:0 auto 0 0;font-size:12px;}
+  .t-notes .t-notebox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;}
+  .t-notes .t-notearea{min-height:300px;background:var(--bg);}
+  .t-notes-q{max-width:420px;margin-bottom:24px;}
+  .t-ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+  .t-ncard{padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .t-ncard-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+  .t-ncard-h a:hover{color:var(--acc);}
+  .t-inote{margin:2px 12px 10px 64px;padding:12px;background:var(--raise);border-radius:var(--r-sm);}
+  .t-inote .t-notearea{min-height:80px;background:var(--panel);}
+  .t-inote-peek{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;margin-top:2px;min-width:0;}
+  .t-inote-peek svg{width:14px;height:14px;color:var(--acc);}
+  .t-inote-peek[hidden]{display:none;}
+  .t-inote-peek span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .t-icon-btn.has{color:var(--acc);}
+
+  /* Preview drawer */
+  .t-drawer-wrap{position:fixed;inset:0;z-index:60;}
+  .t-drawer-back{position:absolute;inset:0;background:rgba(0,0,0,.5);}
+  .t-drawer{position:absolute;top:0;right:0;bottom:0;width:min(920px,64vw);background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-24px 0 48px rgba(0,0,0,.35);}
+  .t-drawer-h{display:flex;align-items:center;gap:4px;padding:10px 10px 10px 20px;border-bottom:1px solid var(--line);}
+  .t-drawer-h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+  .t-drawer-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;}
+  .t-drawer-frame{flex:1;width:100%;border:0;background:#fff;}
+  .t-drawer-img{flex:1;display:grid;place-items:center;padding:20px;}
+  .t-drawer-img img{max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--r-sm);}
+  .t-drawer-pre{margin:0;padding:20px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;}
+
+  /* Chat and threads */
+  .t-main.chat{display:flex;flex-direction:column;min-height:100vh;padding-bottom:0;}
+  .t-chat-h{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);max-width:760px;width:100%;}
+  .t-chat-name{flex:1;font-size:calc(var(--fs)*1.15);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .t-avatar{width:36px;height:36px;border-radius:50%;flex:none;display:inline-grid;place-items:center;background:var(--acc-soft);color:var(--acc);font-size:13px;font-weight:600;}
+  .t-chat{flex:1;display:flex;flex-direction:column;gap:6px;padding:20px 0;max-width:760px;width:100%;}
+  .t-chat-day{align-self:center;font-size:12px;color:var(--faint);margin:12px 0 4px;}
+  .t-bubble{align-self:flex-start;max-width:min(560px,82%);background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 6px;padding:8px 12px 6px;}
+  .t-bubble.me{align-self:flex-end;background:var(--acc);border-color:var(--acc);color:var(--on-acc);border-radius:16px 16px 6px 16px;}
+  .t-bubble-t{white-space:pre-wrap;overflow-wrap:anywhere;}
+  .t-bubble time{display:block;font-size:11px;opacity:.65;text-align:right;margin-top:2px;}
+  .t-bubble.pending{opacity:.6;}
+  .t-bubble.fail{background:color-mix(in srgb,#F08C8C 25%,var(--panel));border-color:#F08C8C;color:var(--text);}
+  .t-composer{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;padding:12px 0 24px;background:var(--bg);max-width:760px;width:100%;}
+  .t-composer-in{flex:1;min-height:44px;max-height:160px;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:10px 16px;line-height:1.45;}
+  .t-composer-in:focus{outline:none;border-color:var(--acc);}
+  #tsu .t-send{height:44px;border-radius:22px;}
+  .t-thread{display:flex;flex-direction:column;gap:12px;max-width:820px;}
+  .t-post{padding:18px 20px;margin-left:calc(var(--dep,0) * 24px);}
+  .t-post-h{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .t-post-s{font-size:var(--fs);font-weight:600;margin:0 0 8px;}
+
+  /* Study */
+  .t-scard{display:flex;align-items:center;gap:40px;padding:28px 32px;margin-bottom:40px;flex-wrap:wrap;}
+  .t-scard .t-ring{width:220px;height:220px;}
+  .t-scard .t-ring circle{stroke-width:6;}
+  .t-sclock{position:relative;font-size:44px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .t-scard-ctl{flex:1;min-width:260px;display:flex;flex-direction:column;gap:16px;}
+  .t-field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);}
+  .t-field .t-input{max-width:420px;}
+  .t-scard-go{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  #tsu .t-sbtn{height:44px;padding:0 22px;font-size:15px;}
+  .t-sweek{padding:20px;display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:32px;align-items:end;}
+  .t-wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:120px;align-items:end;}
+  .t-wbar{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+  .t-wbar i{display:block;width:100%;max-width:22px;height:max(4px,var(--h));border-radius:4px;background:color-mix(in srgb,var(--acc) 45%,var(--raise));}
+  .t-wbar.today i{background:var(--acc);}
+  .t-wbar span{font-size:11px;color:var(--faint);}
+  .t-wbar.today span{color:var(--text);font-weight:600;}
+  .t-sbycourse{display:flex;flex-direction:column;gap:14px;}
+  .t-sbc-h{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:6px;}
+  .t-sbc-h span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .t-swidget{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;}
+  .t-swidget-main{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .t-swidget-total,.t-swidget-clock{font-size:calc(var(--fs)*1.5);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .t-swidget-clock{color:var(--c);}
+  #tsu .t-schip{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 12px;border-radius:var(--r-sm);background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:13px;}
+  .t-schip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--acc));animation:tpulse 1.2s infinite;flex:none;}
+  .t-schip b{font-variant-numeric:tabular-nums;font-weight:600;}
+  .t-schip small{color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:12px;}
+  #tsu .t-schip-float{display:none;}
+
+  /* Hero stats (shown when nothing is due) */
+  .t-hstats{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;}
+  .t-hstat{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--raise) 70%,transparent);border:1px solid var(--line);}
+  .t-hstat svg{grid-row:1 / span 2;color:var(--acc);}
+  .t-hstat b{font-size:calc(var(--fs)*1.25);font-variant-numeric:tabular-nums;line-height:1.2;}
+  .t-hstat span{font-size:12.5px;color:var(--muted);}
+  .t-hstat:hover{border-color:var(--faint);}
+
+  /* More menu */
+  .t-moregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;}
+  .t-moretile{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 16px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);min-height:96px;}
+  #tsu .t-moretile svg{width:22px;height:22px;color:var(--acc);}
+  .t-moretile .t-count{position:absolute;top:12px;right:12px;}
+
+  @media (max-width:760px){
+    .t-drawer{left:0;width:auto;top:6vh;border-left:0;border-top-left-radius:16px;border-top-right-radius:16px;overflow:hidden;}
+    .t-hide-m{display:none!important;}
+    .t-composer{bottom:calc(66px + env(safe-area-inset-bottom));padding:8px 0;}
+    .t-post{margin-left:calc(var(--dep,0) * 10px);padding:14px 16px;}
+    .t-scard{flex-direction:column;align-items:stretch;padding:24px 20px;gap:24px;}
+    .t-scard .t-ring{align-self:center;width:200px;height:200px;}
+    .t-sweek{grid-template-columns:minmax(0,1fr);}
+    #tsu .t-sbtn{width:100%;justify-content:center;height:48px;}
+    .t-gsum{padding:20px;gap:20px;}
+    .t-gsum .t-ring{width:96px;height:96px;}
+    .t-gcards,.t-ncards{grid-template-columns:minmax(0,1fr);}
+    .t-gform label{min-width:0;flex:1 1 100%;}
+    .t-gform label.num{flex:1 1 40%;width:auto;}
+    .t-gform .t-btn{width:100%;justify-content:center;height:44px;}
+    .t-inote{margin-left:12px;}
+    .t-task-end{flex-direction:column;}
+    #tsu .t-schip-float{display:flex;position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:62vw;}
+    .t-pagehead{margin-bottom:20px;}
+  }
+
+
+  /* Quiz review */
+  .t-linkbtn{display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-weight:600;}
+  .t-linkbtn:hover{text-decoration:underline;}
+  .t-rvsum{display:flex;align-items:center;gap:28px;padding:20px 24px;margin-bottom:16px;flex-wrap:wrap;}
+  .t-rvsum .t-ring-l{font-size:18px;}
+  .t-rvfacts{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 24px;margin:0;}
+  .t-rvfacts dt{font-size:12.5px;color:var(--faint);}
+  .t-rvfacts dd{margin:2px 0 0;}
+  .t-qjump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 0;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);}
+  .t-qchip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:17px;background:var(--panel);border:1px solid var(--line);font-weight:600;}
+  .t-qchip small{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .t-qchip.good{border-color:color-mix(in srgb,#8FC9A3 55%,var(--line));}
+  .t-qchip.warn{border-color:color-mix(in srgb,#E8B86B 55%,var(--line));}
+  .t-qchip.bad{border-color:color-mix(in srgb,#F08C8C 55%,var(--line));}
+  .t-q{padding:20px 22px;margin-bottom:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:64px;}
+  .t-q-h{display:flex;align-items:center;gap:12px;}
+  .t-q-h .t-pill{margin-left:auto;}
+  .t-q-lab{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint);margin-bottom:6px;}
+  .t-q-lab svg{width:14px;height:14px;}
+  .t-code{margin:0;padding:14px 16px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--line);font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;}
+  .t-q-opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+  .t-q-opts li{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border-radius:var(--r-sm);color:var(--muted);}
+  .t-q-opts li svg{width:14px;height:14px;margin-top:4px;}
+  .t-q-opts li.on{background:var(--raise);color:var(--text);}
+  .t-q-opts li.ok svg{color:#8FC9A3;}
+  .t-q-opts li.bad svg{color:#F08C8C;}
+  .t-q-right{font-size:14px;color:#8FC9A3;}
+  .t-q-comment{padding:12px 14px;border-radius:var(--r-sm);background:var(--acc-soft);box-shadow:inset 3px 0 0 var(--acc);}
+  .t-q-comment .t-q-lab{color:var(--acc);}
+  .t-q-general{font-size:14px;color:var(--muted);}
+  @media (max-width:760px){ .t-qjump{top:52px;} .t-q{padding:16px;} .t-rvsum{gap:16px;padding:16px;} .t-rvsum .t-ring{width:96px;height:96px;} }
+  #tsu.lv .t-q,#tsu.lv .t-rvsum{border-radius:var(--rl);}
+  #tsu.lv .t-qchip{transition:transform .15s var(--ease),border-color .2s;}
+  #tsu.lv .t-qchip:hover{transform:translateY(-2px);}
+
+  .t-quizhead{display:flex;align-items:center;gap:32px;padding:24px 28px;margin-bottom:32px;flex-wrap:wrap;}
+  .t-quizhead .t-ring{width:140px;height:140px;}
+  .t-quizhead-main{flex:1;min-width:240px;display:flex;flex-direction:column;gap:14px;}
+  .t-quizdates{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px;}
+  .t-quizdates li{display:flex;gap:10px;align-items:flex-start;}
+  .t-quizdates svg{width:15px;height:15px;margin-top:3px;color:var(--faint);}
+  .t-quiz-go{margin:4px 0 0;}
+  .t-pad-l{padding:16px 20px;}
+  .t-attempts{display:flex;flex-direction:column;gap:12px;}
+  .t-attempt{padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
+  .t-attempt-h{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  @media (max-width:760px){ .t-quizhead{padding:20px;gap:20px;} .t-quizhead .t-ring{width:110px;height:110px;} .t-quiz-go .t-btn{width:100%;justify-content:center;} }
+  #tsu.lv .t-quizhead,#tsu.lv .t-attempt{border-radius:var(--rl);}
+  #tsu.lv .t-quizhead{background:radial-gradient(600px 260px at 0% 0%, color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),var(--panel);}
+
+  /* Exercises */
+  .t-row-desc{font-size:13.5px;color:var(--muted);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .t-exs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:0 12px 12px 64px;}
+  .t-ex-set{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .t-ex-page{height:28px;padding:0 10px;border-radius:14px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;color:var(--text);background:var(--raise);}
+  .t-ex-n{min-width:32px;height:28px;padding:0 8px;border-radius:14px;border:1px solid var(--line)!important;display:inline-flex;align-items:center;justify-content:center;
+    font-size:13px;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s;}
+  .t-ex-n:hover{border-color:var(--acc)!important;}
+  .t-ex-n[aria-pressed="true"]{background:var(--acc-soft);border-color:transparent!important;color:var(--faint);text-decoration:line-through;}
+  .t-ex-count{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .t-ex-count.done{color:#8FC9A3;}
+  .t-ex-count svg{width:14px;height:14px;}
+  .t-exmode{margin-bottom:20px;}
+  .t-exmode-n[hidden]{display:none;}
+  .t-exmode-n{margin-left:8px;font-size:12px;font-weight:600;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:var(--on-acc);display:inline-flex;align-items:center;justify-content:center;}
+  .t-exhead{display:flex;align-items:center;gap:16px 32px;flex-wrap:wrap;padding:18px 20px;margin-bottom:8px;}
+  .t-exhead-txt{font-weight:600;margin-bottom:10px;}
+  .t-exbar{height:8px;border-radius:4px;background:var(--raise);overflow:hidden;}
+  .t-exbar i{display:block;height:100%;width:var(--p,0%);background:var(--acc);border-radius:4px;transition:width .35s;}
+  .t-exc{padding:16px 18px;margin-bottom:12px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:24px;}
+  .t-exc.cur{box-shadow:inset 3px 0 0 var(--acc);}
+  .t-exc.fin{opacity:.62;}
+  .t-exc.future{opacity:.8;}
+  .t-exc-h{display:flex;align-items:flex-start;gap:12px;}
+  .t-exc-week{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--faint);margin-bottom:2px;}
+  .t-exc-week b{color:var(--acc);}
+  .t-exc-title{font-weight:600;}
+  .t-exc-title a:hover{color:var(--acc);}
+  .t-exc .t-exs{padding:0;}
+  .t-exc-foot{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 -6px -10px;}
+  @media (max-width:760px){
+    .t-exs{padding:0 8px 12px 8px;}
+    .t-ex-n{min-width:40px;height:36px;border-radius:18px;}
+    .t-ex-page{height:36px;border-radius:18px;}
+    .t-exc{padding:14px;}
+  }
+  #tsu.lv .t-exc{border-radius:var(--rl);}
+  #tsu.lv .t-ex-n{transition:transform .15s var(--spring),background .2s,border-color .2s,color .2s;}
+  #tsu.lv .t-ex-n:active{transform:scale(.9);}
+
+  /* Self-check */
+  .t-ck-head{padding:18px 20px;margin-bottom:16px;}
+  .t-ck-sum{margin:0 0 10px;font-weight:600;}
+  .t-exbar.bad i{background:#F08C8C;}
+  .t-ck-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--raise);color:var(--faint);}
+  .t-ck-ic svg{width:15px;height:15px;}
+  .t-ck-st{flex:none;font-size:12.5px;font-weight:600;color:var(--faint);white-space:nowrap;}
+  .t-ck.wait{opacity:.45;}
+  .t-ck.run .t-ck-ic{box-shadow:0 0 0 2px var(--acc);}
+  .t-ck.pass .t-ck-ic{background:color-mix(in srgb,#8FC9A3 18%,transparent);color:#8FC9A3;}
+  .t-ck.pass .t-ck-st{color:#8FC9A3;}
+  .t-ck.warn .t-ck-ic{background:color-mix(in srgb,#E8B86B 18%,transparent);color:#E8B86B;}
+  .t-ck.warn .t-ck-st{color:#E8B86B;}
+  .t-ck.fail .t-ck-ic{background:color-mix(in srgb,#F08C8C 18%,transparent);color:#F08C8C;}
+  .t-ck.fail .t-ck-st{color:#F08C8C;}
+  .t-ck .t-icon-btn[hidden]{display:none;}
+  @media (max-width:760px){ .t-ck .t-ck-st{display:none;} }
+
+  /* Lively additions */
+  #tsu.lv .t-drawer{animation:lvDrawer .32s var(--ease);}
+  #tsu.lv .t-drawer-back{animation:lvFade .25s var(--ease);}
+  #tsu.lv .t-drawer-wrap.out .t-drawer{transform:translateX(100%);transition:transform .22s var(--ease);}
+  #tsu.lv .t-drawer-wrap.out .t-drawer-back{opacity:0;transition:opacity .22s;}
+  @keyframes lvDrawer{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes lvBubble{from{transform:scale(.92) translateY(6px);opacity:0}}
+  #tsu.lv .t-bubble{animation:lvBubble .3s var(--spring) both;}
+  #tsu.lv .t-ring .fg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c,var(--acc)) 55%,transparent));}
+  #tsu.lv .t-scard{background:radial-gradient(600px 280px at 0% 0%, color-mix(in srgb,var(--c) 18%,transparent),transparent 70%),var(--panel);border-radius:var(--rl);}
+  #tsu.lv .t-gcard,#tsu.lv .t-ncard,#tsu.lv .t-moretile,#tsu.lv .t-gsum,#tsu.lv .t-swidget{border-radius:var(--rl);}
+  #tsu.lv .t-gcard{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 10%,var(--panel)),var(--panel) 60%);}
+  #tsu.lv .t-mbar i{animation:lvGrowX .8s var(--ease) both;transform-origin:left;}
+  #tsu.lv .t-wbar i{animation:lvGrow .6s var(--ease) both;transform-origin:bottom;}
+  #tsu.lv .t-hstat{transition:transform .2s var(--ease),border-color .2s;}
+  #tsu.lv .t-hstat:hover{transform:translateY(-2px);}
+  #tsu.lv .t-moretile{transition:transform .15s var(--ease);}
+  #tsu.lv .t-moretile:active{transform:scale(.97);}
+  #tsu.lv .t-inote{animation:lvDrop .25s var(--ease);}
+  #tsu.lv .t-schip i{box-shadow:0 0 0 4px color-mix(in srgb,var(--c,var(--acc)) 25%,transparent);}
+  #tsu.lv .t-swidget{background:radial-gradient(320px 140px at 0% 0%, color-mix(in srgb,var(--c) 16%,transparent),transparent 70%),var(--panel);}
+  @media (max-width:760px){
+    #tsu.lv .t-drawer{animation:lvSheet .4s var(--ease);}
+    #tsu.lv .t-drawer-wrap.out .t-drawer{transform:translateY(100%);}
+    #tsu.lv .t-composer{bottom:calc(88px + env(safe-area-inset-bottom));}
+    #tsu.lv .t-schip-float{bottom:calc(92px + env(safe-area-inset-bottom));}
+  }
+  `;
+
+  const RESTYLE_CSS = `
+  body#page-mod-assign-view, body.pagelayout-incourse, body.pagelayout-standard, body.pagelayout-report, body.pagelayout-admin, body.pagelayout-base{
+    --bs-body-bg:var(--bg);--bs-body-color:var(--text);--bs-border-color:var(--line);--bs-secondary-bg:var(--panel);--bs-tertiary-bg:var(--panel);
+  }
+  body.tsu-restyle{background:var(--bg)!important;color:var(--text)!important;font-family:Onest,"Noto Sans Georgian",system-ui,sans-serif!important;}
+  body.tsu-restyle #page, body.tsu-restyle #page-wrapper, body.tsu-restyle #topofscroll, body.tsu-restyle .main-inner, body.tsu-restyle #region-main,
+  body.tsu-restyle #page-content, body.tsu-restyle .card, body.tsu-restyle .drawer, body.tsu-restyle #page-header, body.tsu-restyle footer,
+  body.tsu-restyle #page-footer, body.tsu-restyle .modal-content, body.tsu-restyle .dropdown-menu, body.tsu-restyle .list-group-item,
+  body.tsu-restyle .popover-region-container, body.tsu-restyle .bg-white, body.tsu-restyle .bg-light{
+    background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important;
+  }
+  body.tsu-restyle #page-wrapper, body.tsu-restyle #page{background:var(--bg)!important;}
+  body.tsu-restyle .table, body.tsu-restyle table{color:var(--text)!important;--bs-table-bg:transparent;--bs-table-color:var(--text);}
+  body.tsu-restyle .table td, body.tsu-restyle .table th, body.tsu-restyle table td, body.tsu-restyle table th{border-color:var(--line)!important;background:transparent!important;color:var(--text)!important;}
+  body.tsu-restyle a{color:var(--acc)!important;}
+  body.tsu-restyle .btn-primary{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on-acc)!important;}
+  body.tsu-restyle .btn-secondary, body.tsu-restyle .btn-outline-secondary{background:var(--raise)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle input, body.tsu-restyle textarea, body.tsu-restyle select, body.tsu-restyle .form-control, body.tsu-restyle .form-select{
+    background:var(--raise)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle .text-muted, body.tsu-restyle .dimmed_text{color:var(--muted)!important;}
+  body.tsu-restyle h1, body.tsu-restyle h2, body.tsu-restyle h3, body.tsu-restyle h4, body.tsu-restyle h5{color:var(--text)!important;}
+  body.tsu-restyle #adaptable-page-header-wrapper, body.tsu-restyle #main-navbar, body.tsu-restyle header, body.tsu-restyle .navbar{
+    background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle .navbar a, body.tsu-restyle header a{color:var(--text)!important;}
+  body.tsu-restyle .box, body.tsu-restyle .generalbox, body.tsu-restyle .activity-header, body.tsu-restyle .activity-information,
+  body.tsu-restyle .activity-description, body.tsu-restyle .alert, body.tsu-restyle .card-header, body.tsu-restyle .card-body,
+  body.tsu-restyle .que .info, body.tsu-restyle .que .formulation, body.tsu-restyle .que .outcome, body.tsu-restyle .que .comment,
+  body.tsu-restyle .que .history, body.tsu-restyle .qn_buttons, body.tsu-restyle .block, body.tsu-restyle .block .content,
+  body.tsu-restyle .editor_atto_content, body.tsu-restyle .tox-edit-area, body.tsu-restyle .filemanager, body.tsu-restyle .fp-content,
+  body.tsu-restyle .path-mod-quiz #mod_quiz_navblock, body.tsu-restyle .breadcrumb, body.tsu-restyle .mod_quiz-next-nav{
+    background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle .que .formulation, body.tsu-restyle .que .outcome, body.tsu-restyle .que .comment{background:var(--raise)!important;}
+  body.tsu-restyle .activity-header *, body.tsu-restyle .activity-information *, body.tsu-restyle .box *, body.tsu-restyle .que *{color:inherit;}
+  body.tsu-restyle .activity-dates, body.tsu-restyle .activity-dates *{color:var(--muted)!important;}
+  body.tsu-restyle tr, body.tsu-restyle tbody, body.tsu-restyle thead, body.tsu-restyle tfoot,
+  body.tsu-restyle .table-striped > tbody > tr > *, body.tsu-restyle .generaltable tbody tr:nth-of-type(odd) > *,
+  body.tsu-restyle .generaltable tbody tr:nth-of-type(even) > *{background:transparent!important;color:var(--text)!important;--bs-table-accent-bg:transparent!important;}
+  body.tsu-restyle .generaltable tbody tr:nth-of-type(odd){background:color-mix(in srgb,var(--raise) 55%,transparent)!important;}
+  body.tsu-restyle th{color:var(--muted)!important;font-weight:600;}
+  body.tsu-restyle pre, body.tsu-restyle code, body.tsu-restyle .qtype_essay_response{background:var(--bg)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle .qnbutton .thispageholder, body.tsu-restyle .qnbutton{background:var(--raise)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  #tsu-back{position:fixed;left:16px;bottom:16px;z-index:99999;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;
+    background:var(--acc);color:var(--on-acc)!important;font:600 14px Onest,"Noto Sans Georgian",system-ui,sans-serif;text-decoration:none!important;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+  #tsu-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  `;
+
+  function addStyle(id, css) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('style');
+      el.id = id;
+      (document.head || document.documentElement).appendChild(el);
+    }
+    el.textContent = css;
+    return el;
+  }
+  function addFont() {
+    if (document.getElementById('tsu-font')) return;
+    const l = document.createElement('link');
+    l.id = 'tsu-font'; l.rel = 'stylesheet'; l.href = FONT_URL;
+    (document.head || document.documentElement).appendChild(l);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Icons (static markup, safe to inject)
+   * ------------------------------------------------------------------ */
+  const ICONS = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    courses: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    download: '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+    pin: '<path d="M12 17v5"/><path d="M8 3h8l-1 6 3 4H6l3-4z"/>',
+    note: '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h4"/>',
+    external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v6H4V5h6"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
+    back: '<path d="m15 6-6 6 6 6"/>',
+    eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.3-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    check: '<path d="m5 12 5 5 9-10"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
+    msg: '<path d="M4 5h16v11H9l-5 4z"/>',
+    grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    building: '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/><path d="M3 10h18"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
+    tasks: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5"/><path d="m3.5 12 1.5 1.5 2.5-2.5"/><path d="M4 18h2"/>',
+    spark: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 8.5 13.2 11 15.5 12l-2.3 1-1.2 2.5-1.2-2.5L8.5 12l2.3-1z"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5"/>',
+    chart: '<path d="M5 20V11M11 20V5M17 20v-6"/><path d="M3 20h18"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    send: '<path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/>',
+    stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  };
+  function icon(name) {
+    const span = document.createElement('span');
+    span.style.display = 'contents';
+    span.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"' + (name === 'chev' ? ' class="chev"' : '') + '>' + (ICONS[name] || '') + '</svg>';
+    return span.firstChild;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * DOM helper (never uses innerHTML for remote text)
+   * ------------------------------------------------------------------ */
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) {
+      for (const k in attrs) {
+        const v = attrs[k];
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'vars') for (const vk in v) el.style.setProperty(vk, v[vk]);
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid == null || kid === false) continue;
+      el.appendChild(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Network
+   * ------------------------------------------------------------------ */
+  let SESSKEY = '';
+  let USERID = 0;
+  let USERNAME = '';
+
+  function req(url, opt = {}) {
+    return new Promise((resolve, reject) => {
+      GM_xmlhttpRequest({
+        method: opt.method || 'GET',
+        url: url.startsWith('http') ? url : ROOT + url,
+        data: opt.data,
+        headers: opt.headers || {},
+        responseType: opt.responseType,
+        timeout: opt.timeout || 60000,
+        onload: (r) => {
+          if (r.status >= 200 && r.status < 400) resolve(r);
+          else reject(new Error('HTTP ' + r.status));
+        },
+        onerror: () => reject(new Error('Network error')),
+        ontimeout: () => reject(new Error('Timeout')),
+      });
+    });
+  }
+
+  async function ajax(methodname, args) {
+    const r = await req('/lib/ajax/service.php?sesskey=' + encodeURIComponent(SESSKEY) + '&info=' + methodname, {
+      method: 'POST',
+      data: JSON.stringify([{ index: 0, methodname, args }]),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    let j;
+    try { j = JSON.parse(r.responseText); } catch (e) { throw new Error('Bad response'); }
+    if (j && j.error) throw new Error(j.error);
+    if (!Array.isArray(j) || !j[0]) throw new Error('Bad response');
+    if (j[0].error) throw new Error((j[0].exception && j[0].exception.message) || 'Request failed');
+    return j[0].data;
+  }
+
+  async function fetchDoc(url) {
+    const r = await req(url);
+    if (/\/login\/index\.php/.test(r.finalUrl || '')) throw new Error('Logged out');
+    return new DOMParser().parseFromString(r.responseText, 'text/html');
+  }
+
+  async function pool(items, n, fn, onProgress) {
+    const out = new Array(items.length);
+    let i = 0, done = 0;
+    async function worker() {
+      while (i < items.length) {
+        const idx = i++;
+        try { out[idx] = await fn(items[idx], idx); } catch (e) { out[idx] = { error: e }; }
+        done++; if (onProgress) onProgress(done, items.length);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Parsers
+   * ------------------------------------------------------------------ */
+  function fileTypeFromIcon(src) {
+    const m = /\/f\/([a-z0-9-]+)/i.exec(src || '');
+    return m ? m[1] : '';
+  }
+
+  function parseCourseDoc(doc, courseId) {
+    const sections = [];
+    doc.querySelectorAll('li[data-for="section"]').forEach((sec) => {
+      const items = [];
+      sec.querySelectorAll('li.activity[data-for="cmitem"]').forEach((li) => {
+        const modMatch = /modtype_([a-z0-9]+)/.exec(li.className);
+        const mod = modMatch ? modMatch[1] : 'unknown';
+        const card = li.querySelector('[data-region="activity-card"]') || li;
+        const link = li.querySelector('a.aalink, .activityname a');
+        let name = '';
+        const inst = li.querySelector('.instancename');
+        if (inst) {
+          const clone = inst.cloneNode(true);
+          clone.querySelectorAll('.accesshide').forEach((x) => x.remove());
+          name = clone.textContent.trim();
+        }
+        if (!name) name = (card.getAttribute('data-activityname') || '').trim();
+        const iconEl = li.querySelector('img.activityicon');
+        const avail = li.querySelector('.availabilityinfo');
+        const item = {
+          id: +li.getAttribute('data-id'),
+          mod,
+          name,
+          url: link ? link.href || link.getAttribute('href') : '',
+          ftype: fileTypeFromIcon(iconEl && iconEl.getAttribute('src')),
+          avail: avail ? avail.textContent.replace(/\s+/g, ' ').trim() : '',
+        };
+        if (mod === 'label') {
+          const alt = li.querySelector('.activity-altcontent, .contentwithoutlink');
+          const parts = [];
+          if (alt) {
+            alt.querySelectorAll('p, li, h1, h2, h3, h4, h5').forEach((p) => {
+              const tx = p.textContent.replace(/\s+/g, ' ').trim();
+              if (tx && !parts.includes(tx)) parts.push(tx);
+            });
+            if (!parts.length) parts.push(alt.textContent.replace(/\s+/g, ' ').trim());
+          }
+          item.text = parts.join('\n').slice(0, 2000);
+          item.name = item.name || (item.text || '').slice(0, 80);
+        } else {
+          const d = li.querySelector('.activity-description, .activity-altcontent');
+          if (d) {
+            const tx = [...d.querySelectorAll('p, li')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+            item.desc = (tx.length ? [...new Set(tx)].join('\n') : d.textContent.replace(/\s+/g, ' ').trim()).slice(0, 1500);
+            const ex = parseExercises(item.desc);
+            if (ex) item.ex = ex;
+          }
+        }
+        items.push(item);
+      });
+      const badges = [...sec.querySelectorAll('[data-region="sectionbadges"] .badge')].map((b) => b.textContent.trim()).filter(Boolean);
+      const secAvail = sec.querySelector('.section_availability');
+      sections.push({
+        id: +sec.getAttribute('data-id'),
+        num: +sec.getAttribute('data-number'),
+        name: (sec.getAttribute('data-sectionname') || (sec.querySelector('.sectionname') || {}).textContent || '').trim(),
+        current: sec.classList.contains('current'),
+        unavailable: sec.classList.contains('hidden') || (items.length === 0 && badges.length > 0),
+        badge: badges[0] || '',
+        avail: secAvail ? secAvail.textContent.replace(/\s+/g, ' ').trim() : '',
+        items,
+      });
+    });
+    const titleEl = doc.querySelector('#coursetitle, .page-header-headings h1, h1');
+    let title = doc.title.replace(/\s*\|\s*e-learning\.tsu\.ge\s*$/, '').replace(/^[^:]+:\s*/, '');
+    if (!title && titleEl) title = titleEl.textContent.trim();
+    return { id: courseId, title, sections, t: NOW() };
+  }
+
+  function parseFolderDoc(doc) {
+    const files = [];
+    doc.querySelectorAll('.foldertree a[href*="pluginfile.php"], .filemanager a[href*="pluginfile.php"]').forEach((a) => {
+      const href = a.href || a.getAttribute('href');
+      // folder subpath from pluginfile URL: .../mod_folder/content/<rev>/<sub/path/file>
+      const m = /mod_folder\/content\/\d+\/(.+?)(\?|$)/.exec(href);
+      const rel = m ? decodeURIComponent(m[1]) : a.textContent.trim();
+      files.push({ name: a.textContent.trim() || rel.split('/').pop(), rel, url: href });
+    });
+    return files;
+  }
+
+  function parseForumDoc(doc) {
+    const seenIds = new Set();
+    const out = [];
+    doc.querySelectorAll('a[href*="/mod/forum/discuss.php?d="]').forEach((a) => {
+      const m = /[?&]d=(\d+)/.exec(a.getAttribute('href'));
+      if (!m || seenIds.has(m[1])) return;
+      const title = a.textContent.replace(/\s+/g, ' ').trim();
+      if (!title) return;
+      seenIds.add(m[1]);
+      const row = a.closest('tr, [data-region="discussion-list-item"], article');
+      const time = row && row.querySelector('time[datetime]');
+      out.push({ id: +m[1], title, url: a.href || a.getAttribute('href'), date: time ? time.getAttribute('datetime') : '' });
+    });
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Data layer
+   * ------------------------------------------------------------------ */
+  const mem = {};
+
+  async function getCourses(force) {
+    if (mem.courses && !force) return mem.courses;
+    const cached = store.get('coursesList', null);
+    const fresh = async () => {
+      const d = await ajax('core_course_get_enrolled_courses_by_timeline_classification', {
+        offset: 0, limit: 0, classification: 'all', sort: 'fullname', customfieldname: '', customfieldvalue: '',
+      });
+      const list = (d.courses || []).map((c) => ({
+        id: c.id, fullname: c.fullnamedisplay || c.fullname, shortname: c.shortname,
+        category: c.coursecategory || '', startdate: c.startdate, enddate: c.enddate, url: c.viewurl,
+      }));
+      store.set('coursesList', { t: NOW(), list });
+      mem.courses = list;
+      return list;
+    };
+    if (cached && !force && NOW() - cached.t < 1800) { mem.courses = cached.list; return cached.list; }
+    try { return await fresh(); } catch (e) { if (cached) { mem.courses = cached.list; return cached.list; } throw e; }
+  }
+
+  async function getDeadlines() {
+    const from = NOW() - 14 * 86400;
+    const d = await ajax('core_calendar_get_action_events_by_timesort', {
+      timesortfrom: from, timesortto: NOW() + 15 * 86400, limitnum: 50, limittononsuspendedevents: true,
+    });
+    return (d.events || []).map((e) => ({
+      id: e.id, name: e.activityname || e.name, time: e.timesort || e.timestart,
+      courseId: e.course ? e.course.id : 0, course: e.course ? (e.course.fullnamedisplay || e.course.fullname) : '',
+      url: (e.action && e.action.url) || e.url || '', mod: e.modulename || '',
+      overdue: (e.timesort || e.timestart) < NOW(),
+    }));
+  }
+
+  async function getNotifications() {
+    const d = await ajax('message_popup_get_popup_notifications', { useridto: USERID, newestfirst: true, limit: 30, offset: 0 });
+    return {
+      unread: d.unreadcount || 0,
+      list: (d.notifications || []).map((n) => ({
+        id: n.id, subject: n.subject || n.shortenedsubject || '', text: n.smallmessage || '',
+        url: n.contexturl || ('/message/output/popup/notifications.php?notificationid=' + n.id),
+        time: n.timecreated, read: !!n.read,
+      })),
+    };
+  }
+
+  async function getConversations() {
+    const d = await ajax('core_message_get_conversations', {
+      userid: USERID, limitfrom: 0, limitnum: 30, type: null, favourites: null, mergeself: true,
+    });
+    return (d.conversations || []).map((c) => {
+      const others = (c.members || []).filter((m) => m.id !== USERID);
+      const last = (c.messages || [])[0];
+      const txt = last ? new DOMParser().parseFromString(last.text || '', 'text/html').body.textContent.trim() : '';
+      return {
+        id: c.id, name: c.name || others.map((m) => m.fullname).join(', ') || '—',
+        text: txt, time: last ? last.timecreated : 0, unread: c.unreadcount || 0,
+        url: '/message/index.php?convid=' + c.id,
+      };
+    });
+  }
+
+  async function getUnreadMessages() {
+    try {
+      const d = await ajax('core_message_get_unread_conversations_count', { useridto: USERID });
+      return +d || 0;
+    } catch (e) { return 0; }
+  }
+
+  // Course content, with "new since last visit" and "removed" tracking
+  async function getCourseContent(id, { force = false, doc = null } = {}) {
+    const prev = getCached(id);
+    if (!force && !doc && prev && NOW() - prev.t < 600) return prev;
+    const d = doc || await fetchDoc('/course/view.php?id=' + id);
+    const data = parseCourseDoc(d, id);
+    trackChanges(id, prev, data);
+    setCached(id, data);
+    return data;
+  }
+
+  function allItems(data) {
+    return data.sections.flatMap((s) => s.items.map((it) => Object.assign({ section: s.name }, it)));
+  }
+
+  function trackChanges(id, prev, data) {
+    const now = allItems(data).filter((i) => i.mod !== 'label');
+    if (!seen[id]) { // first time: baseline, nothing is "new"
+      seen[id] = now.map((i) => i.id);
+      persist.seen();
+    }
+    if (prev) {
+      const prevIds = new Set(allItems(prev).map((i) => i.id));
+      const added = now.filter((i) => !prevIds.has(i.id));
+      added.forEach((i) => feed.unshift({ k: 'add', c: id, id: i.id, n: i.name, mod: i.mod, ft: i.ftype, s: i.section, u: i.url, t: NOW() }));
+      const nowIds = new Set(now.map((i) => i.id));
+      const lost = allItems(prev).filter((i) => i.mod !== 'label' && !nowIds.has(i.id));
+      if (lost.length) {
+        const g = gone[id] || [];
+        const have = new Set(g.map((x) => x.id));
+        lost.forEach((i) => {
+          if (!have.has(i.id)) g.push({ id: i.id, name: i.name, section: i.section, mod: i.mod, ftype: i.ftype, url: i.url, when: NOW() });
+          feed.unshift({ k: 'del', c: id, id: i.id, n: i.name, mod: i.mod, ft: i.ftype, s: i.section, u: i.url, t: NOW() });
+        });
+        gone[id] = g.slice(-50);
+        persist.gone();
+      }
+      if (added.length || lost.length) persistFeed();
+    }
+  }
+
+  function newItems(id, data) {
+    const s = new Set(seen[id] || []);
+    if (!seen[id]) return [];
+    return allItems(data).filter((i) => i.mod !== 'label' && !s.has(i.id));
+  }
+  function markSeen(id, ids) {
+    const s = new Set(seen[id] || []);
+    ids.forEach((x) => s.add(x));
+    seen[id] = [...s];
+    persist.seen();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Formatting
+   * ------------------------------------------------------------------ */
+  function tidy(name) {
+    if (!name) return '';
+    return settings.tidyNames ? name.replace(/_+/g, ' ').replace(/\s{2,}/g, ' ').trim() : name;
+  }
+  function courseName(c) {
+    const meta = courseMeta[c.id];
+    return (meta && meta.nick) || tidy(c.fullname || c.title || '');
+  }
+  function courseColor(id) {
+    const meta = courseMeta[id];
+    return (meta && meta.color) || COURSE_COLORS[Math.abs(+id) % COURSE_COLORS.length];
+  }
+  function fmtDate(ts, opt) {
+    return new Intl.DateTimeFormat(LOCALES[LANG], opt || { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts * 1000));
+  }
+  function fmtRel(ts) {
+    const diff = ts - NOW();
+    const abs = Math.abs(diff);
+    if (abs < 60) return t('justNow');
+    const rtf = new Intl.RelativeTimeFormat(LOCALES[LANG], { numeric: 'auto' });
+    if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute');
+    if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
+    if (abs < 86400 * 30) return rtf.format(Math.round(diff / 86400), 'day');
+    return fmtDate(ts, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  const TYPE_INFO = {
+    pdf: ['PDF', '#EE8B8B'], powerpoint: ['PPT', '#E8A56B'], document: ['DOC', '#7CA8F0'], spreadsheet: ['XLS', '#7FC79A'],
+    archive: ['ZIP', '#C3A3F0'], image: ['IMG', '#7CC4E8'], video: ['VID', '#EE9AB0'], audio: ['AUD', '#EE9AB0'],
+    text: ['TXT', '#A0A6B3'], markup: ['HTM', '#A0A6B3'], sourcecode: ['SRC', '#B5C46A'], unknown: ['FILE', '#A0A6B3'],
+  };
+  function typeBadge(item) {
+    let label, color;
+    if (item.mod === 'resource') { [label, color] = TYPE_INFO[item.ftype] || TYPE_INFO.unknown; }
+    else {
+      const m = { url: ['URL', '#7CC4E8'], folder: ['DIR', '#E8B86B'], page: ['PAGE', '#A0A6B3'], forum: ['FRM', '#8FC9A3'],
+        assign: ['TASK', '#E89A7A'], quiz: ['QUIZ', '#C3A3F0'], workshop: ['WKS', '#E89A7A'] }[item.mod];
+      [label, color] = m || [item.mod.slice(0, 4).toUpperCase(), '#A0A6B3'];
+    }
+    const name = { url: t('link'), folder: t('folder'), page: t('page'), forum: t('forum'), assign: t('assign'), quiz: t('quiz'), workshop: t('workshop') }[item.mod] || t('file');
+    return h('span', { class: 't-type', vars: { '--tc': color }, title: name, 'aria-label': name }, label);
+  }
+
+  function highlight(text, q) {
+    const frag = document.createDocumentFragment();
+    if (!q) { frag.append(text); return frag; }
+    const lower = text.toLowerCase();
+    const nq = q.toLowerCase();
+    let i = 0;
+    let idx = lower.indexOf(nq);
+    if (idx < 0 || nq.length === 0) { frag.append(text); return frag; }
+    while (idx >= 0) {
+      frag.append(text.slice(i, idx));
+      frag.append(h('mark', { class: 't-hl' }, text.slice(idx, idx + nq.length)));
+      i = idx + nq.length;
+      idx = lower.indexOf(nq, i);
+    }
+    frag.append(text.slice(i));
+    return frag;
+  }
+  function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/_/g, ' '); }
+
+  /* ------------------------------------------------------------------ *
+   * Toasts and downloads
+   * ------------------------------------------------------------------ */
+  function toastHost() {
+    let el = document.getElementById('tsu-toast');
+    if (!el) { el = h('div', { id: 'tsu-toast', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(el); }
+    return el;
+  }
+  function toast(msg, ms = 3200) {
+    const el = h('div', { class: 't-toast' }, msg);
+    toastHost().appendChild(el);
+    if (ms) setTimeout(() => el.remove(), ms);
+    return el;
+  }
+  function progressToast(label) {
+    const bar = h('i');
+    const txt = h('div', null, label);
+    const el = h('div', { class: 't-toast' }, txt, h('div', { class: 't-bar' }, bar));
+    toastHost().appendChild(el);
+    return {
+      set(text, frac) { txt.textContent = text; if (frac != null) bar.style.width = Math.round(frac * 100) + '%'; },
+      done(text) { txt.textContent = text; bar.style.width = '100%'; setTimeout(() => el.remove(), 3500); },
+    };
+  }
+
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: name, style: { display: 'none' } });
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 30000);
+  }
+  function safeName(s) { return (s || 'file').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, 120) || 'file'; }
+  function nameFromUrl(u) {
+    try { const p = new URL(u).pathname; return decodeURIComponent(p.split('/').pop() || ''); } catch (e) { return ''; }
+  }
+  function headerVal(raw, name) {
+    const m = new RegExp('^' + name + ':\\s*(.*)$', 'im').exec(raw || '');
+    return m ? m[1].trim() : '';
+  }
+
+  // Turn an item into a list of {path, url} downloads
+  async function resolveItem(item, prefix) {
+    if (item.mod === 'resource') {
+      return [{ path: prefix, item, url: '/mod/resource/view.php?id=' + item.id + '&redirect=1' }];
+    }
+    if (item.mod === 'folder') {
+      const doc = await fetchDoc('/mod/folder/view.php?id=' + item.id);
+      return parseFolderDoc(doc).map((f) => ({ path: prefix + safeName(item.name) + '/', name: f.rel, url: f.url }));
+    }
+    return [];
+  }
+  async function fetchFile(entry) {
+    let r = await req(entry.url, { responseType: 'arraybuffer' });
+    let ctype = headerVal(r.responseHeaders, 'content-type');
+    let finalUrl = r.finalUrl || entry.url;
+    if (/text\/html/i.test(ctype) && entry.item) {
+      // Resource shown inside a page instead of redirecting: find the file link
+      const doc = new DOMParser().parseFromString(new TextDecoder().decode(r.response), 'text/html');
+      const a = doc.querySelector('.resourceworkaround a[href*="pluginfile.php"], a[href*="pluginfile.php"], object[data*="pluginfile.php"], iframe[src*="pluginfile.php"], img[src*="pluginfile.php"]');
+      const u = a && (a.getAttribute('href') || a.getAttribute('data') || a.getAttribute('src'));
+      if (!u) throw new Error('No file');
+      r = await req(u, { responseType: 'arraybuffer' });
+      finalUrl = r.finalUrl || u;
+    }
+    let name = entry.name || '';
+    const cd = headerVal(r.responseHeaders, 'content-disposition');
+    const cdm = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(cd);
+    if (!name && cdm) name = decodeURIComponent(cdm[1] || cdm[2]);
+    if (!name) name = nameFromUrl(finalUrl);
+    if (!name && entry.item) name = entry.item.name;
+    return { path: entry.path + name.split('/').map(safeName).join('/'), data: new Uint8Array(r.response), url: finalUrl };
+  }
+
+  async function downloadItems(items, zipName) {
+    const dl = items.filter((i) => i.mod === 'resource' || i.mod === 'folder');
+    if (!dl.length) { toast(t('nothingToDownload')); return; }
+    const p = progressToast(t('loading'));
+    const entriesNested = await pool(dl, 3, (it) => resolveItem(it, it._prefix || ''));
+    const entries = entriesNested.filter((e) => Array.isArray(e)).flat();
+    let failed = entriesNested.filter((e) => e && e.error).length;
+    if (!entries.length) { p.done(t('nothingToDownload')); return; }
+    p.set(t('downloading', { a: 0, b: entries.length }), 0);
+    const files = await pool(entries, 3, fetchFile, (d, n) => p.set(t('downloading', { a: d, b: n }), d / n));
+    const ok = files.filter((f) => f && !f.error);
+    failed += files.length - ok.length;
+    if (ok.length === 1 && entries.length === 1) {
+      saveBlob(new Blob([ok[0].data]), ok[0].path.split('/').pop());
+    } else if (ok.length) {
+      p.set(t('zipping'), 1);
+      const tree = {};
+      for (const f of ok) {
+        let pth = f.path, n = 1;
+        while (tree[pth]) { pth = f.path.replace(/(\.[^./]+)?$/, ' (' + (n++) + ')$1'); }
+        tree[pth] = [f.data, { level: 0 }];
+      }
+      const zipped = fflate.zipSync(tree);
+      saveBlob(new Blob([zipped], { type: 'application/zip' }), safeName(zipName) + '.zip');
+    }
+    p.done(failed ? t('downloadFail', { n: failed }) : t('downloadDone', { n: ok.length }));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * App shell and router
+   * ------------------------------------------------------------------ */
+  let app, main, rail, tabbar;
+  const counts = { notif: 0, msgs: 0, tasks: 0, news: 0 };
+  const countOf = (key) => key === 'inbox' ? (counts.notif || 0) + (counts.msgs || 0) : (counts[key] || 0);
+  function recount() {
+    counts.news = feat('news') ? unseenAll().length : 0;
+    counts.tasks = feat('tasks') ? Object.values(tasksStore.items).filter(isTodo).length : 0;
+  }
+  let initialCourseDoc = null;
+  let initialHomeDoc = null;
+  let initialCatDoc = null;
+  let initialQuizDoc = null; // { key, doc }
+  const leaveHooks = [];
+  const onLeave = (fn) => leaveHooks.push(fn);
+  const isLively = () => settings.variant === 'lively';
+  const buzz = () => { if (isLively() && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* ignore */ } };
+  const popEl = (el) => { if (!el || !isLively()) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+  function monogram(name) {
+    const words = (name || '').replace(/[_\-–.,:()]+/g, ' ').split(/\s+/).filter((w) => w && !/^(of|and|the|in|for|to|da|და|и|et|de|la|le|des|\d+)$/i.test(w));
+    return (words.slice(0, 2).map((w) => w[0]).join('') || '·').toUpperCase();
+  }
+
+  function route() {
+    const hash = location.hash.replace(/^#\/?/, '');
+    const [p, qs] = hash.split('?');
+    const parts = p.split('/').filter(Boolean);
+    return { name: parts[0] || 'home', arg: parts[1], q: new URLSearchParams(qs || '') };
+  }
+  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+
+  function navLink(href, ic, label, key, current) {
+    return h('a', { class: 't-nav', href, 'aria-current': current ? 'page' : null },
+      icon(ic), h('span', null, label),
+      key && countOf(key) ? h('span', { class: 't-count' }, countOf(key) > 99 ? '99+' : countOf(key)) : null);
+  }
+
+  function navItems() {
+    return {
+      main: [
+        ['home', '#/', 'home', t('home')],
+        ['courses', '#/courses', 'courses', t('courses')],
+        feat('tasks') && ['tasks', '#/tasks', 'tasks', t('tasks'), 'tasks'],
+        feat('news') && ['news', '#/news', 'spark', t('news'), 'news'],
+        ['inbox', '#/inbox', 'inbox', t('inbox'), 'inbox'],
+        ['search', '#/search', 'search', t('search')],
+      ].filter(Boolean),
+      tools: [
+        ['catalog', '#/catalog', 'grid', t('catalog')],
+        feat('study') && ['study', '#/study', 'timer', t('study')],
+        feat('grades') && ['grades', '#/grades', 'chart', t('grades')],
+        ['notes', '#/notes', 'note', t('notesAll')],
+        ['info', '#/info', 'building', t('university')],
+        ['settings', '#/settings', 'settings', t('settings')],
+      ].filter(Boolean),
+    };
+  }
+  const activeKey = (r) => ({ course: 'courses', chat: 'inbox', thread: 'inbox', review: feat('tasks') ? 'tasks' : 'courses', quiz: feat('tasks') ? 'tasks' : 'courses' }[r.name] || r.name);
+  const tabKeys = () => ['home', 'courses', feat('tasks') ? 'tasks' : 'search', 'inbox'];
+  function studyChip(cls) {
+    const r = study.running;
+    if (!r) return null;
+    return h('a', { class: 't-schip ' + (cls || ''), href: '#/study', vars: { '--c': r.c ? courseColor(r.c) : 'var(--acc)' } },
+      h('i'), h('b', { 'data-clock': '' }, ''), h('small', null, courseLabel(r.c)));
+  }
+
+  function buildRail(r) {
+    const pinnedCourses = (mem.courses || []).filter((c) => pins.has(c.id));
+    const act = activeKey(r);
+    const n = navItems();
+    const link = ([k, href, ic, label, ck]) => navLink(href, ic, label, ck, act === k);
+    return h('nav', { class: 't-rail', 'aria-label': 'Main' },
+      h('a', { class: 't-brand', href: '#/' }, h('i'), 'TSU'),
+      n.main.map(link),
+      h('div', { class: 't-rail-sep' }),
+      n.tools.map(link),
+      pinnedCourses.length ? [
+        h('div', { class: 't-rail-sep' }),
+        h('div', { class: 't-rail-head' }, t('pinned')),
+        pinnedCourses.map((c) => h('a', {
+          class: 't-pin', href: '#/course/' + c.id, title: courseName(c),
+          'aria-current': r.name === 'course' && +r.arg === c.id ? 'page' : null,
+        }, h('i', { class: 't-dot', vars: { '--c': courseColor(c.id) } }), h('span', null, courseName(c)))),
+      ] : null,
+      h('div', { class: 't-rail-foot' },
+        r.name !== 'study' ? studyChip() : null,
+        USERNAME ? h('a', { href: ROOT + '/user/profile.php' }, USERNAME) : null,
+        h('a', { href: ROOT + '/login/logout.php?sesskey=' + encodeURIComponent(SESSKEY) }, t('logout')),
+      ),
+    );
+  }
+
+  function buildTabbar(r) {
+    const act = activeKey(r);
+    const keys = tabKeys();
+    const n = navItems();
+    const all = [...n.main, ...n.tools];
+    const tab = (href, ic, label, active, key) => h('a', { href, 'aria-current': active ? 'page' : null },
+      icon(ic), h('span', null, label),
+      key && countOf(key) ? h('span', { class: 't-count' }, countOf(key) > 99 ? '99+' : countOf(key)) : null);
+    const moreCount = all.filter(([k, , , , ck]) => !keys.includes(k) && ck).reduce((a, [, , , , ck]) => a + countOf(ck), 0);
+    return h('nav', { class: 't-tabbar', 'aria-label': 'Main' },
+      keys.map((k) => {
+        const it = all.find((x) => x[0] === k);
+        return tab(it[1], it[2], it[3], act === k || (k === 'courses' && act === 'catalog'), it[4]);
+      }),
+      h('a', { href: '#/more', 'aria-current': !keys.includes(act) && act !== 'catalog' ? 'page' : null },
+        icon('menu'), h('span', null, t('more')),
+        moreCount ? h('span', { class: 't-count' }, moreCount > 99 ? '99+' : moreCount) : null));
+  }
+
+  function topbar(title, backHref) {
+    return h('div', { class: 't-topbar' },
+      backHref ? h('a', { class: 't-icon-btn', href: backHref, 'aria-label': 'Back' }, icon('back')) : null,
+      h('b', null, title));
+  }
+
+  function refreshChrome() {
+    const r = route();
+    recount();
+    const newRail = buildRail(r); rail.replaceWith(newRail); rail = newRail;
+    const newTab = buildTabbar(r); tabbar.replaceWith(newTab); tabbar = newTab;
+    if (isLively()) placeIndicators();
+    const oldChip = app && app.querySelector(':scope > .t-schip-float');
+    if (oldChip) oldChip.remove();
+    const chip = r.name !== 'study' && r.name !== 'chat' ? studyChip('t-schip-float') : null;
+    if (chip && app) app.appendChild(chip);
+    if (study.running) studyTick();
+  }
+
+  // Lively: a pill that slides to the active item in the sidebar and tab bar
+  let lastRailY = null, lastTab = null;
+  function placeIndicators() {
+    const act = rail.querySelector('.t-nav[aria-current="page"]');
+    const ind = h('span', { class: 't-rail-ind', 'aria-hidden': 'true' });
+    rail.prepend(ind);
+    if (act) {
+      const y = act.offsetTop, hgt = act.offsetHeight;
+      ind.style.height = hgt + 'px';
+      ind.style.transform = 'translateY(' + (lastRailY == null ? y : lastRailY) + 'px)';
+      ind.style.opacity = '1';
+      requestAnimationFrame(() => requestAnimationFrame(() => { ind.classList.add('go'); ind.style.transform = 'translateY(' + y + 'px)'; }));
+      lastRailY = y;
+    }
+    const tabs = [...tabbar.querySelectorAll('a')];
+    const idx = tabs.findIndex((a) => a.getAttribute('aria-current') === 'page');
+    const tind = h('span', { class: 't-tab-ind', 'aria-hidden': 'true' });
+    tabbar.prepend(tind);
+    if (idx >= 0) {
+      tind.style.setProperty('--ti', lastTab == null ? idx : lastTab);
+      tind.style.opacity = '1';
+      requestAnimationFrame(() => requestAnimationFrame(() => { tind.classList.add('go'); tind.style.setProperty('--ti', idx); }));
+      lastTab = idx;
+    }
+  }
+
+  let renderToken = 0;
+  function render() {
+    const r = route();
+    renderToken++;
+    while (leaveHooks.length) { try { leaveHooks.pop()(); } catch (e) { /* ignore */ } }
+    closePreview();
+    refreshChrome();
+    main.replaceChildren();
+    main.className = 't-main';
+    window.scrollTo(0, 0);
+    const views = {
+      home: viewHome, courses: viewCourses, course: viewCourse, search: viewSearch, inbox: viewInbox, settings: viewSettings, info: viewInfo, catalog: viewCatalog,
+      notes: viewNotes, more: viewMore,
+      tasks: feat('tasks') ? viewTasks : null, news: feat('news') ? viewNews : null, grades: feat('grades') ? viewGrades : null,
+      study: feat('study') ? viewStudy : null, chat: feat('chat') ? viewChat : null, thread: feat('chat') ? viewThread : null, review: viewReview, quiz: viewQuiz, check: viewCheck,
+    };
+    (views[r.name] || viewHome)(r, renderToken);
+    if (isLively()) [...main.children].slice(0, 12).forEach((el, i) => el.style.setProperty('--i', i));
+    document.title = ({ home: t('home'), courses: t('courses'), search: t('search'), inbox: t('inbox'), settings: t('settings'), info: t('university'), catalog: t('catalog'),
+      tasks: t('tasks'), news: t('news'), grades: t('grades'), study: t('study'), notes: t('notesAll'), chat: t('messages'), thread: t('thread'), more: t('more'), review: t('review'), quiz: t('quiz'), check: t('ckTitle') }[r.name] || 'TSU') + ' · e-learning';
+  }
+  const stale = (tok) => tok !== renderToken;
+
+  function skeleton(n = 4) { return h('div', { 'aria-busy': 'true', 'aria-label': t('loading') }, Array.from({ length: n }, (_, i) => h('div', { class: 't-skel', style: { width: (85 - i * 12) + '%' } }))); }
+  function errorBox(retry) {
+    return h('div', { class: 't-err' }, h('span', null, t('error')), retry ? h('button', { class: 't-btn', onclick: retry }, icon('refresh'), t('retry')) : null);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: Home
+   * ------------------------------------------------------------------ */
+  function greeting() {
+    const hr = new Date().getHours();
+    const first = (USERNAME || '').split(' ')[0];
+    const key = hr < 12 ? 'greetMorning' : hr < 18 ? 'greetDay' : 'greetEvening';
+    return first ? t(key, { n: first }) : t('home');
+  }
+
+  function viewHome(r, tok) {
+    const today = new Date();
+    main.classList.add('wide');
+    main.append(
+      topbar(t('home')),
+      h('h1', { class: 't-h1' }, greeting()),
+      h('p', { class: 't-sub' }, new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }).format(today)),
+    );
+    const left = h('div', { class: 't-home-main' });
+    const side = h('aside', { class: 't-side' });
+    main.append(h('div', { class: 't-home2' }, left, side));
+
+    // Lively: "Up next" hero with a live countdown
+    const hero = isLively() ? h('section', { class: 't-hero t-panel' }, skeleton(3)) : null;
+    if (hero) left.append(hero);
+
+    // Deadlines
+    const dueBox = h('section', { class: 't-block' },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('dueSoon'))),
+      h('div', { class: 't-panel' }, skeleton(2)));
+    left.append(dueBox);
+    const loadDue = () => getDeadlines().then((evs) => {
+      if (stale(tok)) return;
+      dueBox.lastChild.replaceChildren(renderDeadlines(evs));
+      if (hero) { hero.replaceWith(lvHero(evs)); if (!evs.length) dueBox.remove(); }
+    }).catch(() => { if (!stale(tok)) { dueBox.lastChild.replaceChildren(errorBox(loadDue)); if (hero) hero.remove(); } });
+    loadDue();
+
+    // Courses
+    const coursesCol = h('section', { class: 't-block' },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('yourCourses')), h('span', { class: 't-checking-slot' })),
+      skeleton(4));
+    left.append(coursesCol);
+    const loadCourses = () => getCourses().then((list) => {
+      if (stale(tok)) return;
+      refreshChrome();
+      const visible = sortCourses(list.filter((c) => !hiddenCourses.has(c.id)));
+      coursesCol.lastChild.replaceWith(visible.length ? courseList(visible) : h('div', { class: 't-empty' }, t('noCourses')));
+      backgroundCheck(visible, coursesCol, tok);
+    }).catch(() => { if (!stale(tok)) coursesCol.lastChild.replaceWith(errorBox(loadCourses)); });
+    loadCourses();
+
+    // Side column: study, tasks, what's new, notifications
+    if (feat('study')) side.append(studyWidget());
+    if (feat('tasks')) side.append(tasksWidget(tok));
+    if (feat('news')) side.append(newsWidget());
+    const inboxBody = h('div', { class: 't-panel t-pad' }, skeleton(3));
+    side.append(widget(t('notifications'), '#/inbox', inboxBody));
+    side.append(h('a', { class: 't-row t-panel', href: '#/info', style: { marginBottom: '32px' } }, icon('building'),
+      h('div', { class: 't-row-main' }, h('span', { class: 't-row-title' }, t('university')), h('span', { class: 't-row-sub' }, t('uniSub'))), icon('chev')));
+    const loadInbox = () => getNotifications().then((n) => {
+      if (stale(tok)) return;
+      counts.notif = n.unread; refreshChrome();
+      const list = n.list.slice(0, 5);
+      inboxBody.replaceChildren(list.length ? notifList(list) : h('div', { class: 't-empty' }, t('noNotifications')));
+    }).catch(() => { if (!stale(tok)) inboxBody.replaceChildren(errorBox(loadInbox)); });
+    loadInbox();
+  }
+
+  function sortCourses(list) {
+    return list.slice().sort((a, b) => (pins.has(b.id) - pins.has(a.id)) || courseName(a).localeCompare(courseName(b)));
+  }
+
+  function renderDeadlines(evs) {
+    if (!evs.length) return h('div', { class: 't-due-line' }, icon('check'), t('nothingDue'));
+    const dayKey = (d) => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const overdue = evs.filter((e) => e.time * 1000 < Date.now());
+    const upcoming = evs.filter((e) => e.time * 1000 >= Date.now());
+    const byDay = {};
+    upcoming.forEach((e) => { const k = dayKey(new Date(e.time * 1000)); (byDay[k] = byDay[k] || []).push(e); });
+
+    const evEl = (e) => h('a', { class: 't-ev', href: e.url || '#', vars: { '--c': courseColor(e.courseId) } },
+      e.name, h('small', null, fmtDate(e.time, { hour: '2-digit', minute: '2-digit' }) + '  ' + tidy(courseMeta[e.courseId] && courseMeta[e.courseId].nick || e.course)));
+
+    const cols = [];
+    if (overdue.length) cols.push(h('div', { class: 't-day over' }, h('div', { class: 't-day-h' }, h('b', null, t('overdue'))), overdue.map(evEl)));
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const list = byDay[dayKey(d)] || [];
+      const label = i === 0 ? t('today') : i === 1 ? t('tomorrow') : new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'short' }).format(d);
+      cols.push(h('div', { class: 't-day' + (i === 0 ? ' today' : '') },
+        h('div', { class: 't-day-h' }, h('b', null, label), h('span', null, d.getDate())), list.map(evEl)));
+    }
+    // Mobile agenda: only days with events
+    const agenda = h('div', { class: 't-agenda' });
+    if (overdue.length) agenda.append(h('h4', null, t('overdue')), ...overdue.map(evEl));
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const list = byDay[dayKey(d)];
+      if (!list) continue;
+      const label = i === 0 ? t('today') : i === 1 ? t('tomorrow') : new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'short' }).format(d);
+      agenda.append(h('h4', null, label), ...list.map(evEl));
+    }
+    return h('div', null, h('div', { class: 't-strip' }, cols), agenda);
+  }
+
+  function courseList(list) {
+    if (isLively()) return h('div', { class: 't-courses t-lv-grid' }, list.map((c) => courseTile(c)));
+    return h('div', { class: 't-courses' }, list.map((c) => courseRow(c)));
+  }
+
+  function courseTile(c) {
+    const cached = getCached(c.id);
+    const nNew = cached ? newItems(c.id, cached).length : 0;
+    const total = cached ? allItems(cached).filter((i) => i.mod !== 'label').length : 0;
+    const pinBtn = h('button', {
+      class: 't-icon-btn t-tile-pin', 'aria-pressed': pins.has(c.id) ? 'true' : 'false', 'aria-label': t('pin'), title: t('pin'),
+      onclick: (e) => {
+        e.preventDefault(); e.stopPropagation();
+        pins.has(c.id) ? pins.delete(c.id) : pins.add(c.id); persist.pins();
+        pinBtn.setAttribute('aria-pressed', pins.has(c.id) ? 'true' : 'false');
+        popEl(pinBtn); buzz(); refreshChrome();
+      },
+    }, icon('pin'));
+    return h('a', { class: 't-ctile', href: '#/course/' + c.id, vars: { '--c': courseColor(c.id) }, 'data-cid': c.id },
+      h('span', { class: 't-mono', 'aria-hidden': 'true' }, monogram(courseName(c))),
+      pinBtn,
+      h('span', { class: 't-ctile-name' }, courseName(c)),
+      c.category ? h('span', { class: 't-ctile-cat' }, c.category) : null,
+      h('span', { class: 't-ctile-foot' },
+        nNew ? h('span', { class: 't-new', style: { marginLeft: 0 } }, t('newCount', { n: nNew })) : null,
+        total ? h('span', null, t('itemsN', { n: total })) : null));
+  }
+
+  function lvHero(evs) {
+    const now = Date.now();
+    const upcoming = evs.filter((e) => e.time * 1000 >= now).sort((a, b) => a.time - b.time);
+    const overdue = evs.filter((e) => e.time * 1000 < now);
+    const next = upcoming[0];
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    // Week meter: how much is due on each of the next 7 days
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const e = new Date(d); e.setDate(d.getDate() + 1);
+      return { d, n: upcoming.filter((x) => x.time * 1000 >= d && x.time * 1000 < e).length };
+    });
+    const meter = h('div', { class: 't-meter', 'aria-label': t('thisWeek') },
+      days.map((x, i) => h('div', { class: 't-meter-col' + (i === 0 ? ' today' : ''), title: x.n ? String(x.n) : '' },
+        h('i', { style: { height: Math.min(56, 6 + x.n * 16) + 'px' }, vars: { '--d': i } }),
+        h('span', null, new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'narrow' }).format(x.d)))));
+    const unit = (n, u) => new Intl.NumberFormat(LOCALES[LANG], { style: 'unit', unit: u, unitDisplay: 'narrow' }).formatToParts(n);
+    const clock = h('div', { class: 't-clock', 'aria-live': 'off' });
+    const tick = () => {
+      if (!next) return;
+      let s = Math.max(0, next.time - Math.floor(Date.now() / 1000));
+      const d = Math.floor(s / 86400); s -= d * 86400;
+      const hh = Math.floor(s / 3600); s -= hh * 3600;
+      const mm = Math.floor(s / 60);
+      const segs = (d ? [[d, 'day'], [hh, 'hour']] : [[hh, 'hour'], [mm, 'minute']]).filter(([n], i) => n || i);
+      clock.replaceChildren(...segs.map(([n, u]) => h('span', { class: 't-clock-seg' },
+        unit(n, u).map((p) => p.type === 'integer' ? h('b', null, p.value) : h('small', null, p.value.trim())))));
+    };
+    tick();
+    const timer = setInterval(tick, 30000);
+    onLeave(() => clearInterval(timer));
+    const color = next ? courseColor(next.courseId) : 'var(--acc)';
+    return h('section', { class: 't-hero t-panel', vars: { '--c': color } },
+      h('div', { class: 't-hero-main' },
+        h('div', { class: 't-hero-top' },
+          h('span', { class: 't-hero-label' }, next ? t('upNext') : t('allClear')),
+          overdue.length ? h('a', { class: 't-tag bad', href: overdue[0].url || '#' }, t('overdueN', { n: overdue.length })) : null),
+        next ? [
+          h('a', { class: 't-hero-title', href: next.url || '#' }, next.name),
+          h('div', { class: 't-hero-course' }, h('i', { class: 't-dot' }), tidy(courseMeta[next.courseId] && courseMeta[next.courseId].nick || next.course)),
+          h('div', { class: 't-hero-due' }, clock, h('span', { class: 't-faint t-small' }, fmtDate(next.time, { weekday: 'long', hour: '2-digit', minute: '2-digit' }))),
+          h('div', null, h('a', { class: 't-btn primary', href: next.url || '#' }, t('open'), icon('chev'))),
+        ] : h('p', { class: 't-muted', style: { margin: '8px 0 0' } }, t('nothingDue'))),
+      h('div', { class: 't-hero-side' }, next
+        ? [h('div', { class: 't-small t-faint', style: { marginBottom: '10px' } }, t('thisWeek')), meter]
+        : heroStats()));
+  }
+  function heroStats() {
+    const items = [
+      feat('tasks') && ['#/tasks', 'tasks', Object.values(tasksStore.items).filter(isTodo).length, t('todo')],
+      feat('news') && ['#/news', 'spark', counts.news || 0, t('news')],
+      ['#/inbox', 'inbox', countOf('inbox'), t('inbox')],
+      feat('study') && ['#/study', 'timer', fmtDur(studyWeekTotal()), t('weekTotal')],
+    ].filter(Boolean);
+    return h('div', { class: 't-hstats' }, items.map(([href, ic, val, label]) => h('a', { class: 't-hstat', href }, icon(ic), h('b', null, val), h('span', null, label))));
+  }
+  function courseRow(c, opts = {}) {
+    const cached = getCached(c.id);
+    const nNew = cached ? newItems(c.id, cached).length : 0;
+    const pinned = pins.has(c.id);
+    const row = h('div', { class: 't-course', vars: { '--c': courseColor(c.id) }, 'data-cid': c.id },
+      h('a', { class: 't-course-name', href: '#/course/' + c.id }, courseName(c)),
+      h('div', { class: 't-course-meta' },
+        nNew ? h('span', { class: 'new' }, t('newCount', { n: nNew })) : null,
+        c.category ? h('span', null, c.category) : null),
+      h('div', { class: 't-course-act' },
+        h('button', {
+          class: 't-icon-btn', 'aria-pressed': pinned ? 'true' : 'false', title: pinned ? t('unpin') : t('pin'), 'aria-label': pinned ? t('unpin') : t('pin'),
+          onclick: () => { pinned ? pins.delete(c.id) : pins.add(c.id); persist.pins(); render(); },
+        }, icon('pin')),
+        opts.hideToggle ? h('button', {
+          class: 't-icon-btn', title: hiddenCourses.has(c.id) ? t('unhide') : t('hide'), 'aria-label': hiddenCourses.has(c.id) ? t('unhide') : t('hide'),
+          onclick: () => { hiddenCourses.has(c.id) ? hiddenCourses.delete(c.id) : hiddenCourses.add(c.id); persist.hidden(); render(); },
+        }, icon(hiddenCourses.has(c.id) ? 'eye' : 'eyeoff')) : null));
+    return row;
+  }
+
+  async function backgroundCheck(list, col, tok) {
+    const hrs = +settings.bgCheckHours;
+    if (!hrs) return;
+    const last = store.get('lastBgCheck', 0);
+    if (NOW() - last < hrs * 3600) return;
+    store.set('lastBgCheck', NOW());
+    const slot = col.querySelector('.t-checking-slot');
+    if (slot) slot.replaceWith(h('span', { class: 't-checking' }, t('checking')));
+    await pool(list, 2, (c) => getCourseContent(c.id, { force: true }));
+    if (stale(tok)) return;
+    const ind = col.querySelector('.t-checking');
+    if (ind) ind.remove();
+    const fresh = courseList(sortCourses(list));
+    const old = col.querySelector('.t-courses');
+    if (old) old.replaceWith(fresh);
+    refreshChrome();
+    const nw = main.querySelector('.t-side .t-widget[data-news]');
+    if (nw) nw.replaceWith(newsWidget());
+  }
+
+  function notifList(list, onRead) {
+    return h('div', { class: 't-list' }, list.map((n) => h('div', { class: 't-row' },
+      h('span', { class: n.read ? 't-read' : 't-unread', 'aria-label': n.read ? null : t('newBadge') }),
+      h('div', { class: 't-row-main' },
+        h('a', {
+          class: 't-row-title', href: threadHref(n.url) || (n.url.startsWith('http') ? n.url : ROOT + n.url),
+          onclick: () => { if (!n.read) ajax('core_message_mark_notification_read', { notificationid: n.id, timeread: NOW() }).catch(() => {}); if (onRead) onRead(n); },
+        }, n.subject),
+        h('span', { class: 't-row-sub' }, fmtRel(n.time))))));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: Courses
+   * ------------------------------------------------------------------ */
+  function viewCourses(r, tok) {
+    const filter = r.q.get('f') || 'all';
+    main.append(topbar(t('courses')), h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' } },
+      h('h1', { class: 't-h1', style: { margin: 0 } }, t('courses')),
+      h('a', { class: 't-btn', href: '#/catalog' }, icon('grid'), t('browseAll'))));
+    const tabs = h('div', { class: 't-tabs', role: 'tablist' },
+      [['all', t('allCourses')], ['pinned', t('pinned')], ['hidden', t('hiddenByYou')]].map(([k, label]) =>
+        h('button', { class: 't-tab', role: 'tab', 'aria-selected': filter === k ? 'true' : 'false', onclick: () => go('#/courses?f=' + k) }, label)));
+    const body = skeleton(5);
+    main.append(tabs, body);
+    const load = () => getCourses(true).then((list) => {
+      if (stale(tok)) return;
+      let shown = list;
+      if (filter === 'pinned') shown = list.filter((c) => pins.has(c.id));
+      else if (filter === 'hidden') shown = list.filter((c) => hiddenCourses.has(c.id));
+      else shown = list.filter((c) => !hiddenCourses.has(c.id));
+      const empty = filter === 'hidden' ? t('noHidden') : t('noCourses');
+      body.replaceWith(shown.length ? h('div', { class: 't-courses' }, sortCourses(shown).map((c) => courseRow(c, { hideToggle: true }))) : h('div', { class: 't-empty' }, empty));
+    }).catch(() => { if (!stale(tok)) body.replaceWith(errorBox(load)); });
+    load();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: Course
+   * ------------------------------------------------------------------ */
+  function viewCourse(r, tok) {
+    const id = +r.arg;
+    const c = (mem.courses || []).find((x) => x.id === id) || { id, fullname: (getCached(id) || {}).title || '' };
+    const color = courseColor(id);
+    main.style.setProperty('--c', color);
+    const notesOpen = sessionStorage.getItem('tsu-notes') === '1' && window.innerWidth > 760;
+
+    const titleEl = h('h1', { class: 't-h1' }, courseName(c) || t('loading'));
+    const tools = h('div', { class: 't-course-tools' });
+    main.append(topbar(courseName(c), '#/courses'),
+      h('header', { class: 't-course-head', vars: { '--c': color } },
+        h('span', { class: 't-mono', 'aria-hidden': 'true' }, monogram(courseName(c))),
+        h('div', { style: { minWidth: 0, flex: 1, position: 'relative' } }, titleEl, tools)));
+
+    const content = h('div', null, skeleton(6));
+    const wrap = h('div', { class: 't-course-wrap' + (notesOpen ? ' notes-open' : '') }, content);
+    main.append(wrap);
+
+    // Notes
+    let notesEl = null, sheetBack = null;
+    const toggleNotes = () => {
+      if (notesEl) { notesEl.remove(); notesEl = null; if (sheetBack) sheetBack.remove(); sheetBack = null; wrap.classList.remove('notes-open'); sessionStorage.setItem('tsu-notes', '0'); return; }
+      const nb = noteBox({ get: () => notes[id] || '', set: (v) => setCourseNote(id, v), focus: true });
+      notesEl = h('aside', { class: 't-notes' },
+        h('div', { class: 't-notes-h' }, h('h2', { class: 't-h2' }, t('notes')),
+          h('button', { class: 't-icon-btn', 'aria-label': t('dismiss'), onclick: toggleNotes }, icon('x'))), nb);
+      wrap.appendChild(notesEl);
+      wrap.classList.add('notes-open');
+      if (window.innerWidth <= 760) { sheetBack = h('div', { class: 't-sheet-back', onclick: toggleNotes }); document.getElementById('tsu').appendChild(sheetBack); }
+      sessionStorage.setItem('tsu-notes', '1');
+    };
+    if (notesOpen) toggleNotes();
+
+    const pinned = pins.has(id);
+    tools.append(
+      h('button', { class: 't-btn primary', 'data-act': 'dlall' }, icon('download'), t('downloadAll')),
+      h('button', { class: 't-btn', onclick: toggleNotes }, icon('note'), t('notes')),
+      h('button', { class: 't-btn', 'aria-pressed': pinned ? 'true' : 'false', onclick: (e) => {
+        const b = e.currentTarget; const on = !pins.has(id);
+        on ? pins.add(id) : pins.delete(id); persist.pins();
+        if (!isLively()) { render(); return; }
+        b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = on ? t('unpin') : t('pin');
+        popEl(b.firstChild); buzz(); refreshChrome();
+      } }, icon('pin'), h('span', null, pinned ? t('unpin') : t('pin'))),
+      h('button', { class: 't-icon-btn', title: t('courseSettings'), 'aria-label': t('courseSettings'), onclick: (e) => courseOptions(e.currentTarget, c) }, icon('dots')),
+      h('a', { class: 't-btn ghost', href: ROOT + '/course/view.php?id=' + id + '&classic=1' }, icon('external'), t('openMoodle')),
+    );
+
+    if (r.q && r.q.get('ex')) sessionStorage.setItem('tsu-ex-' + id, '1');
+    const load = (force) => {
+      const doc = initialCourseDoc && initialCourseDoc.id === id ? initialCourseDoc.doc : null;
+      initialCourseDoc = null;
+      return getCourseContent(id, { force, doc }).then((data) => {
+        if (stale(tok)) return;
+        if (!c.fullname && data.title) { c.fullname = data.title; titleEl.textContent = courseName(c); }
+        content.replaceChildren(renderCourse(id, data, c));
+        tools.querySelector('[data-act="dlall"]').onclick = () => {
+          const items = data.sections.filter((s) => !s.unavailable).flatMap((s) => s.items.map((it) => Object.assign({ _prefix: safeName(tidy(s.name)) + '/' }, it)));
+          downloadItems(items, courseName(c));
+        };
+      }).catch(() => { if (!stale(tok)) content.replaceChildren(errorBox(() => load(true))); });
+    };
+    // Show cache instantly, then refresh
+    const cached = getCached(id);
+    if (cached) content.replaceChildren(renderCourse(id, cached, c));
+    load(true);
+  }
+
+  function courseOptions(anchor, c) {
+    const old = document.querySelector('.t-pop');
+    if (old) { old.remove(); return; }
+    const meta = courseMeta[c.id] || {};
+    const input = h('input', { class: 't-input', value: meta.nick || '', placeholder: tidy(c.fullname) });
+    const apply = () => { courseMeta[c.id] = Object.assign({}, courseMeta[c.id], { nick: input.value.trim() || undefined }); persist.meta(); };
+    const pop = h('div', { class: 't-pop', role: 'dialog', 'aria-label': t('courseSettings') },
+      h('label', { class: 't-small t-muted' }, t('nickname')),
+      h('div', { style: { display: 'flex', gap: '8px', margin: '6px 0 16px' } }, input,
+        h('button', { class: 't-btn', onclick: () => { input.value = ''; apply(); render(); } }, t('resetName'))),
+      h('div', { class: 't-small t-muted', style: { marginBottom: '8px' } }, t('color')),
+      h('div', { class: 't-swatches' }, COURSE_COLORS.map((col) => h('button', {
+        class: 't-sw', vars: { '--s': col }, 'aria-label': col, 'aria-pressed': courseColor(c.id) === col ? 'true' : 'false',
+        onclick: () => { courseMeta[c.id] = Object.assign({}, courseMeta[c.id], { color: col }); persist.meta(); apply(); render(); },
+      }))),
+      h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } },
+        h('button', { class: 't-btn primary', onclick: () => { apply(); render(); } }, icon('check'), t('save'))));
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { apply(); render(); } if (e.key === 'Escape') pop.remove(); });
+    const rect = anchor.getBoundingClientRect();
+    pop.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+    pop.style.left = Math.max(12, rect.left + window.scrollX - 80) + 'px';
+    document.getElementById('tsu').appendChild(pop);
+    input.focus();
+    setTimeout(() => document.addEventListener('mousedown', function off(e) { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('mousedown', off); } }), 0);
+  }
+
+  function renderCourse(id, data, c) {
+    const frag = h('div');
+    const sets = feat('exercises') ? exSets(data) : [];
+    if (sets.length) {
+      const mode = sessionStorage.getItem('tsu-ex-' + id) === '1';
+      const left = sets.reduce((n, x) => n + exCount(x.it).left, 0);
+      const sw = (on) => { sessionStorage.setItem('tsu-ex-' + id, on ? '1' : '0'); frag.replaceWith(renderCourse(id, data, c)); };
+      frag.append(h('div', { class: 't-seg t-exmode', role: 'group' },
+        h('button', { 'aria-pressed': mode ? 'false' : 'true', onclick: () => sw(false) }, t('exMaterials')),
+        h('button', { 'aria-pressed': mode ? 'true' : 'false', onclick: () => sw(true) }, t('exTab'), h('span', { class: 't-exmode-n', hidden: !left }, left))));
+      const badge = frag.querySelector('.t-exmode-n');
+      const updBadge = () => { const n = sets.reduce((a, x) => a + exCount(x.it).left, 0); badge.textContent = n; badge.hidden = !n; };
+      if (mode) { frag.append(exView(sets, updBadge)); return frag; }
+    }
+    const fresh = new Set(newItems(id, data).map((i) => i.id));
+    const avail = data.sections.filter((s) => !s.unavailable);
+    const unavail = data.sections.filter((s) => s.unavailable);
+
+    if (isLively()) {
+      const all = allItems(data).filter((i) => i.mod !== 'label' && !data.sections.find((s) => s.name === i.section && s.unavailable));
+      const op = new Set(opened[id] || []);
+      const a = all.filter((i) => op.has(i.id)).length;
+      if (all.length) frag.append(h('div', { class: 't-progress' },
+        h('div', { class: 't-progress-txt' }, t('openedOf', { a, b: all.length })),
+        h('div', { class: 't-progress-bar' }, h('i', { vars: { '--p': Math.round(a / all.length * 100) + '%' } }))));
+      const navSecs = data.sections.filter((s) => !s.unavailable && s.items.some((i) => i.mod !== 'label' && i.mod !== 'forum'));
+      if (navSecs.length > 2) {
+        const chips = navSecs.map((s) => h('button', { class: 't-chip', 'data-sec': s.num, onclick: () => {
+          const el = document.getElementById('sec-' + s.num); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } }, tidy(s.name) || '—'));
+        const nav = h('nav', { class: 't-secnav', 'aria-label': t('jumpTo') }, chips);
+        frag.append(nav);
+        requestAnimationFrame(() => {
+          const obs = new IntersectionObserver((ents) => {
+            ents.forEach((en) => {
+              if (!en.isIntersecting) return;
+              const num = en.target.id.replace('sec-', '');
+              chips.forEach((c) => c.setAttribute('aria-current', c.dataset.sec === num ? 'true' : 'false'));
+              const act = chips.find((c) => c.dataset.sec === num);
+              if (act) nav.scrollTo({ left: act.offsetLeft - 24, behavior: 'smooth' });
+            });
+          }, { rootMargin: '-30% 0px -60% 0px' });
+          frag.querySelectorAll('.t-sec').forEach((sec) => obs.observe(sec));
+          onLeave(() => obs.disconnect());
+        });
+      }
+    }
+
+    if (fresh.size) {
+      frag.append(h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' } },
+        h('button', { class: 't-btn ghost', onclick: () => { markSeen(id, [...fresh]); render(); } }, icon('check'), t('markAllSeen'))));
+    }
+
+    // Announcements from the first forum in the general section
+    const s0 = data.sections.find((s) => s.num === 0);
+    const news = s0 && s0.items.find((i) => i.mod === 'forum');
+    if (news) frag.append(announcementsBlock(news));
+
+    // Removed since last visit
+    const g = gone[id] || [];
+    if (g.length) {
+      frag.append(h('details', { class: 't-details' },
+        h('summary', null, icon('chev'), h('span', null, t('removed') + ' (' + g.length + ')')),
+        h('p', { class: 't-hint', style: { margin: '0 8px 8px' } }, t('removedHint')),
+        h('div', { class: 't-list' }, g.map((it) => h('div', { class: 't-row' }, typeBadge(it),
+          h('div', { class: 't-row-main' }, h('span', { class: 't-row-title' }, it.name), h('span', { class: 't-row-sub' }, tidy(it.section) + '  ' + fmtRel(it.when)))))),
+        h('div', { style: { padding: '4px 8px 10px' } }, h('button', { class: 't-btn ghost', onclick: () => { delete gone[id]; persist.gone(); render(); } }, t('dismiss')))));
+    }
+
+    if (!avail.some((s) => s.items.length)) frag.append(h('div', { class: 't-empty' }, t('emptyCourse')));
+
+    avail.forEach((s) => {
+      if (!s.items.length) return;
+      const isNews = (it) => news && it.mod === 'forum' && it.name === news.name;
+      const items = s.items.filter((it) => !isNews(it));
+      if (!items.length) return;
+      frag.append(h('section', { class: 't-sec', id: 'sec-' + s.num },
+        h('div', { class: 't-sec-h' },
+          h('h3', null, tidy(s.name) || '—'),
+          h('span', { class: 't-faint' }, items.filter((i) => i.mod !== 'label').length),
+          items.some((i) => i.mod === 'resource' || i.mod === 'folder')
+            ? h('button', { class: 't-icon-btn', title: t('downloadSection'), 'aria-label': t('downloadSection'), onclick: () => downloadItems(items, courseName(c) + ' - ' + tidy(s.name)) }, icon('download'))
+            : null),
+        s.avail ? h('div', { class: 't-avail', style: { padding: '0 12px 6px' } }, s.avail) : null,
+        h('div', { class: 't-list' }, items.map((it) => itemRow(id, it, fresh.has(it.id))))));
+    });
+
+    if (unavail.length) {
+      const det = h('details', { class: 't-details', open: settings.showUnavailable ? true : null },
+        h('summary', null, icon('chev'), h('span', null, t('unavailable', { n: unavail.length }))),
+        h('p', { class: 't-hint', style: { margin: '0 8px 8px' } }, t('unavailableHint')),
+        h('div', { class: 't-list' }, unavail.map((s) => h('div', { class: 't-row' },
+          h('span', { class: 't-type', vars: { '--tc': '#6E7482' } }, '—'),
+          h('div', { class: 't-row-main' }, h('span', { class: 't-row-title t-muted' }, tidy(s.name)), s.badge || s.avail ? h('span', { class: 't-row-sub' }, s.avail || s.badge) : null)))));
+      frag.append(det);
+    }
+    return frag;
+  }
+
+  function itemRow(courseId, it, isNew) {
+    if (it.mod === 'label') return it.text ? h('div', { class: 't-label' }, it.text) : null;
+    const onOpen = () => {
+      if (isNew) markSeen(courseId, [it.id]);
+      const o = new Set(opened[courseId] || []); if (!o.has(it.id)) { o.add(it.id); opened[courseId] = [...o]; persist.opened(); }
+    };
+    const wrap = h('div');
+    const filesBox = h('div', { class: 't-files' });
+    const preview = canPreviewMod(it.mod, it.ftype);
+    const noteSlot = h('div');
+    const peek = h('span', { class: 't-inote-peek', hidden: true, onclick: () => toggleNote(true) });
+    let noteOpen = false;
+    const hasNote = () => !!(itemNotes[it.id] && (itemNotes[it.id].x || '').trim());
+    const updPeek = () => {
+      const x = hasNote() ? itemNotes[it.id].x.trim().split('\n')[0].replace(/^[-*#\s[\]x]+/i, '') : '';
+      peek.hidden = !x || noteOpen;
+      peek.replaceChildren(icon('note'), h('span', null, x));
+      if (noteBtn) noteBtn.classList.toggle('has', hasNote());
+    };
+    const toggleNote = (force) => {
+      noteOpen = force === true ? true : !noteOpen;
+      if (!noteOpen) noteSlot.replaceChildren();
+      else noteSlot.replaceChildren(h('div', { class: 't-inote' }, h('div', { class: 't-small t-faint', style: { marginBottom: '6px' } }, t('itemNote')),
+        noteBox({ get: () => (itemNotes[it.id] || {}).x || '', set: (v) => { setItemNote(it, courseId, v); updPeek(); }, focus: true })));
+      if (noteBtn) noteBtn.setAttribute('aria-expanded', noteOpen ? 'true' : 'false');
+      updPeek();
+    };
+    const noteBtn = feat('itemNotes') ? h('button', { class: 't-icon-btn', title: t('itemNote'), 'aria-label': t('itemNote'), 'aria-expanded': 'false', onclick: () => toggleNote() }, icon('note')) : null;
+    const row = h('div', { class: 't-row' },
+      typeBadge(it),
+      h('div', { class: 't-row-main' },
+        h('span', { class: 't-row-title' },
+          h('a', {
+            href: it.mod === 'quiz' ? '#/quiz/' + it.id : it.url, target: it.mod === 'resource' || it.mod === 'url' ? '_blank' : null, rel: 'noopener',
+            onclick: (e) => { onOpen(); if (preview && plainClick(e)) { e.preventDefault(); openPreview({ title: it.name, item: it }); } },
+          }, it.name),
+          isNew ? h('span', { class: 't-new' }, t('newBadge')) : null),
+        it.avail ? h('span', { class: 't-avail' }, it.avail) : null,
+        it.desc && !(it.ex && feat('exercises')) ? h('span', { class: 't-row-desc' }, it.desc) : null,
+        feat('itemNotes') ? peek : null),
+      h('div', { class: 't-row-act' },
+        preview ? h('button', { class: 't-icon-btn', title: t('preview'), 'aria-label': t('preview'), onclick: () => { onOpen(); openPreview({ title: it.name, item: it }); } }, icon('eye')) : null,
+        noteBtn,
+        it.mod === 'folder' ? h('button', {
+          class: 't-icon-btn', 'aria-expanded': 'false', 'aria-label': t('folder'),
+          onclick: async (e) => {
+            const b = e.currentTarget;
+            if (b.getAttribute('aria-expanded') === 'true') { filesBox.replaceChildren(); b.setAttribute('aria-expanded', 'false'); b.firstChild.style.transform = ''; return; }
+            b.setAttribute('aria-expanded', 'true'); b.firstChild.style.transform = 'rotate(90deg)';
+            filesBox.replaceChildren(skeleton(2));
+            try {
+              const files = parseFolderDoc(await fetchDoc('/mod/folder/view.php?id=' + it.id));
+              filesBox.replaceChildren(h('div', { class: 't-list' }, files.map((f) => h('div', { class: 't-row' },
+                h('span', { class: 't-type', vars: { '--tc': (TYPE_INFO[guessType(f.name)] || TYPE_INFO.unknown)[1] } }, (TYPE_INFO[guessType(f.name)] || TYPE_INFO.unknown)[0]),
+                h('div', { class: 't-row-main' }, h('a', { class: 't-row-title', href: f.url.replace(/[?&]forcedownload=1/, ''), target: '_blank', rel: 'noopener' }, f.rel)),
+                h('div', { class: 't-row-act' },
+                  feat('preview') && previewKind('', f.rel) ? h('button', { class: 't-icon-btn', title: t('preview'), 'aria-label': t('preview'), onclick: () => openPreview({ title: f.rel, name: f.rel.split('/').pop(), url: f.url }) }, icon('eye')) : null,
+                  h('a', { class: 't-icon-btn', href: f.url, 'aria-label': t('download'), title: t('download') }, icon('download')))))));
+              onOpen();
+            } catch (err) { filesBox.replaceChildren(errorBox()); }
+          },
+        }, icon('chev')) : null,
+        it.mod === 'resource' || it.mod === 'folder'
+          ? h('button', { class: 't-icon-btn', title: t('download'), 'aria-label': t('download'), onclick: () => { onOpen(); downloadItems([it], it.name); } }, icon('download'))
+          : it.mod === 'url' ? h('a', { class: 't-icon-btn', href: it.url, target: '_blank', rel: 'noopener', 'aria-label': t('link'), onclick: onOpen }, icon('external')) : null));
+    wrap.append(row, it.ex && feat('exercises') ? exStrip(it) : null, noteSlot, filesBox);
+    if (feat('itemNotes')) updPeek();
+    return wrap;
+  }
+
+  function guessType(name) {
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') return 'pdf';
+    if (/^pptx?$|^odp$/.test(ext)) return 'powerpoint';
+    if (/^docx?$|^odt$|^rtf$/.test(ext)) return 'document';
+    if (/^xlsx?$|^ods$|^csv$/.test(ext)) return 'spreadsheet';
+    if (/^(zip|rar|7z|tar|gz)$/.test(ext)) return 'archive';
+    if (/^(png|jpe?g|gif|webp|svg)$/.test(ext)) return 'image';
+    if (/^(mp4|mkv|mov|webm|avi)$/.test(ext)) return 'video';
+    if (/^(mp3|wav|ogg|m4a)$/.test(ext)) return 'audio';
+    if (/^(txt|md)$/.test(ext)) return 'text';
+    if (/^(py|c|cpp|h|java|js|ts|cs|html|css)$/.test(ext)) return 'sourcecode';
+    return 'unknown';
+  }
+
+  function announcementsBlock(forum) {
+    const body = h('div', null, skeleton(2));
+    const block = h('section', { class: 't-block t-panel', style: { padding: '14px 8px 8px' } },
+      h('div', { class: 't-blockhead', style: { padding: '0 12px', marginBottom: '4px' } },
+        h('h2', { class: 't-h2' }, t('announcements')),
+        h('a', { class: 't-btn ghost', href: forum.url }, t('moreInMoodle'))),
+      body);
+    fetchDoc(forum.url).then((doc) => {
+      const posts = parseForumDoc(doc).slice(0, 4);
+      body.replaceChildren(posts.length ? h('div', { class: 't-list' }, posts.map((p) => h('div', { class: 't-row' },
+        h('div', { class: 't-row-main' }, h('a', { class: 't-row-title', href: threadHref(p.url) || p.url }, p.title),
+          p.date ? h('span', { class: 't-row-sub' }, fmtRel(Math.floor(new Date(p.date).getTime() / 1000))) : null)))) : h('div', { class: 't-empty' }, t('noAnnouncements')));
+    }).catch(() => body.replaceChildren(h('div', { class: 't-empty' }, t('noAnnouncements'))));
+    return block;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Features: shared helpers
+   * ------------------------------------------------------------------ */
+  function fmtDur(sec) {
+    const m = Math.round((sec || 0) / 60);
+    const hh = Math.floor(m / 60), mm = m % 60;
+    const u = (n, unit) => new Intl.NumberFormat(LOCALES[LANG], { style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
+    if (!hh) return u(mm, 'minute');
+    return mm ? u(hh, 'hour') + ' ' + u(mm, 'minute') : u(hh, 'hour');
+  }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const p = (n) => String(n).padStart(2, '0');
+    const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+    return (hh ? hh + ':' + p(mm) : p(mm)) + ':' + p(ss);
+  }
+  const fmtNum = (n) => new Intl.NumberFormat(LOCALES[LANG], { maximumFractionDigits: 2 }).format(n);
+  function weekStart() {
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return Math.floor(d.getTime() / 1000);
+  }
+  function dayLabel(ts) {
+    const d = new Date(ts * 1000); d.setHours(0, 0, 0, 0);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const diff = Math.round((d - today) / 86400000);
+    if (diff === 0) return t('today');
+    if (diff === -1) return t('yesterday');
+    return new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  }
+  const plainClick = (e) => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+  function cmidFromUrl(u) { const m = /\/mod\/(?:assign|workshop)\/view\.php\?(?:[^#]*&)?id=(\d+)/.exec(u || ''); return m ? +m[1] : 0; }
+  function courseById(id) { return (mem.courses || []).find((c) => c.id === id) || { id, fullname: (getCached(id) || {}).title || '' }; }
+  function courseLabel(id) { return id ? (courseName(courseById(id)) || '—') : t('general'); }
+  function courseTag(id) {
+    return h('a', { class: 't-ctag', href: id ? '#/course/' + id : '#/study', vars: { '--c': id ? courseColor(id) : 'var(--acc)' } }, h('i', { class: 't-dot' }), courseLabel(id));
+  }
+  function htmlLines(html) {
+    const s = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p[^>]*>/gi, '\n\n');
+    return new DOMParser().parseFromString(s, 'text/html').body.textContent.trim();
+  }
+  function pageHead(title, sub, actions) {
+    return h('div', { class: 't-pagehead' },
+      h('div', { style: { minWidth: 0 } }, h('h1', { class: 't-h1' }, title), sub ? h('p', { class: 't-sub', style: { margin: 0 } }, sub) : null),
+      actions ? h('div', { class: 't-pagehead-act' }, actions) : null);
+  }
+  function widget(title, href, body, n) {
+    return h('section', { class: 't-block t-widget' },
+      h('div', { class: 't-blockhead' },
+        h('h2', { class: 't-h2' }, title, n ? h('span', { class: 't-h2-n' }, n) : null),
+        href ? h('a', { class: 't-btn ghost', href }, t('seeAll')) : null),
+      body);
+  }
+  function courseData(id) { const c = getCached(id); return c ? Promise.resolve(c) : getCourseContent(id); }
+  function visibleCourseIds() {
+    const list = mem.courses || (store.get('coursesList', null) || {}).list || [];
+    return list.filter((c) => !hiddenCourses.has(c.id)).map((c) => c.id);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * What's new: feed of added and removed materials
+   * ------------------------------------------------------------------ */
+  const feed = store.get('feed', []);
+  const persistFeed = () => { if (feed.length > 300) feed.length = 300; store.set('feed', feed); };
+  function unseenAll() {
+    const out = [];
+    visibleCourseIds().forEach((cid) => {
+      const d = getCached(cid); if (!d) return;
+      newItems(cid, d).forEach((it) => out.push(Object.assign({ c: cid, t: d.t }, it)));
+    });
+    return out;
+  }
+  function newsList() {
+    const sets = {};
+    const isSeen = (c, id) => (sets[c] = sets[c] || new Set(seen[c] || [])).has(id);
+    const show = new Set(visibleCourseIds());
+    const out = feed.filter((e) => show.has(e.c)).map((e) => Object.assign({}, e, { fresh: e.k === 'add' && !isSeen(e.c, e.id) }));
+    const have = new Set(feed.map((e) => e.k + e.c + ':' + e.id));
+    unseenAll().forEach((it) => {
+      if (!have.has('add' + it.c + ':' + it.id)) out.push({ k: 'add', c: it.c, id: it.id, n: it.name, mod: it.mod, ft: it.ftype, s: it.section, u: it.url, t: it.t, fresh: true });
+    });
+    Object.keys(gone).forEach((c) => {
+      if (!show.has(+c)) return;
+      (gone[c] || []).forEach((g) => {
+        if (!have.has('del' + c + ':' + g.id)) out.push({ k: 'del', c: +c, id: g.id, n: g.name, mod: g.mod, ft: g.ftype, s: g.section, u: g.url, t: g.when });
+      });
+    });
+    return out.sort((a, b) => b.t - a.t);
+  }
+  function newsRow(e) {
+    const open = (ev) => {
+      markSeen(e.c, [e.id]);
+      if (canPreviewMod(e.mod, e.ft) && plainClick(ev)) { ev.preventDefault(); openPreview({ title: e.n, item: { id: e.id, mod: e.mod, name: e.n, ftype: e.ft } }); }
+      setTimeout(refreshChrome, 50);
+    };
+    return h('div', { class: 't-row t-news' + (e.k === 'del' ? ' del' : '') },
+      typeBadge({ mod: e.mod || 'resource', ftype: e.ft }),
+      h('div', { class: 't-row-main' },
+        h('span', { class: 't-row-title' },
+          e.k === 'del' || !e.u ? h('span', null, e.n) : h('a', { href: e.u, target: e.mod === 'resource' || e.mod === 'url' ? '_blank' : null, rel: 'noopener', onclick: open }, e.n),
+          e.fresh ? h('span', { class: 't-new' }, t('newBadge')) : null,
+          e.k === 'del' ? h('span', { class: 't-tag bad', style: { marginLeft: '8px' } }, t('removedL')) : null),
+        h('span', { class: 't-meta' }, courseTag(e.c), e.s ? h('span', null, tidy(e.s)) : null)));
+  }
+  function viewNews(r, tok) {
+    const filter = +(r.q.get('c') || 0);
+    const status = h('span', { class: 't-faint t-small' });
+    const checkBtn = h('button', {
+      class: 't-btn', onclick: async () => {
+        checkBtn.disabled = true;
+        try {
+          const list = (await getCourses()).filter((c) => !hiddenCourses.has(c.id));
+          await pool(list, 2, (c) => getCourseContent(c.id, { force: true }), (a, b) => { if (!stale(tok)) status.textContent = t('checkingN', { a, b }); });
+          store.set('lastBgCheck', NOW());
+        } catch (e) { toast(t('error')); }
+        if (!stale(tok)) render();
+      },
+    }, icon('refresh'), t('checkNow'));
+    const all = newsList();
+    const fresh = all.filter((e) => e.fresh);
+    const markAll = fresh.length ? h('button', {
+      class: 't-btn ghost', onclick: () => {
+        const by = {}; fresh.forEach((e) => (by[e.c] = by[e.c] || []).push(e.id));
+        Object.keys(by).forEach((c) => markSeen(+c, by[c])); render();
+      },
+    }, icon('check'), t('markAllSeen')) : null;
+    main.append(topbar(t('news')), pageHead(t('news'), t('newsSub'), [status, markAll, checkBtn]));
+
+    const ids = [...new Set(all.map((e) => e.c))];
+    if (ids.length > 1) {
+      main.append(h('div', { class: 't-tabs' },
+        h('button', { class: 't-tab', 'aria-selected': !filter ? 'true' : 'false', onclick: () => go('#/news') }, t('allCourses')),
+        ids.map((c) => h('button', { class: 't-tab', 'aria-selected': filter === c ? 'true' : 'false', onclick: () => go('#/news?c=' + c) },
+          h('i', { class: 't-dot', vars: { '--c': courseColor(c) }, style: { display: 'inline-block', marginRight: '8px' } }), courseLabel(c)))));
+    }
+    const list = filter ? all.filter((e) => e.c === filter) : all;
+    if (!list.length) { main.append(h('div', { class: 't-panel t-empty' }, t('newsEmpty'))); return; }
+    const groups = [];
+    list.slice(0, 200).forEach((e) => {
+      const k = dayLabel(e.t);
+      if (!groups.length || groups[groups.length - 1][0] !== k) groups.push([k, []]);
+      groups[groups.length - 1][1].push(e);
+    });
+    groups.forEach(([k, l]) => main.append(h('section', { class: 't-block' },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, k, h('span', { class: 't-h2-n' }, l.length))),
+      h('div', { class: 't-panel t-list t-pad' }, l.map(newsRow)))));
+  }
+  function newsWidget() {
+    const l = newsList().filter((e) => e.k === 'add').slice(0, 5);
+    const w = widget(t('news'), '#/news',
+      h('div', { class: 't-panel t-pad' }, l.length ? h('div', { class: 't-list' }, l.map(newsRow)) : h('div', { class: 't-empty' }, t('nothingNew'))),
+      counts.news || null);
+    w.setAttribute('data-news', '');
+    return w;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * File preview (PDF, images, text) in a side drawer
+   * ------------------------------------------------------------------ */
+  const PREV_KINDS = new Set(['pdf', 'image', 'text', 'sourcecode']);
+  function previewKind(ft, name) {
+    const k = name ? guessType(name) : 'unknown';
+    if (PREV_KINDS.has(k)) return k;
+    if (k !== 'unknown') return '';
+    if (/pdf/.test(ft || '')) return 'pdf';
+    if (/image|jpeg|png|gif|bmp/.test(ft || '')) return 'image';
+    if (/^text$|sourcecode/.test(ft || '')) return 'text';
+    return '';
+  }
+  const canPreviewMod = (mod, ft) => feat('preview') && mod === 'resource' && !!previewKind(ft);
+  let previewEl = null;
+  function escClose(e) { if (e.key === 'Escape') closePreview(); }
+  function closePreview() {
+    if (!previewEl) return;
+    const p = previewEl; previewEl = null;
+    if (p.cleanup) p.cleanup();
+    document.removeEventListener('keydown', escClose);
+    p.classList.add('out');
+    setTimeout(() => p.remove(), isLively() ? 220 : 0);
+  }
+  async function openPreview({ title, item, url, name }) {
+    closePreview();
+    const body = h('div', { class: 't-drawer-body' }, skeleton(5));
+    const tabBtn = h('a', {
+      class: 't-icon-btn', target: '_blank', rel: 'noopener', title: t('openTab'), 'aria-label': t('openTab'),
+      href: item ? ROOT + '/mod/resource/view.php?id=' + item.id : (url || '').replace(/[?&]forcedownload=1/, ''),
+    }, icon('external'));
+    const dlBtn = h('button', { class: 't-icon-btn', title: t('download'), 'aria-label': t('download'), disabled: true }, icon('download'));
+    const closeBtn = h('button', { class: 't-icon-btn', 'aria-label': t('close'), title: t('close'), onclick: closePreview }, icon('x'));
+    const wrap = h('div', { class: 't-drawer-wrap' },
+      h('div', { class: 't-drawer-back', onclick: closePreview }),
+      h('div', { class: 't-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+        h('div', { class: 't-drawer-h' }, h('b', null, title), tabBtn, dlBtn, closeBtn), body));
+    previewEl = wrap;
+    document.getElementById('tsu').appendChild(wrap);
+    document.addEventListener('keydown', escClose);
+    closeBtn.focus();
+    let blobUrl = null;
+    wrap.cleanup = () => { if (blobUrl) URL.revokeObjectURL(blobUrl); };
+    try {
+      const f = await fetchFile(item ? { path: '', item, url: '/mod/resource/view.php?id=' + item.id + '&redirect=1' } : { path: '', name, url });
+      if (previewEl !== wrap) return;
+      const fname = f.path.split('/').pop() || name || title;
+      const kind = previewKind(item && item.ftype, fname);
+      const ext = (fname.split('.').pop() || '').toLowerCase();
+      dlBtn.disabled = false;
+      dlBtn.onclick = () => saveBlob(new Blob([f.data]), fname);
+      if (f.url && !item) tabBtn.href = f.url.replace(/[?&]forcedownload=1/, '');
+      if (kind === 'pdf') {
+        blobUrl = URL.createObjectURL(new Blob([f.data], { type: 'application/pdf' }));
+        body.replaceChildren(h('iframe', { class: 't-drawer-frame', src: blobUrl, title }));
+      } else if (kind === 'image') {
+        const mime = ext === 'svg' ? 'image/svg+xml' : 'image/' + (ext === 'jpg' ? 'jpeg' : (ext || 'png'));
+        blobUrl = URL.createObjectURL(new Blob([f.data], { type: mime }));
+        body.replaceChildren(h('div', { class: 't-drawer-img' }, h('img', { src: blobUrl, alt: fname })));
+      } else if (kind === 'text' || kind === 'sourcecode') {
+        body.replaceChildren(h('pre', { class: 't-drawer-pre' }, new TextDecoder().decode(f.data.slice(0, 400000))));
+      } else {
+        body.replaceChildren(h('div', { class: 't-empty' }, t('previewFail')),
+          h('div', { style: { padding: '0 20px' } }, h('button', { class: 't-btn primary', onclick: () => saveBlob(new Blob([f.data]), fname) }, icon('download'), t('download'))));
+      }
+    } catch (e) { if (previewEl === wrap) body.replaceChildren(errorBox()); }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Notes: light Markdown, checklists, per-file notes
+   * ------------------------------------------------------------------ */
+  const itemNotes = store.get('itemNotes', {});   // cmid -> {c, n, u, x, t}
+  const persistItemNotes = () => store.set('itemNotes', itemNotes);
+  function mdInline(s) {
+    const out = [];
+    const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|https?:\/\/[^\s<>()]+)/g;
+    let last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) out.push(s.slice(last, m.index));
+      const tok = m[0];
+      if (tok.startsWith('**')) out.push(h('strong', null, tok.slice(2, -2)));
+      else if (tok.startsWith('`')) out.push(h('code', null, tok.slice(1, -1)));
+      else if (tok.startsWith('http')) out.push(h('a', { href: tok, target: '_blank', rel: 'noopener noreferrer' }, tok));
+      else out.push(h('em', null, tok.slice(1, -1)));
+      last = m.index + tok.length;
+    }
+    if (last < s.length) out.push(s.slice(last));
+    return out;
+  }
+  function mdRender(text, onToggle) {
+    const root = h('div', { class: 't-md' });
+    let list = null;
+    const ensure = (tag) => { if (!list || list.tagName !== tag) { list = h(tag.toLowerCase()); root.append(list); } return list; };
+    (text || '').split('\n').forEach((line, i) => {
+      let m;
+      if ((m = /^\s*[-*] \[( |x|X)\] ?(.*)$/.exec(line))) {
+        const done = m[1] !== ' ';
+        const li = h('li', { class: 't-md-task' + (done ? ' done' : '') });
+        const cb = h('input', { type: 'checkbox', checked: done ? true : null, disabled: onToggle ? null : true, onchange: (e) => { li.classList.toggle('done', e.target.checked); onToggle(i, e.target.checked); } });
+        li.append(h('label', null, cb, h('span', null, mdInline(m[2]))));
+        ensure('UL').append(li); return;
+      }
+      if ((m = /^\s*[-*] (.*)$/.exec(line))) { ensure('UL').append(h('li', null, mdInline(m[1]))); return; }
+      if ((m = /^\s*\d+[.)] (.*)$/.exec(line))) { ensure('OL').append(h('li', null, mdInline(m[1]))); return; }
+      list = null;
+      if ((m = /^(#{1,3}) (.*)$/.exec(line))) { root.append(h('h' + (m[1].length + 2), null, mdInline(m[2]))); return; }
+      if (!line.trim()) return;
+      root.append(h('p', null, mdInline(line)));
+    });
+    return root;
+  }
+  function toggleTaskLine(text, i, on) {
+    const lines = (text || '').split('\n');
+    if (lines[i] != null) lines[i] = lines[i].replace(/\[( |x|X)\]/, on ? '[x]' : '[ ]');
+    return lines.join('\n');
+  }
+  // A note that shows rendered text and switches to an editor on demand
+  function noteBox({ get, set, placeholder, edit, focus }) {
+    const box = h('div', { class: 't-notebox' });
+    let editing = edit || !get().trim();
+    const draw = (wantFocus) => {
+      if (editing) {
+        const status = h('span', { class: 't-faint t-small' });
+        let timer;
+        const ta = h('textarea', { class: 't-notearea', placeholder: placeholder || t('notesPh'), 'aria-label': t('notes') });
+        const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(640, ta.scrollHeight + 2) + 'px'; };
+        ta.addEventListener('input', () => { fit(); clearTimeout(timer); timer = setTimeout(() => { set(ta.value); status.textContent = t('saved'); }, 350); });
+        ta.value = get();
+        box.replaceChildren(ta, h('div', { class: 't-notebar' },
+          h('span', { class: 't-hint' }, t('notesHint')), status,
+          h('button', { class: 't-btn', type: 'button', onclick: () => { clearTimeout(timer); set(ta.value); if (ta.value.trim()) { editing = false; draw(); } } }, icon('check'), t('done'))));
+        requestAnimationFrame(fit);
+        if (wantFocus) ta.focus();
+      } else {
+        box.replaceChildren(mdRender(get(), (i, on) => set(toggleTaskLine(get(), i, on))),
+          h('div', { class: 't-notebar' }, h('button', { class: 't-btn ghost', type: 'button', onclick: () => { editing = true; draw(true); } }, icon('note'), t('edit'))));
+      }
+    };
+    draw(focus);
+    return box;
+  }
+  const setCourseNote = (cid, v) => { if (v.trim()) notes[cid] = v; else delete notes[cid]; persist.notes(); };
+  const setItemNote = (it, cid, v) => {
+    if (v.trim()) itemNotes[it.id] = { c: cid, n: it.name, u: it.url || '', x: v, t: NOW() };
+    else delete itemNotes[it.id];
+    persistItemNotes();
+  };
+  function exportNotes() {
+    const lines = ['# ' + t('notesAll'), ''];
+    const ids = new Set([...Object.keys(notes).map(Number), ...Object.values(itemNotes).map((n) => n.c)]);
+    ids.forEach((cid) => {
+      lines.push('## ' + courseLabel(cid), '');
+      if (notes[cid] && notes[cid].trim()) lines.push(notes[cid].trim(), '');
+      Object.values(itemNotes).filter((n) => n.c === cid && n.x.trim()).forEach((n) => lines.push('### ' + n.n, '', n.x.trim(), ''));
+    });
+    saveBlob(new Blob([lines.join('\n')], { type: 'text/markdown' }), 'tsu-notes.md');
+  }
+  function viewNotes() {
+    const q = h('input', { class: 't-input', type: 'search', placeholder: t('search'), 'aria-label': t('search') });
+    main.append(topbar(t('notesAll')), pageHead(t('notesAll'), t('notesSub'), [h('button', { class: 't-btn', onclick: exportNotes }, icon('download'), t('exportNotes'))]),
+      h('div', { class: 't-notes-q' }, q));
+    const body = h('div');
+    main.append(body);
+    const draw = () => {
+      const qq = norm(q.value.trim());
+      const match = (s) => !qq || norm(s).includes(qq);
+      const ids = new Set([...Object.keys(notes).map(Number), ...Object.values(itemNotes).map((n) => n.c)]);
+      const blocks = [...ids].map((cid) => {
+        const cn = (notes[cid] || '').trim();
+        const files = Object.entries(itemNotes).filter(([, n]) => n.c === cid && (n.x || '').trim());
+        const showCourse = cn && (match(cn) || match(courseLabel(cid)));
+        const shownFiles = files.filter(([, n]) => match(n.x) || match(n.n) || match(courseLabel(cid)));
+        if (!showCourse && !shownFiles.length) return null;
+        return h('section', { class: 't-block', vars: { '--c': courseColor(cid) } },
+          h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, courseTag(cid))),
+          h('div', { class: 't-ncards' },
+            showCourse ? h('div', { class: 't-panel t-ncard' }, h('div', { class: 't-ncard-h' }, icon('courses'), h('span', null, t('courseNotes'))),
+              noteBox({ get: () => notes[cid] || '', set: (v) => setCourseNote(cid, v) })) : null,
+            shownFiles.map(([fid, n]) => h('div', { class: 't-panel t-ncard' },
+              h('div', { class: 't-ncard-h' }, icon('note'), n.u ? h('a', { href: n.u, target: '_blank', rel: 'noopener' }, n.n) : h('span', null, n.n)),
+              noteBox({ get: () => (itemNotes[fid] || {}).x || '', set: (v) => { if (v.trim()) itemNotes[fid] = Object.assign({}, itemNotes[fid], { x: v, t: NOW() }); else delete itemNotes[fid]; persistItemNotes(); } })))));
+      }).filter(Boolean);
+      body.replaceChildren(...(blocks.length ? blocks : [h('div', { class: 't-panel t-empty' }, t('notesEmpty'))]));
+    };
+    let timer;
+    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
+    draw();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Tasks: assignments and workshops from every course
+   * ------------------------------------------------------------------ */
+  const tasksStore = store.get('tasks', { t: 0, items: {} });
+  const persistTasks = () => store.set('tasks', tasksStore);
+  const isTodo = (x) => !hiddenCourses.has(x.c) && (x.st === 'todo' || x.st === 'draft');
+  const clean = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+  function numPair(txt) {
+    const m = /(-?\d+(?:[.,]\d+)?)\s*(?:\/|out of|of|из|sur|-დან|მაქიმუმიდან|მაქსიმუმიდან)\s*(\d+(?:[.,]\d+)?)/i.exec(txt || '');
+    if (!m) return null;
+    const s = parseFloat(m[1].replace(',', '.')), mx = parseFloat(m[2].replace(',', '.'));
+    return mx > 0 && s >= 0 && s <= mx * 1.5 ? { s, m: mx } : null;
+  }
+  function twoNums(txt) {
+    const m = (txt || '').match(/-?\d+(?:[.,]\d+)?/g);
+    if (!m || m.length < 2) return null;
+    const s = parseFloat(m[0].replace(',', '.')), mx = parseFloat(m[1].replace(',', '.'));
+    return mx > 0 && s >= 0 && s <= mx * 1.5 ? { s, m: mx } : null;
+  }
+  function parseQuizDoc(doc) {
+    const fb = doc.querySelector('#feedback');
+    let grade = fb ? numPair(fb.textContent) : null;
+    const tables = [...doc.querySelectorAll('table.quizreviewsummary')];
+    if (!grade) tables.forEach((tb) => tb.querySelectorAll('td').forEach((td) => { if (!grade && /%/.test(td.textContent)) grade = twoNums(td.textContent); }));
+    const links = [...doc.querySelectorAll('a[href*="/mod/quiz/review.php"]')];
+    const review = links.length ? links[links.length - 1].getAttribute('href') : '';
+    const canStart = !!doc.querySelector('form[action*="/mod/quiz/startattempt.php"], .quizstartbuttondiv');
+    const st = grade ? 'graded' : canStart ? 'todo' : tables.length ? 'submitted' : 'closed';
+    return { st, grade, review, attempts: tables.length, dates: activityDates(doc) };
+  }
+  function activityDates(doc) {
+    const d = doc.querySelector('[data-region="activity-dates"], .activity-dates');
+    return d ? [...d.children].map(clean).filter(Boolean).slice(0, 3) : [];
+  }
+  function parseAssignDoc(doc) {
+    const st = doc.querySelector('td[class*="submissionstatus"]');
+    const cls = st ? st.className : '';
+    const graded = doc.querySelector('td.submissiongraded, td[class*="submissiongraded"]');
+    let grade = null;
+    doc.querySelectorAll('.feedback td, .feedback .gradevalue, [class*="feedback"] td').forEach((td) => { if (!grade) grade = numPair(td.textContent); });
+    const status = grade || graded ? 'graded' : /submitted/.test(cls) ? 'submitted' : /draft/.test(cls) ? 'draft' : 'todo';
+    return { st: status, grade, dates: activityDates(doc), overdue: !!doc.querySelector('td.overdue, td[class*="overdue"]') };
+  }
+  function parseWorkshopDoc(doc) {
+    const plan = doc.querySelector('.userplan');
+    let phase = '';
+    const tasks = [];
+    if (plan) {
+      const act = plan.querySelector('dt.active, .active');
+      if (act) {
+        const tl = act.querySelector('.phasetitle, h3, h4, span');
+        phase = clean(tl || act);
+        const holder = act.tagName === 'DT' ? act.nextElementSibling : act;
+        if (holder) holder.querySelectorAll('li').forEach((li) => {
+          const tx = clean(li); if (!tx) return;
+          tasks.push({ tx: tx.slice(0, 140), done: /completed/.test(li.className), info: /info/.test(li.className) });
+        });
+      }
+    }
+    let grade = null;
+    doc.querySelectorAll('.finalgrades, dl.grades, .grade, .gradevalue, .gradinggrade').forEach((el) => { if (!grade) grade = numPair(el.textContent); });
+    const open = tasks.filter((x) => !x.done && !x.info).length;
+    return { st: grade ? 'graded' : open ? 'todo' : 'submitted', grade, phase, tasks: tasks.filter((x) => !x.info).map(({ tx, done }) => ({ tx, done })), dates: activityDates(doc) };
+  }
+  let tasksRun = null;
+  function getTasks(force, onProgress) {
+    if (tasksRun) return tasksRun;
+    tasksRun = (async () => {
+      const courses = (await getCourses()).filter((c) => !hiddenCourses.has(c.id));
+      const datas = await pool(courses, 2, (c) => courseData(c.id));
+      const found = [];
+      const loaded = new Set();
+      datas.forEach((d, i) => {
+        if (!d || d.error || !d.sections) return;
+        loaded.add(courses[i].id);
+        d.sections.filter((s) => !s.unavailable).forEach((s) => s.items.forEach((it) => {
+          if (it.mod === 'assign' || it.mod === 'workshop' || it.mod === 'quiz') found.push({ it, c: courses[i].id, sec: s.name });
+        }));
+      });
+      let evs = [];
+      try { evs = await getDeadlines(); } catch (e) { /* optional */ }
+      const due = {};
+      evs.forEach((e) => { const id = cmidFromUrl(e.url); if (id) due[id] = e.time; });
+      const stale3h = (id) => !tasksStore.items[id] || NOW() - tasksStore.items[id].t > 3 * 3600;
+      const todo = found.filter((f) => force || stale3h(f.it.id));
+      await pool(todo, 3, async (f) => {
+        const doc = await fetchDoc('/mod/' + f.it.mod + '/view.php?id=' + f.it.id);
+        const info = f.it.mod === 'assign' ? parseAssignDoc(doc) : f.it.mod === 'quiz' ? parseQuizDoc(doc) : parseWorkshopDoc(doc);
+        tasksStore.items[f.it.id] = Object.assign({}, tasksStore.items[f.it.id], {
+          id: f.it.id, c: f.c, n: f.it.name, mod: f.it.mod, sec: f.sec, t: NOW(),
+          url: f.it.url || (ROOT + '/mod/' + f.it.mod + '/view.php?id=' + f.it.id),
+        }, info);
+      }, onProgress);
+      const keep = new Set(found.map((f) => f.it.id));
+      Object.keys(tasksStore.items).forEach((k) => { const x = tasksStore.items[k]; if (loaded.has(x.c) && !keep.has(+k)) delete tasksStore.items[k]; });
+      Object.values(tasksStore.items).forEach((x) => { if (due[x.id]) x.due = due[x.id]; });
+      tasksStore.t = NOW();
+      persistTasks();
+      return Object.values(tasksStore.items);
+    })().finally(() => { tasksRun = null; });
+    return tasksRun;
+  }
+  function taskStatus(x) {
+    if (x.st === 'graded') return [t('gradedL'), 'good'];
+    if (x.st === 'submitted') return [t('submittedL'), 'ok'];
+    if (x.st === 'draft') return [t('draftL'), 'warn'];
+    if (x.st === 'closed') return [t('closedL'), ''];
+    return [t('todo'), x.overdue || (x.due && x.due < NOW()) ? 'bad' : 'warn'];
+  }
+  function taskRow(x, compact) {
+    const [label, tone] = taskStatus(x);
+    return h('div', { class: 't-row t-task' + (compact ? ' compact' : '') },
+      typeBadge({ mod: x.mod }),
+      h('div', { class: 't-row-main' },
+        h('a', { class: 't-row-title', href: x.mod === 'quiz' ? '#/quiz/' + x.id : x.url }, tidy(x.n)),
+        h('span', { class: 't-meta' },
+          courseTag(x.c),
+          x.due ? h('span', { class: x.due < NOW() && tone === 'bad' ? 't-late' : null }, icon('clock'), fmtDate(x.due, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))
+            : (!compact && x.dates && x.dates.length ? h('span', null, x.dates[x.dates.length - 1]) : null),
+          x.mod === 'workshop' && x.phase ? h('span', null, t('phaseL') + ': ' + x.phase) : null,
+          reviewHref(x) ? h('a', { class: 't-linkbtn', href: reviewHref(x) }, icon('eye'), t('review')) : null),
+        !compact && x.tasks && x.tasks.length ? h('ul', { class: 't-steps' }, x.tasks.slice(0, 6).map((s) => h('li', { class: s.done ? 'done' : null }, icon(s.done ? 'check' : 'chev'), h('span', null, s.tx)))) : null),
+      h('div', { class: 't-task-end' },
+        x.grade ? h('b', { class: 't-grade' }, fmtNum(x.grade.s) + ' / ' + fmtNum(x.grade.m)) : null,
+        h('span', { class: 't-pill ' + tone }, label)));
+  }
+  function richIn(src, cls) {
+    const el = safeRich(src);
+    if (el.nodeType === 1) { if (cls) el.classList.add(cls); return el; }
+    return h('div', { class: 't-rich' + (cls ? ' ' + cls : '') }, el);
+  }
+  function reviewHref(x) {
+    const m = /[?&]attempt=(\d+)/.exec(x.review || '');
+    return m ? '#/review/' + m[1] + '?cmid=' + x.id : '';
+  }
+  function parseReviewDoc(doc) {
+    const title = tidy(doc.title.replace(/\s*\|\s*e-learning\.tsu\.ge\s*$/, '').replace(/:\s*[^:]*$/, ''));
+    const summary = [...doc.querySelectorAll('table.quizreviewsummary tr')]
+      .map((tr) => [clean(tr.querySelector('th')), clean(tr.querySelector('td'))]).filter(([a, b]) => a && b);
+    let total = null;
+    summary.forEach(([, v]) => { if (!total && /%/.test(v)) total = twoNums(v); });
+    const qs = [...doc.querySelectorAll('.que')].map((q, i) => {
+      const resp = q.querySelector('.qtype_essay_response');
+      const pre = resp && resp.querySelector('pre');
+      const options = [...q.querySelectorAll('.answer > div, .answer > .r0, .answer > .r1')].map((o) => {
+        const inp = o.querySelector('input[type=radio], input[type=checkbox]');
+        return { text: clean(o.querySelector('label, .flex-fill') || o), on: !!(inp && inp.checked) || !!(inp && inp.hasAttribute('checked')), ok: o.classList.contains('correct'), bad: o.classList.contains('incorrect') };
+      }).filter((o) => o.text);
+      let comment = null;
+      const c = q.querySelector('.comment');
+      if (c) {
+        const cl = c.cloneNode(true);
+        cl.querySelectorAll('.accesshide, h4').forEach((x) => x.remove());
+        const first = cl.firstChild;
+        if (first && first.nodeType === 3 && /:\s*$/.test(first.textContent) && first.textContent.trim().length < 40) first.remove();
+        if (cl.textContent.trim()) comment = cl;
+      }
+      return {
+        no: clean(q.querySelector('.info .qno')) || String(i + 1),
+        state: clean(q.querySelector('.info .state')),
+        mark: twoNums(clean(q.querySelector('.info .grade'))),
+        qtext: q.querySelector('.qtext'),
+        answerPre: pre ? pre.textContent : null,
+        answerRich: !pre && resp ? resp : null,
+        options: resp ? [] : options,
+        right: clean(q.querySelector('.rightanswer')),
+        general: q.querySelector('.generalfeedback'),
+        comment,
+      };
+    });
+    return { title, summary, total, qs };
+  }
+  function quizDoc(key, url) {
+    if (initialQuizDoc && initialQuizDoc.key === key) { const d = initialQuizDoc.doc; initialQuizDoc = null; return Promise.resolve(d); }
+    return fetchDoc(url);
+  }
+  function viewQuiz(r, tok) {
+    const cmid = +r.arg;
+    const url = ROOT + '/mod/quiz/view.php?id=' + cmid;
+    const task = tasksStore.items[cmid];
+    const titleEl = h('h1', { class: 't-h1' }, task ? tidy(task.n) : t('quiz'));
+    const meta = h('div', { class: 't-meta' }, task ? courseTag(task.c) : null);
+    main.append(topbar(t('quiz'), feat('tasks') ? '#/tasks' : '#/courses'),
+      h('div', { class: 't-pagehead' }, h('div', { style: { minWidth: 0 } }, titleEl, meta),
+        h('div', { class: 't-pagehead-act' }, h('a', { class: 't-btn ghost', href: url + '&classic=1' }, icon('external'), t('openMoodle')))));
+    const body = h('div', null, h('div', { class: 't-panel' }, skeleton(5)));
+    main.append(body);
+    const load = () => quizDoc('view:' + cmid, url).then((doc) => {
+      if (stale(tok)) return;
+      const info = parseQuizDoc(doc);
+      // keep Tasks and Grades in step with what we just saw
+      const courseId = +((/course-(\d+)/.exec(doc.body.className) || [])[1] || (task && task.c) || 0);
+      const name = clean(doc.querySelector('.page-header-headings h1, #page-header h1, h2')) || (task && task.n) || '';
+      tasksStore.items[cmid] = Object.assign({}, tasksStore.items[cmid], { id: cmid, c: courseId, n: (task && task.n) || name, mod: 'quiz', url, t: NOW() }, info);
+      persistTasks();
+      if (!task && name) titleEl.textContent = tidy(name);
+      if (!task && courseId) meta.replaceChildren(courseTag(courseId));
+
+      const intro = doc.querySelector('.activity-description, #intro');
+      const facts = [...doc.querySelectorAll('.quizinfo p')].map(clean).filter(Boolean);
+      const attempts = [...doc.querySelectorAll('table.quizreviewsummary')].map((tb, i) => {
+        const card = tb.closest('.card') || tb.parentElement;
+        const head = clean(card && card.querySelector('.card-title')) || t('attemptN', { n: i + 1 });
+        const rows = [...tb.querySelectorAll('tr')].map((tr) => [clean(tr.querySelector('th')), clean(tr.querySelector('td'))]).filter(([a, b]) => a && b);
+        const rl = card && card.querySelector('a[href*="/mod/quiz/review.php"]');
+        const m = rl && /[?&]attempt=(\d+)/.exec(rl.getAttribute('href'));
+        return { head, rows, review: m ? '#/review/' + m[1] + '?cmid=' + cmid : '' };
+      });
+      // A real Moodle form, so starting or continuing an attempt works exactly as on the site
+      let startForm = null;
+      const f = doc.querySelector('form[action*="/mod/quiz/startattempt.php"], .quizstartbuttondiv form, form[action*="/mod/quiz/attempt.php"]');
+      if (f) {
+        const action = f.getAttribute('action') || '';
+        startForm = h('form', { method: (f.getAttribute('method') || 'post').toLowerCase(), action: action.startsWith('http') ? action.replace(/^https?:\/\/[^/]+/, ROOT) : ROOT + action, class: 't-quiz-go' },
+          [...f.querySelectorAll('input[type=hidden]')].map((i) => h('input', { type: 'hidden', name: i.name, value: i.value })),
+          h('button', { class: 't-btn primary t-sbtn', type: 'submit' }, icon('play'), /attempt\.php/.test(action) ? t('continueAttempt') : t('startAttempt')));
+      }
+      const quizNote = clean(doc.querySelector('.quizattempt p, .quizattempt'));
+      body.replaceChildren(
+        h('section', { class: 't-panel t-quizhead' },
+          info.grade ? ring(info.grade.s / info.grade.m, fmtNum(info.grade.s) + '/' + fmtNum(info.grade.m)) : null,
+          h('div', { class: 't-quizhead-main' },
+            info.grade ? h('div', null, h('div', { class: 't-faint t-small' }, t('finalGrade')), h('b', { class: 't-big' }, fmtNum(Math.round(info.grade.s / info.grade.m * 1000) / 10) + '%')) : null,
+            info.dates.length ? h('ul', { class: 't-quizdates' }, info.dates.map((d) => h('li', null, icon('clock'), h('span', null, d)))) : null,
+            facts.length ? h('ul', { class: 't-quizdates' }, facts.map((d) => h('li', null, icon('check'), h('span', null, d)))) : null,
+            startForm || (quizNote && !attempts.length ? h('p', { class: 't-muted', style: { margin: 0 } }, quizNote) : null))),
+        intro && clean(intro) ? h('section', { class: 't-block' }, h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('quizInfo'))), h('div', { class: 't-panel t-pad-l' }, richIn(intro))) : null,
+        h('section', { class: 't-block' },
+          h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('attemptN', { n: '' }).replace(/\s*\d*\s*$/, '').trim() || 'Attempts', attempts.length ? h('span', { class: 't-h2-n' }, attempts.length) : null)),
+          attempts.length ? h('div', { class: 't-attempts' }, attempts.map((a) => h('article', { class: 't-panel t-attempt' },
+            h('div', { class: 't-attempt-h' }, h('b', null, a.head), a.review ? h('a', { class: 't-btn primary', href: a.review }, icon('eye'), t('review')) : null),
+            h('dl', { class: 't-rvfacts' }, a.rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))))
+            : h('div', { class: 't-panel t-empty' }, quizNote || t('noAttempts'))));
+      refreshChrome();
+    }).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
+    load();
+  }
+  function viewReview(r, tok) {
+    const attempt = +r.arg;
+    const cmid = +(r.q.get('cmid') || 0);
+    const url = ROOT + '/mod/quiz/review.php?attempt=' + attempt + (cmid ? '&cmid=' + cmid : '');
+    const task = tasksStore.items[cmid];
+    const titleEl = h('h1', { class: 't-h1' }, task ? tidy(task.n) : t('review'));
+    main.append(topbar(t('review'), feat('tasks') ? '#/tasks' : '#/courses'),
+      h('div', { class: 't-pagehead' }, h('div', { style: { minWidth: 0 } }, titleEl, task ? h('div', { class: 't-meta' }, courseTag(task.c)) : null),
+        h('div', { class: 't-pagehead-act' }, h('a', { class: 't-btn ghost', href: url }, icon('external'), t('openMoodle')))));
+    const body = h('div', null, h('div', { class: 't-panel' }, skeleton(6)));
+    main.append(body);
+    const load = () => quizDoc('review:' + attempt, url).then((doc) => {
+      if (stale(tok)) return;
+      const rv = parseReviewDoc(doc);
+      if (!task && rv.title) titleEl.textContent = rv.title;
+      if (!rv.qs.length && !rv.summary.length) { body.replaceChildren(h('div', { class: 't-panel t-empty' }, t('noReview'))); return; }
+      const tone = (m) => (!m ? '' : m.s >= m.m ? 'good' : m.s > 0 ? 'warn' : 'bad');
+      body.replaceChildren(
+        h('div', { class: 't-panel t-rvsum' },
+          rv.total ? ring(rv.total.s / rv.total.m, fmtNum(rv.total.s) + '/' + fmtNum(rv.total.m)) : null,
+          h('dl', { class: 't-rvfacts' }, rv.summary.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))),
+        rv.qs.length > 1 ? h('nav', { class: 't-qjump', 'aria-label': t('jumpTo') }, rv.qs.map((q, i) => h('a', {
+          class: 't-qchip ' + tone(q.mark), href: '#', onclick: (e) => { e.preventDefault(); document.getElementById('tsu-q' + i).scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+        }, q.no, q.mark ? h('small', null, fmtNum(q.mark.s) + '/' + fmtNum(q.mark.m)) : null))) : null,
+        ...rv.qs.map((q, i) => h('article', { class: 't-panel t-q', id: 'tsu-q' + i },
+          h('header', { class: 't-q-h' },
+            h('b', null, t('questionN', { n: q.no })),
+            q.state ? h('span', { class: 't-faint t-small' }, q.state) : null,
+            q.mark ? h('span', { class: 't-pill ' + tone(q.mark) }, fmtNum(q.mark.s) + ' / ' + fmtNum(q.mark.m)) : null),
+          q.qtext ? richIn(q.qtext, 't-q-text') : null,
+          q.answerPre != null || q.answerRich || q.options.length ? h('div', { class: 't-q-ans' },
+            h('div', { class: 't-q-lab' }, t('yourAnswer')),
+            q.answerPre != null ? h('pre', { class: 't-code' }, q.answerPre)
+              : q.answerRich ? richIn(q.answerRich)
+                : h('ul', { class: 't-q-opts' }, q.options.map((o) => h('li', { class: (o.on ? 'on ' : '') + (o.ok ? 'ok' : o.bad ? 'bad' : '') },
+                  icon(o.on ? (o.bad ? 'x' : 'check') : 'chev'), h('span', null, o.text))))) : null,
+          q.right ? h('div', { class: 't-q-right' }, q.right) : null,
+          q.comment ? h('div', { class: 't-q-comment' }, h('div', { class: 't-q-lab' }, icon('msg'), t('teacherComment')), richIn(q.comment)) : null,
+          q.general ? richIn(q.general, 't-q-general') : null)));
+    }).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
+    load();
+  }
+
+
+  /* ------------------------------------------------------------------ *
+   * Textbook exercises written under course files
+   * e.g. "Exercises, page 256, N. 2, 4, 13, 23--28."
+   * ------------------------------------------------------------------ */
+  const exDone = store.get('exDone', {}); // cmid -> ["256:2", ...]
+  const EX_LIST = '((?:\\d+[a-z]?\\s*(?:(?:-{1,3}|–|—)\\s*\\d+)?\\s*[,;]?\\s*(?:(?:and|et|და|и)\\s+)?)+)';
+  const EX_PAGE = new RegExp('(?:pages?|pp?\\.|გვ(?:ერდი)?\\.?|стр(?:аница)?\\.?|с\\.)\\s*(\\d+)\\s*[,;:.]?\\s*(?:N|No|Nr|Nos|№|#)\\.?\\s*' + EX_LIST, 'gi');
+  const EX_ONLY = new RegExp('(?:\\bN|\\bNo|\\bNr|\\bNos|№|#)\\.?\\s*' + EX_LIST, 'i');
+  function expandNums(str) {
+    const out = [];
+    str.split(/[,;]|\s(?:and|et|და|и)\s/).forEach((tok) => {
+      tok = tok.trim();
+      const r = /^(\d+)\s*(?:-{1,3}|–|—)\s*(\d+)$/.exec(tok);
+      if (r && +r[2] > +r[1] && +r[2] - +r[1] <= 80) { for (let i = +r[1]; i <= +r[2]; i++) out.push(String(i)); }
+      else if (/^\d+[a-z]?$/i.test(tok)) out.push(tok);
+    });
+    return [...new Set(out)];
+  }
+  function parseExercises(txt) {
+    if (!txt) return null;
+    const out = [];
+    let m;
+    EX_PAGE.lastIndex = 0;
+    while ((m = EX_PAGE.exec(txt))) { const n = expandNums(m[2]); if (n.length) out.push({ p: m[1], n }); }
+    if (!out.length && /exercis|problem|homework|სავარჯიშ|ამოცან|упражн|задач|exercice/i.test(txt)) {
+      m = EX_ONLY.exec(txt);
+      if (m) { const n = expandNums(m[1]); if (n.length > 1) out.push({ p: '', n }); }
+    }
+    return out.length ? out : null;
+  }
+  const exKeys = (it) => it.ex.flatMap((x) => x.n.map((n) => x.p + ':' + n));
+  function exCount(it) {
+    const done = new Set(exDone[it.id] || []);
+    const keys = exKeys(it);
+    const d = keys.filter((k) => done.has(k)).length;
+    return { done: d, total: keys.length, left: keys.length - d };
+  }
+  function exSet(it, keys, on) {
+    const done = new Set(exDone[it.id] || []);
+    keys.forEach((k) => (on ? done.add(k) : done.delete(k)));
+    if (done.size) exDone[it.id] = [...done]; else delete exDone[it.id];
+    store.set('exDone', exDone);
+  }
+
+  // Week sections are named like "7 December - 13 December" (in any of the site's languages)
+  const MONTHS = [['jan', 'янв', 'იან'], ['feb', 'fév', 'fev', 'фев', 'თებ'], ['mar', 'мар', 'მარ'], ['apr', 'avr', 'апр', 'აპრ'],
+    ['may', 'mai', 'мая', 'май', 'მაი'], ['jun', 'juin', 'июн', 'ივნ'], ['jul', 'juil', 'июл', 'ივლ'], ['aug', 'aoû', 'aou', 'авг', 'აგვ'],
+    ['sep', 'сен', 'სექ'], ['oct', 'окт', 'ოქტ'], ['nov', 'ноя', 'ნოე'], ['dec', 'déc', 'дек', 'დეკ']];
+  function weekRange(name) {
+    const re = /(\d{1,2})\s+([^\s\d,.\-–—]+)/g;
+    const ds = [];
+    let m;
+    while ((m = re.exec(name || '')) && ds.length < 2) {
+      const w = m[2].toLowerCase();
+      const mi = MONTHS.findIndex((ps) => ps.some((p) => w.startsWith(p)));
+      if (mi >= 0) ds.push([+m[1], mi]);
+    }
+    if (ds.length < 2) return null;
+    const now = new Date();
+    const near = (d, mi) => [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]
+      .map((y) => new Date(y, mi, d)).sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
+    const a = near(...ds[0]);
+    let b = near(...ds[1]);
+    if (b < a) b = new Date(b.getFullYear() + 1, b.getMonth(), b.getDate());
+    return [a, new Date(b.getFullYear(), b.getMonth(), b.getDate(), 23, 59, 59)];
+  }
+  function exSets(data) {
+    const now = new Date();
+    const out = [];
+    data.sections.filter((s) => !s.unavailable).forEach((s) => {
+      const wr = weekRange(s.name);
+      const cur = s.current || (wr && wr[0] <= now && now <= wr[1]);
+      const past = wr ? wr[0] <= now : true;
+      s.items.filter((it) => it.ex).forEach((it) => out.push({ it, sec: tidy(s.name), cur: !!cur, past }));
+    });
+    return out;
+  }
+
+  function exChips(it, onChange) {
+    return it.ex.map((x) => h('div', { class: 't-ex-set' },
+      x.p ? h('span', { class: 't-ex-page' }, t('exPage', { n: x.p })) : null,
+      x.n.map((n) => {
+        const key = x.p + ':' + n;
+        const b = h('button', {
+          class: 't-ex-n', 'aria-pressed': (exDone[it.id] || []).includes(key) ? 'true' : 'false',
+          title: (x.p ? t('exPage', { n: x.p }) + ', ' : '') + 'N. ' + n,
+          onclick: () => {
+            const on = b.getAttribute('aria-pressed') !== 'true';
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            exSet(it, [key], on);
+            if (on && isLively()) popEl(b);
+            onChange();
+          },
+        }, n);
+        return b;
+      })));
+  }
+  function exCountEl(it) {
+    const el = h('span', { class: 't-ex-count' });
+    el.update = () => {
+      const c = exCount(it);
+      el.classList.toggle('done', !c.left);
+      el.replaceChildren(...(c.left ? [t('exLeft', { n: c.left })] : [icon('check'), c.total + '/' + c.total]));
+    };
+    el.update();
+    return el;
+  }
+  function exStrip(it) {
+    const cnt = exCountEl(it);
+    return h('div', { class: 't-exs' }, exChips(it, () => cnt.update()), cnt);
+  }
+
+  function exView(sets, onAny) {
+    const total = () => sets.reduce((a, x) => { const c = exCount(x.it); a.d += c.done; a.t += c.total; return a; }, { d: 0, t: 0 });
+    const txt = h('div', { class: 't-exhead-txt' });
+    const bar = h('i');
+    const upd = () => {
+      const tt = total();
+      txt.textContent = t('exProgress', { a: tt.d, b: tt.t });
+      bar.style.setProperty('--p', (tt.t ? Math.round(tt.d / tt.t * 100) : 0) + '%');
+      if (onAny) onAny();
+    };
+    let hide = sessionStorage.getItem('tsu-exhide') === '1';
+    const list = h('div');
+    const ordered = [...sets].reverse();
+    const firstCur = ordered.findIndex((x) => x.cur);
+    const draw = () => {
+      list.replaceChildren(...ordered.map((x, i) => {
+        const c = exCount(x.it);
+        if (hide && !c.left) return null;
+        const future = !x.past && !x.cur;
+        const cnt = exCountEl(x.it);
+        const card = h('article', { class: 't-panel t-exc' + (x.cur ? ' cur' : '') + (!c.left ? ' fin' : '') + (future ? ' future' : '') },
+          h('header', { class: 't-exc-h' },
+            h('div', { style: { minWidth: 0, flex: 1 } },
+              h('div', { class: 't-exc-week' }, x.cur ? h('b', null, t('exCurrent')) : null, h('span', null, x.sec)),
+              h('div', { class: 't-exc-title' },
+                h('a', { href: x.it.url, target: '_blank', rel: 'noopener', onclick: (e) => {
+                  if (canPreviewMod(x.it.mod, x.it.ftype) && plainClick(e)) { e.preventDefault(); openPreview({ title: x.it.name, item: x.it }); }
+                } }, x.it.name))),
+            cnt),
+          h('div', { class: 't-exs' }, exChips(x.it, () => { cnt.update(); upd(); card.classList.toggle('fin', !exCount(x.it).left); })),
+          h('div', { class: 't-exc-foot' },
+            h('button', { class: 't-btn ghost', onclick: () => { exSet(x.it, exKeys(x.it), true); draw(); upd(); } }, icon('check'), t('exMarkAll')),
+            c.done ? h('button', { class: 't-btn ghost', onclick: () => { exSet(x.it, exKeys(x.it), false); draw(); upd(); } }, t('exClear')) : null));
+        if (i === firstCur) requestAnimationFrame(() => { if (card.isConnected && !hide) card.scrollIntoView({ block: 'nearest' }); });
+        return card;
+      }));
+      if (!list.childElementCount) list.append(h('div', { class: 't-panel t-empty t-done-line' }, icon('check'), t('exAllDone')));
+    };
+    upd(); draw();
+    return h('div', null,
+      h('div', { class: 't-panel t-exhead' }, h('div', { style: { flex: 1, minWidth: '220px' } }, txt, h('div', { class: 't-exbar' }, bar)),
+        h('label', { class: 't-check' }, h('input', { type: 'checkbox', checked: hide ? true : null, onchange: (e) => { hide = e.target.checked; sessionStorage.setItem('tsu-exhide', hide ? '1' : '0'); draw(); } }), h('span', null, t('exHideDone')))),
+      h('p', { class: 't-hint', style: { margin: '0 4px 16px' } }, t('exHint')),
+      list);
+  }
+
+  // For the Tasks page: this week's sets, or the latest unfinished one, per course
+  function exTasksBlock() {
+    if (!feat('exercises')) return null;
+    const rows = [];
+    visibleCourseIds().forEach((cid) => {
+      const data = getCached(cid);
+      if (!data) return;
+      const sets = exSets(data).filter((x) => x.past || x.cur);
+      if (!sets.length) return;
+      let pick = sets.filter((x) => x.cur);
+      if (!pick.length) { const open = sets.filter((x) => exCount(x.it).left); pick = open.length ? [open[open.length - 1]] : []; }
+      pick.forEach((x) => rows.push(Object.assign({ c: cid }, x)));
+    });
+    if (!rows.length) return null;
+    const left = rows.reduce((n, x) => n + exCount(x.it).left, 0);
+    return h('section', { class: 't-block' },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('exTextbook'), left ? h('span', { class: 't-h2-n' }, left) : null)),
+      h('div', { class: 't-panel t-list t-pad' }, rows.map((x) => {
+        const cnt = exCountEl(x.it);
+        return h('div', null,
+          h('div', { class: 't-row' },
+            h('span', { class: 't-type', vars: { '--tc': courseColor(x.c) } }, 'EX'),
+            h('div', { class: 't-row-main' },
+              h('a', { class: 't-row-title', href: '#/course/' + x.c + '?ex=1' }, x.it.name),
+              h('span', { class: 't-row-sub' }, courseTag(x.c), x.cur ? ' ' + t('exCurrent') : ' ' + x.sec)),
+            cnt),
+          h('div', { class: 't-exs' }, exChips(x.it, () => cnt.update())));
+      })));
+  }
+
+  function viewTasks(r, tok) {
+    const status = h('span', { class: 't-faint t-small' }, tasksStore.t ? t('updatedAgo', { t: fmtRel(tasksStore.t) }) : '');
+    const refreshBtn = h('button', { class: 't-btn', onclick: () => load(true) }, icon('refresh'), t('refresh'));
+    main.append(topbar(t('tasks')), pageHead(t('tasks'), t('tasksSub'), [status, refreshBtn]));
+    const body = h('div', null, h('div', { class: 't-panel' }, skeleton(5)));
+    main.append(body);
+    const draw = (list) => {
+      list = list.filter((x) => !hiddenCourses.has(x.c));
+      const exb = exTasksBlock();
+      if (!list.length) { body.replaceChildren(...(exb ? [exb] : [h('div', { class: 't-panel t-empty' }, t('tasksEmpty'))])); return; }
+      const byDue = (a, b) => (a.due || 9e9) - (b.due || 9e9) || a.n.localeCompare(b.n);
+      const groups = [
+        [t('todo'), list.filter((x) => x.st === 'todo' || x.st === 'draft').sort(byDue)],
+        [t('submittedL'), list.filter((x) => x.st === 'submitted').sort(byDue)],
+        [t('gradedL'), list.filter((x) => x.st === 'graded').sort(byDue)],
+      ];
+      const blocks = groups.filter(([, l]) => l.length).map(([title, l]) => h('section', { class: 't-block' },
+        h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, title, h('span', { class: 't-h2-n' }, l.length))),
+        h('div', { class: 't-panel t-list t-pad' }, l.map((x) => taskRow(x)))));
+      if (exb) blocks.splice(groups[0][1].length ? 1 : 0, 0, exb);
+      body.replaceChildren(...blocks);
+    };
+    const load = (force) => {
+      refreshBtn.disabled = true;
+      return getTasks(force, (a, b) => { if (!stale(tok)) status.textContent = t('checkingN', { a, b }); }).then((list) => {
+        if (stale(tok)) return;
+        draw(list); refreshBtn.disabled = false;
+        status.textContent = t('updatedAgo', { t: fmtRel(tasksStore.t) });
+        refreshChrome();
+      }).catch(() => { if (!stale(tok)) { refreshBtn.disabled = false; if (!Object.keys(tasksStore.items).length) body.replaceChildren(errorBox(() => load(true))); else toast(t('error')); } });
+    };
+    if (Object.keys(tasksStore.items).length) draw(Object.values(tasksStore.items));
+    load(false);
+  }
+  function tasksWidget(tok) {
+    const body = h('div', { class: 't-panel t-pad' });
+    const draw = () => {
+      const l = Object.values(tasksStore.items).filter(isTodo).sort((a, b) => (a.due || 9e9) - (b.due || 9e9)).slice(0, 5);
+      body.replaceChildren(l.length ? h('div', { class: 't-list' }, l.map((x) => taskRow(x, true)))
+        : tasksStore.t ? h('div', { class: 't-empty t-done-line' }, icon('check'), t('allDone')) : skeleton(2));
+    };
+    draw();
+    if (!tasksStore.t || NOW() - tasksStore.t > 6 * 3600) {
+      getTasks(false).then(() => { if (!stale(tok)) { draw(); refreshChrome(); } })
+        .catch(() => { if (!stale(tok) && !tasksStore.t) body.replaceChildren(h('div', { class: 't-empty' }, t('error'))); });
+    }
+    return widget(t('tasks'), '#/tasks', body, counts.tasks || null);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Grades: from Moodle (assignments, workshops) plus your own
+   * ------------------------------------------------------------------ */
+  const myGrades = store.get('myGrades', []);
+  const persistGrades = () => store.set('myGrades', myGrades);
+  function allGrades() {
+    return Object.values(tasksStore.items).filter((x) => x.grade && x.grade.m > 0 && !hiddenCourses.has(x.c))
+      .map((x) => ({ c: x.c, n: tidy(x.n), s: x.grade.s, m: x.grade.m, src: 'moodle', url: reviewHref(x) || x.url }))
+      .concat(myGrades.map((x) => Object.assign({ src: 'me' }, x)));
+  }
+  const avgPct = (l) => (l.length ? (l.reduce((a, x) => a + x.s / x.m, 0) / l.length) * 100 : 0);
+  function ring(p, label) {
+    const el = document.createElement('span');
+    el.className = 't-ring';
+    el.style.setProperty('--p', Math.max(0, Math.min(1, p)));
+    el.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="1"/></svg>';
+    if (label != null) el.append(h('b', { class: 't-ring-l' }, label));
+    return el;
+  }
+  function viewGrades(r, tok) {
+    if (!mem.courses) getCourses().then(() => { if (!stale(tok)) render(); }).catch(() => {});
+    main.append(topbar(t('grades')), pageHead(t('grades'), t('gradesSub')));
+    const body = h('div');
+    const courseSel = h('select', { class: 't-input', 'aria-label': t('pickCourse') }, h('option', { value: '0' }, t('general')),
+      sortCourses((mem.courses || []).filter((c) => !hiddenCourses.has(c.id))).map((c) => h('option', { value: c.id }, courseName(c))));
+    const nameIn = h('input', { class: 't-input', placeholder: t('gradeName'), 'aria-label': t('gradeName') });
+    const sIn = h('input', { class: 't-input', type: 'number', step: 'any', min: '0', inputmode: 'decimal', 'aria-label': t('score') });
+    const mIn = h('input', { class: 't-input', type: 'number', step: 'any', min: '0', inputmode: 'decimal', value: '10', 'aria-label': t('outOf') });
+    const form = h('form', {
+      class: 't-panel t-gform', onsubmit: (e) => {
+        e.preventDefault();
+        const s = parseFloat(sIn.value), m = parseFloat(mIn.value);
+        if (!nameIn.value.trim()) { nameIn.focus(); return; }
+        if (isNaN(s) || !(m > 0)) { sIn.focus(); return; }
+        myGrades.push({ id: Date.now(), c: +courseSel.value, n: nameIn.value.trim(), s, m, t: NOW() });
+        persistGrades(); buzz(); nameIn.value = ''; sIn.value = ''; draw(); nameIn.focus();
+      },
+    },
+    h('label', null, h('span', null, t('pickCourse')), courseSel),
+    h('label', { class: 'grow' }, h('span', null, t('gradeName')), nameIn),
+    h('label', { class: 'num' }, h('span', null, t('score')), sIn),
+    h('label', { class: 'num' }, h('span', null, t('outOf')), mIn),
+    h('button', { class: 't-btn primary', type: 'submit' }, icon('plus'), t('addGrade')));
+    const draw = () => {
+      const all = allGrades();
+      if (!all.length) { body.replaceChildren(h('div', { class: 't-panel t-empty' }, t('noGrades'))); return; }
+      const groups = {};
+      all.forEach((g) => (groups[g.c] = groups[g.c] || []).push(g));
+      const overall = avgPct(all);
+      body.replaceChildren(
+        h('div', { class: 't-panel t-gsum' }, ring(overall / 100, fmtNum(Math.round(overall)) + '%'),
+          h('div', null, h('div', { class: 't-faint t-small' }, t('overall')), h('b', { class: 't-big' }, fmtNum(Math.round(overall * 10) / 10) + '%'))),
+        h('div', { class: 't-gcards' }, Object.keys(groups).map((cid) => {
+          const l = groups[cid]; const p = avgPct(l);
+          return h('section', { class: 't-panel t-gcard', vars: { '--c': +cid ? courseColor(+cid) : 'var(--acc)' } },
+            h('div', { class: 't-gcard-h' }, courseTag(+cid), h('b', null, fmtNum(Math.round(p)) + '%')),
+            h('div', { class: 't-mbar' }, h('i', { vars: { '--p': Math.min(100, p) + '%' } })),
+            h('div', { class: 't-list' }, l.map((g) => h('div', { class: 't-row' },
+              h('div', { class: 't-row-main' },
+                g.url ? h('a', { class: 't-row-title', href: g.url }, g.n) : h('span', { class: 't-row-title' }, g.n),
+                h('span', { class: 't-row-sub' }, g.src === 'me' ? t('yours') : t('fromMoodle'))),
+              h('span', { class: 't-grade' }, fmtNum(g.s) + ' / ' + fmtNum(g.m)),
+              g.src === 'me' ? h('button', {
+                class: 't-icon-btn', 'aria-label': t('remove'), title: t('remove'),
+                onclick: () => { const i = myGrades.findIndex((x) => x.id === g.id); if (i >= 0) myGrades.splice(i, 1); persistGrades(); draw(); },
+              }, icon('x')) : null))));
+        })));
+    };
+    main.append(body, h('section', { class: 't-block', style: { marginTop: '32px' } },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('addGrade'))), form));
+    draw();
+    if (!tasksStore.t) getTasks(false).then(() => { if (!stale(tok)) draw(); }).catch(() => {});
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Messages: read and reply to conversations, read forum threads
+   * ------------------------------------------------------------------ */
+  async function getConvMessages(convid) {
+    const d = await ajax('core_message_get_conversation_messages', { currentuserid: USERID, convid, newest: true, limitfrom: 0, limitnum: 80 });
+    return {
+      members: d.members || [],
+      messages: (d.messages || []).map((m) => ({ id: m.id, from: m.useridfrom, text: htmlLines(m.text), time: m.timecreated }))
+        .sort((a, b) => a.time - b.time || a.id - b.id),
+    };
+  }
+  function initials(name) { return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''); }
+  function viewChat(r, tok) {
+    const convid = +r.arg;
+    main.classList.add('chat');
+    const head = h('b', { class: 't-chat-name' }, t('messages'));
+    const av = h('span', { class: 't-avatar' }, '…');
+    main.append(topbar(t('messages'), '#/inbox'),
+      h('div', { class: 't-chat-h' },
+        h('a', { class: 't-icon-btn t-hide-m', href: '#/inbox', 'aria-label': t('back') }, icon('back')), av, head,
+        h('a', { class: 't-btn ghost', href: ROOT + '/message/index.php?convid=' + convid }, icon('external'), h('span', { class: 't-hide-m' }, t('openMoodle')))));
+    const list = h('div', { class: 't-chat', 'aria-live': 'polite' }, skeleton(4));
+    const ta = h('textarea', { class: 't-composer-in', rows: 1, placeholder: t('typeMessage'), 'aria-label': t('typeMessage') });
+    const sendBtn = h('button', { class: 't-btn primary t-send', type: 'submit', 'aria-label': t('send') }, icon('send'), h('span', { class: 't-hide-m' }, t('send')));
+    const form = h('form', { class: 't-composer', onsubmit: (e) => { e.preventDefault(); send(); } }, ta, sendBtn);
+    main.append(list, form);
+    ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; });
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+    const toBottom = () => requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const bubble = (m) => h('div', { class: 't-bubble' + (m.from === USERID ? ' me' : '') },
+      h('div', { class: 't-bubble-t' }, m.text), h('time', null, fmtDate(m.time, { hour: '2-digit', minute: '2-digit' })));
+    let lastKey = '';
+    const draw = (d) => {
+      const key = d.messages.map((m) => m.id).join(',');
+      if (key === lastKey) return;
+      lastKey = key;
+      const other = d.members.filter((m) => m.id !== USERID);
+      const nm = other.map((m) => m.fullname).join(', ');
+      if (nm) { head.textContent = nm; av.textContent = initials(other[0].fullname); }
+      if (!d.messages.length) { list.replaceChildren(h('div', { class: 't-empty' }, t('noMessages'))); return; }
+      const kids = [];
+      let day = '';
+      d.messages.forEach((m) => {
+        const k = dayLabel(m.time);
+        if (k !== day) { day = k; kids.push(h('div', { class: 't-chat-day' }, k)); }
+        kids.push(bubble(m));
+      });
+      list.replaceChildren(...kids);
+      toBottom();
+    };
+    const load = (first) => getConvMessages(convid).then((d) => {
+      if (stale(tok)) return;
+      draw(d);
+      if (first) {
+        ajax('core_message_mark_all_conversation_messages_as_read', { userid: USERID, conversationid: convid })
+          .then(() => getUnreadMessages()).then((n) => { counts.msgs = n; refreshChrome(); }).catch(() => {});
+      }
+    }).catch(() => { if (!stale(tok) && first) list.replaceChildren(errorBox(() => load(true))); });
+    load(true);
+    const iv = setInterval(() => { if (!document.hidden) load(false); }, 15000);
+    onLeave(() => clearInterval(iv));
+    const send = async () => {
+      const text = ta.value.trim();
+      if (!text || sendBtn.disabled) return;
+      sendBtn.disabled = true;
+      const pending = bubble({ from: USERID, text, time: NOW() });
+      pending.classList.add('pending');
+      if (list.querySelector('.t-empty, [aria-busy]')) list.replaceChildren();
+      list.append(pending); toBottom();
+      ta.value = ''; ta.style.height = '';
+      try {
+        const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        await ajax('core_message_send_messages_to_conversation', { conversationid: convid, messages: [{ text: esc }] });
+        pending.classList.remove('pending'); buzz();
+        load(false);
+      } catch (e) {
+        pending.classList.add('fail'); ta.value = text; toast(t('sendFail'));
+      } finally { sendBtn.disabled = false; ta.focus(); }
+    };
+  }
+
+  function parseThreadDoc(doc) {
+    const title = clean(doc.querySelector('.discussionname, h3.discussionname') || doc.querySelector('.page-header-headings h1, h1, h2'));
+    let cores = [...doc.querySelectorAll('[data-region-content="forum-post-core"]')];
+    if (!cores.length) cores = [...doc.querySelectorAll('.forumpost')];
+    const posts = cores.map((core) => {
+      const post = core.closest('[data-region="post"], article') || core;
+      const author = core.querySelector('[data-region="author-name"], .author a, header a[href*="/user/view.php"], a[href*="/user/view.php"]');
+      const time = core.querySelector('time');
+      const subj = core.querySelector('[data-region-content="forum-post-core-subject"], .subject');
+      const content = core.querySelector('.post-content-container, .posting, .content');
+      const reply = post.querySelector('a[href*="/mod/forum/post.php?reply="]');
+      let depth = 0, p = post.parentElement;
+      while (p) { if (p.matches && p.matches('[data-region="replies"], .indent')) depth++; p = p.parentElement; }
+      return {
+        author: clean(author), subject: clean(subj), content,
+        time: time ? Math.floor(Date.parse(time.getAttribute('datetime')) / 1000) || 0 : 0,
+        reply: reply ? reply.getAttribute('href') : '', depth: Math.min(depth, 4),
+      };
+    });
+    return { title, posts };
+  }
+  function viewThread(r, tok) {
+    const d = +r.arg;
+    const url = ROOT + '/mod/forum/discuss.php?d=' + d;
+    const titleEl = h('h1', { class: 't-h1' }, t('thread'));
+    const act = h('div', { class: 't-pagehead-act' }, h('a', { class: 't-btn ghost', href: url }, icon('external'), t('openMoodle')));
+    main.append(topbar(t('thread'), '#/inbox'), h('div', { class: 't-pagehead' }, titleEl, act));
+    const body = h('div', null, h('div', { class: 't-panel' }, skeleton(5)));
+    main.append(body);
+    const load = () => fetchDoc(url).then((doc) => {
+      if (stale(tok)) return;
+      const th = parseThreadDoc(doc);
+      if (th.title) { titleEl.textContent = th.title; document.title = th.title + ' · e-learning'; }
+      const replyUrl = (th.posts.find((p) => p.reply) || {}).reply;
+      if (replyUrl) act.prepend(h('a', { class: 't-btn primary', href: replyUrl.startsWith('http') ? replyUrl : ROOT + replyUrl }, icon('msg'), t('replyMoodle')));
+      if (!th.posts.length) { body.replaceChildren(h('div', { class: 't-panel t-empty' }, t('noAnnouncements'))); return; }
+      body.replaceChildren(h('div', { class: 't-thread' }, th.posts.map((p) => h('article', { class: 't-post t-panel', vars: { '--dep': p.depth } },
+        h('header', { class: 't-post-h' }, h('span', { class: 't-avatar' }, initials(p.author)),
+          h('div', { class: 't-row-main' }, h('b', null, p.author || '—'), p.time ? h('span', { class: 't-row-sub' }, fmtRel(p.time)) : null)),
+        p.subject && p.subject !== th.title ? h('h3', { class: 't-post-s' }, p.subject) : null,
+        p.content ? richIn(p.content) : null))));
+    }).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
+    load();
+  }
+  function threadHref(u) {
+    const m = /\/mod\/forum\/discuss\.php\?d=(\d+)/.exec(u || '');
+    return feat('chat') && m ? '#/thread/' + m[1] : null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Study timer
+   * ------------------------------------------------------------------ */
+  const study = store.get('study', { sessions: [], running: null });
+  const persistStudy = () => store.set('study', study);
+  let studyIv = null;
+  const studyWeekTotal = () => { const ws = weekStart(); return study.sessions.filter((s) => s.s >= ws).reduce((a, s) => a + s.d, 0); };
+  function studyTick() {
+    const r = study.running;
+    if (!r) { clearInterval(studyIv); studyIv = null; return; }
+    const el = NOW() - r.s;
+    if (r.lim && el >= r.lim * 60) { studyStop(true); return; }
+    const shown = r.lim ? r.lim * 60 - el : el;
+    document.querySelectorAll('[data-clock]').forEach((x) => { x.textContent = fmtClock(shown); });
+    document.querySelectorAll('[data-ring]').forEach((x) => x.style.setProperty('--p', r.lim ? el / (r.lim * 60) : (el % 3600) / 3600));
+  }
+  function studyEnsureTick() { if (study.running && !studyIv) { studyIv = setInterval(studyTick, 1000); studyTick(); } }
+  function studyStart(c, lim) {
+    study.running = { c, s: NOW(), lim };
+    persistStudy(); buzz(); studyEnsureTick(); refreshChrome();
+  }
+  function studyStop(finished) {
+    const r = study.running;
+    if (!r) return;
+    const d = Math.min(NOW() - r.s, r.lim ? r.lim * 60 : 1e9);
+    if (d >= 60) study.sessions.unshift({ c: r.c, s: r.s, d });
+    if (study.sessions.length > 400) study.sessions.length = 400;
+    study.running = null;
+    persistStudy();
+    if (finished) {
+      const msg = t('focusDone', { t: fmtDur(d), c: courseLabel(r.c) });
+      toast(msg, 8000);
+      try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { /* ignore */ }
+      try { if (window.Notification && Notification.permission === 'granted') new Notification('TSU', { body: msg }); } catch (e) { /* ignore */ }
+    }
+    refreshChrome();
+    if (route().name === 'study') render();
+    document.querySelectorAll('[data-study-widget]').forEach((el) => el.replaceWith(studyWidget()));
+  }
+  function viewStudy(r, tok) {
+    if (!mem.courses) getCourses().then(() => { if (!stale(tok)) render(); }).catch(() => {});
+    main.append(topbar(t('study')), pageHead(t('study'), t('studySub')));
+    const run = study.running;
+    let selC = run ? run.c : +(store.get('studyCourse', 0));
+    let selL = run ? run.lim : +(store.get('studyLen', 25));
+    const card = h('section', { class: 't-panel t-scard', vars: { '--c': selC ? courseColor(selC) : 'var(--acc)' } });
+    const clock = h('div', { class: 't-sclock', 'data-clock': '' }, fmtClock(selL * 60));
+    const rg = ring(0); rg.setAttribute('data-ring', ''); rg.append(clock);
+    const sel = h('select', {
+      class: 't-input', disabled: run ? true : null, 'aria-label': t('pickCourse'),
+      onchange: (e) => { selC = +e.target.value; store.set('studyCourse', selC); card.style.setProperty('--c', selC ? courseColor(selC) : 'var(--acc)'); },
+    }, h('option', { value: '0' }, t('general')),
+    sortCourses((mem.courses || []).filter((c) => !hiddenCourses.has(c.id))).map((c) => h('option', { value: c.id, selected: c.id === selC ? true : null }, courseName(c))));
+    const lens = [[25, t('minN', { n: 25 })], [50, t('minN', { n: 50 })], [90, t('minN', { n: 90 })], [0, t('noLimit')]];
+    const seg = h('div', { class: 't-seg' }, lens.map(([v, l]) => h('button', {
+      type: 'button', 'aria-pressed': selL === v ? 'true' : 'false', disabled: run ? true : null,
+      onclick: (e) => { selL = v; store.set('studyLen', v); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false')); clock.textContent = fmtClock(v * 60); },
+    }, l)));
+    const notify = window.Notification && Notification.permission === 'default'
+      ? h('button', { class: 't-btn ghost', type: 'button', onclick: (e) => { Notification.requestPermission().catch(() => {}); e.currentTarget.remove(); } }, icon('clock'), t('notifyEnd')) : null;
+    card.append(rg, h('div', { class: 't-scard-ctl' },
+      run ? h('div', { class: 't-muted' }, t('studying', { c: courseLabel(run.c) })) : null,
+      h('label', { class: 't-field' }, h('span', null, t('pickCourse')), sel),
+      h('div', { class: 't-field' }, h('span', null, t('length')), seg),
+      h('div', { class: 't-scard-go' },
+        run ? h('button', { class: 't-btn t-sbtn', onclick: () => studyStop(false) }, icon('stop'), t('stop'))
+          : h('button', { class: 't-btn primary t-sbtn', onclick: () => { studyStart(selC, selL); render(); } }, icon('play'), t('start')),
+        notify)));
+    main.append(card);
+    if (run) studyTick();
+
+    // This week
+    const ws = weekStart();
+    const wk = study.sessions.filter((s) => s.s >= ws);
+    const total = wk.reduce((a, s) => a + s.d, 0);
+    const byC = {};
+    wk.forEach((s) => { byC[s.c] = (byC[s.c] || 0) + s.d; });
+    const rows = Object.entries(byC).sort((a, b) => b[1] - a[1]);
+    const max = rows.length ? rows[0][1] : 1;
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const a = ws + i * 86400;
+      return { a, d: wk.filter((s) => s.s >= a && s.s < a + 86400).reduce((x, s) => x + s.d, 0) };
+    });
+    const dmax = Math.max(1, ...days.map((x) => x.d));
+    const todayIdx = Math.floor((NOW() - ws) / 86400);
+    main.append(h('section', { class: 't-block' },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('weekTotal'), h('span', { class: 't-h2-n' }, fmtDur(total)))),
+      h('div', { class: 't-panel t-sweek' },
+        h('div', { class: 't-wbars', 'aria-label': t('weekTotal') }, days.map((x, i) => h('div', { class: 't-wbar' + (i === todayIdx ? ' today' : ''), title: fmtDur(x.d) },
+          h('i', { vars: { '--h': Math.round((x.d / dmax) * 100) + '%' } }),
+          h('span', null, new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'narrow' }).format(new Date(x.a * 1000)))))),
+        rows.length ? h('div', { class: 't-sbycourse' }, rows.map(([c, d]) => h('div', { class: 't-sbc', vars: { '--c': +c ? courseColor(+c) : 'var(--acc)' } },
+          h('div', { class: 't-sbc-h' }, h('span', null, courseLabel(+c)), h('b', null, fmtDur(d))),
+          h('div', { class: 't-mbar' }, h('i', { vars: { '--p': Math.round((d / max) * 100) + '%' } })))))
+          : h('div', { class: 't-empty' }, t('noStudy')))));
+    if (study.sessions.length) {
+      main.append(h('section', { class: 't-block' },
+        h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('sessions'))),
+        h('div', { class: 't-panel t-list t-pad' }, study.sessions.slice(0, 10).map((s) => h('div', { class: 't-row' },
+          h('div', { class: 't-row-main' }, h('span', { class: 't-meta' }, courseTag(s.c)), h('span', { class: 't-row-sub' }, dayLabel(s.s) + ', ' + fmtDate(s.s, { hour: '2-digit', minute: '2-digit' }))),
+          h('b', { class: 't-grade' }, fmtDur(s.d)))))));
+    }
+  }
+  function studyWidget() {
+    const r = study.running;
+    const body = h('div', { class: 't-panel t-swidget', vars: { '--c': r && r.c ? courseColor(r.c) : 'var(--acc)' } });
+    if (r) {
+      body.append(h('div', { class: 't-swidget-main' }, h('span', { class: 't-swidget-clock', 'data-clock': '' }, ''), h('span', { class: 't-muted t-small' }, t('studying', { c: courseLabel(r.c) }))),
+        h('button', { class: 't-btn', onclick: () => studyStop(false) }, icon('stop'), t('stop')));
+    } else {
+      body.append(h('div', { class: 't-swidget-main' }, h('span', { class: 't-faint t-small' }, t('weekTotal')), h('b', { class: 't-swidget-total' }, fmtDur(studyWeekTotal()))),
+        h('a', { class: 't-btn primary', href: '#/study' }, icon('play'), t('start')));
+    }
+    const w = widget(t('study'), null, body);
+    w.setAttribute('data-study-widget', '');
+    if (r) setTimeout(studyTick, 0);
+    return w;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * More (mobile menu)
+   * ------------------------------------------------------------------ */
+  function viewMore() {
+    const n = navItems();
+    const inTab = new Set(tabKeys());
+    const items = [...n.main, ...n.tools].filter(([k]) => !inTab.has(k));
+    main.append(topbar(t('more')), h('h1', { class: 't-h1', style: { marginBottom: '20px' } }, t('more')),
+      h('div', { class: 't-moregrid' }, items.map(([, href, ic, label, ck]) => h('a', { class: 't-moretile', href },
+        icon(ic), h('span', null, label), ck && countOf(ck) ? h('span', { class: 't-count' }, countOf(ck)) : null))));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: Search
+   * ------------------------------------------------------------------ */
+  function viewSearch(r, tok) {
+    const q0 = r.q.get('q') || '';
+    const input = h('input', { type: 'search', placeholder: t('searchPh'), value: q0, 'aria-label': t('search'), autocomplete: 'off' });
+    const results = h('div');
+    const meta = h('p', { class: 't-hint', style: { margin: '-12px 0 24px' } });
+    main.append(topbar(t('search')), h('h1', { class: 't-h1', style: { marginBottom: '20px' } }, t('search')),
+      h('label', { class: 't-search' }, icon('search'), input), meta, results);
+
+    const updateMeta = () => {
+      const ids = store.get('cachedCourses', []);
+      const times = ids.map((id) => (getCached(id) || {}).t || 0).filter(Boolean);
+      const newest = times.length ? Math.max(...times) : 0;
+      meta.replaceChildren(
+        ids.length ? t('indexAge', { n: ids.length, t: fmtRel(newest) }) : t('indexNone'), ' ',
+        h('button', { class: 't-btn ghost', style: { height: '28px', padding: '0 8px', verticalAlign: 'middle' }, onclick: reindex }, icon('refresh'), t('refreshIndex')));
+    };
+    const reindex = async () => {
+      const list = (await getCourses().catch(() => [])).filter((c) => !hiddenCourses.has(c.id));
+      const p = progressToast(t('indexing', { a: 0, b: list.length }));
+      await pool(list, 2, (c) => getCourseContent(c.id, { force: true }), (d, n) => p.set(t('indexing', { a: d, b: n }), d / n));
+      p.done(t('indexAge', { n: list.length, t: t('justNow') }));
+      if (!stale(tok)) { updateMeta(); run(input.value); }
+    };
+
+    const run = (q) => {
+      q = q.trim();
+      history.replaceState(null, '', '#/search' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      if (!q) {
+        results.replaceChildren(recentSearches.length
+          ? h('div', null, h('h2', { class: 't-h2', style: { marginBottom: '12px' } }, t('recent')),
+            recentSearches.map((s) => h('button', { class: 't-chip', onclick: () => { input.value = s; run(s); } }, s)))
+          : h('p', { class: 't-muted' }, t('shortcuts')));
+        return;
+      }
+      const nq = norm(q);
+      const groups = [];
+      const courses = mem.courses || store.get('coursesList', { list: [] }).list;
+      const ids = new Set([...store.get('cachedCourses', []), ...courses.map((c) => c.id)]);
+      ids.forEach((id) => {
+        const c = courses.find((x) => x.id === id) || { id, fullname: (getCached(id) || {}).title || '' };
+        const data = getCached(id);
+        const hits = [];
+        const nameHit = norm(courseName(c)).includes(nq) || norm(c.fullname).includes(nq);
+        if (data) {
+          data.sections.forEach((s) => {
+            if (s.unavailable) return;
+            s.items.forEach((it) => {
+              const text = it.mod === 'label' ? it.text : it.name;
+              if (text && norm(text).includes(nq)) hits.push({ it, s });
+            });
+            if (norm(s.name).includes(nq)) hits.push({ section: s });
+          });
+        }
+        const noteHit = notes[id] && norm(notes[id]).includes(nq);
+        if (nameHit || hits.length || noteHit) groups.push({ c, hits, nameHit, noteHit });
+      });
+      if (!groups.length) { results.replaceChildren(h('p', { class: 't-muted' }, t('noResults', { q }))); return; }
+      results.replaceChildren(...groups.map((g) => h('div', { class: 't-res-group' },
+        h('h3', null, h('i', { class: 't-dot', vars: { '--c': courseColor(g.c.id) } }), h('a', { href: '#/course/' + g.c.id }, highlight(courseName(g.c), q))),
+        h('div', { class: 't-list' },
+          g.noteHit ? h('a', { class: 't-row', href: '#/course/' + g.c.id, onclick: () => sessionStorage.setItem('tsu-notes', '1') },
+            h('span', { class: 't-type', vars: { '--tc': '#E8B86B' } }, icon('note')),
+            h('div', { class: 't-row-main' }, h('span', { class: 't-row-title' }, highlight(snippet(notes[g.c.id], q), q)), h('span', { class: 't-row-sub' }, t('notes')))) : null,
+          g.hits.slice(0, 12).map((hit) => hit.section
+            ? h('a', { class: 't-row', href: '#/course/' + g.c.id },
+              h('span', { class: 't-type', vars: { '--tc': '#6E7482' } }, '§'),
+              h('div', { class: 't-row-main' }, h('span', { class: 't-row-title' }, highlight(tidy(hit.section.name), q))))
+            : h('div', { class: 't-row' }, typeBadge(hit.it),
+              h('div', { class: 't-row-main' },
+                h('a', { class: 't-row-title', href: hit.it.mod === 'label' ? '#/course/' + g.c.id : hit.it.url, target: hit.it.mod === 'resource' || hit.it.mod === 'url' ? '_blank' : null, rel: 'noopener' },
+                  highlight(hit.it.mod === 'label' ? snippet(hit.it.text, q) : hit.it.name, q)),
+                h('span', { class: 't-row-sub' }, tidy(hit.s.name))),
+              hit.it.mod === 'resource' ? h('div', { class: 't-row-act' }, h('button', { class: 't-icon-btn', 'aria-label': t('download'), onclick: () => downloadItems([hit.it], hit.it.name) }, icon('download'))) : null))))));
+    };
+    let timer;
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => run(input.value), 120); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && input.value.trim()) {
+        const v = input.value.trim();
+        const i = recentSearches.indexOf(v); if (i >= 0) recentSearches.splice(i, 1);
+        recentSearches.unshift(v); persist.recent();
+      }
+    });
+    updateMeta();
+    run(q0);
+    if (!mem.courses) getCourses().then(() => { if (!stale(tok)) run(input.value); }).catch(() => {});
+    setTimeout(() => input.focus(), 0);
+  }
+  function snippet(text, q) {
+    const i = norm(text).indexOf(norm(q));
+    if (i < 0) return text.slice(0, 120);
+    const s = Math.max(0, i - 40);
+    return (s ? '…' : '') + text.slice(s, i + q.length + 80).replace(/\n/g, ' ') + (i + q.length + 80 < text.length ? '…' : '');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: Inbox
+   * ------------------------------------------------------------------ */
+  function viewInbox(r, tok) {
+    main.append(topbar(t('inbox')), h('h1', { class: 't-h1', style: { marginBottom: '28px' } }, t('inbox')));
+    const nBox = h('section', { class: 't-block' },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('notifications')), h('span')), skeleton(4));
+    const mBox = h('section', { class: 't-block' },
+      h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('messages')),
+        h('a', { class: 't-btn ghost', href: ROOT + '/message/index.php' }, icon('external'), t('openMessages'))), skeleton(3));
+    main.append(h('div', { class: 't-home-grid' }, nBox, mBox));
+
+    const loadN = () => getNotifications().then((n) => {
+      if (stale(tok)) return;
+      counts.notif = n.unread; refreshChrome();
+      nBox.firstChild.lastChild.replaceWith(n.unread ? h('button', {
+        class: 't-btn ghost', onclick: () => ajax('core_message_mark_all_notifications_as_read', { useridto: USERID, useridfrom: 0 }).then(() => render()).catch(() => toast(t('error'))),
+      }, icon('check'), t('markAllRead')) : h('span'));
+      nBox.lastChild.replaceWith(n.list.length ? notifList(n.list) : h('div', { class: 't-empty' }, t('noNotifications')));
+    }).catch(() => { if (!stale(tok)) nBox.lastChild.replaceWith(errorBox(loadN)); });
+    loadN();
+
+    const loadM = () => getConversations().then((list) => {
+      if (stale(tok)) return;
+      mBox.lastChild.replaceWith(list.length ? h('div', { class: 't-list' }, list.map((c) => h('a', { class: 't-row', href: feat('chat') ? '#/chat/' + c.id : ROOT + c.url },
+        h('span', { class: c.unread ? 't-unread' : 't-read' }),
+        h('div', { class: 't-row-main' },
+          h('span', { class: 't-row-title', style: { fontWeight: c.unread ? 600 : 400 } }, c.name),
+          h('span', { class: 't-row-sub', style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, c.text)),
+        c.time ? h('span', { class: 't-faint t-small' }, fmtRel(c.time)) : null))) : h('div', { class: 't-empty' }, t('noMessages')));
+    }).catch(() => { if (!stale(tok)) mBox.lastChild.replaceWith(errorBox(loadM)); });
+    loadM();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: Catalog (all categories and courses, expanding in place)
+   * ------------------------------------------------------------------ */
+  const savedCats = store.get('savedCats', []);
+  const persistSavedCats = () => store.set('savedCats', savedCats);
+
+  function parseCatTree(doc) {
+    const list = [];
+    const byPath = {};
+    doc.querySelectorAll('select[name="jump"] option').forEach((o) => {
+      const m = /categoryid=(\d+)/.exec(o.value || '');
+      if (!m) return;
+      const parts = o.textContent.split(' / ').map((x) => x.trim());
+      const path = parts.join(' / ');
+      const parent = byPath[parts.slice(0, -1).join(' / ')];
+      const node = { id: +m[1], name: parts[parts.length - 1], path, parent: parent ? parent.id : 0 };
+      byPath[path] = node;
+      list.push(node);
+    });
+    return list;
+  }
+
+  async function getCatTree(force) {
+    const c = store.get('catTree', null);
+    if (c && c.list.length && !force && NOW() - c.t < 7 * 86400) return c.list;
+    let list = initialCatDoc ? parseCatTree(initialCatDoc) : [];
+    if (!list.length) list = parseCatTree(await fetchDoc('/course/index.php'));
+    if (!list.length) {
+      // The root page may not carry the category menu; any category page does
+      const root = await fetchDoc('/course/index.php');
+      const a = root.querySelector('a[href*="categoryid="]');
+      if (a) list = parseCatTree(await fetchDoc(a.getAttribute('href')));
+    }
+    if (list.length) store.set('catTree', { t: NOW(), list });
+    return list;
+  }
+
+  function parseCourseBoxes(doc) {
+    const out = [];
+    const seenIds = new Set();
+    const boxes = doc.querySelectorAll('.coursebox');
+    const fromLink = (a, box) => {
+      const m = /[?&]id=(\d+)/.exec(a.getAttribute('href') || '');
+      if (!m || seenIds.has(+m[1])) return;
+      seenIds.add(+m[1]);
+      const teachers = box ? [...box.querySelectorAll('.teachers li, .course-contacts li, .teachers a')].map((li) => li.textContent.replace(/^[^:]*:\s*/, '').trim()).filter(Boolean) : [];
+      const enrol = box ? [...box.querySelectorAll('.enrolmenticons [title], .enrolmenticons [aria-label]')].map((x) => x.getAttribute('title') || x.getAttribute('aria-label')).filter(Boolean) : [];
+      const cat = box && box.querySelector('.coursecat a, .course-category a');
+      out.push({ id: +m[1], name: a.textContent.replace(/\s+/g, ' ').trim(), teachers: [...new Set(teachers)], enrol: [...new Set(enrol)], cat: cat ? cat.textContent.trim() : '' });
+    };
+    boxes.forEach((box) => {
+      const a = box.querySelector('.coursename a, h3 a[href*="/course/view.php"], a[href*="/course/view.php?id="]');
+      if (a) fromLink(a, box);
+    });
+    if (!boxes.length) {
+      const scope = doc.querySelector('[role="main"]') || doc.body;
+      scope.querySelectorAll('a[href*="/course/view.php?id="]').forEach((a) => { if (a.textContent.trim()) fromLink(a, a.closest('li, div')); });
+    }
+    return out;
+  }
+
+  async function getCatCourses(id, force) {
+    const key = 'catCourses:' + id;
+    const c = store.get(key, null);
+    if (c && !force && NOW() - c.t < 86400) return c.list;
+    const doc = await fetchDoc('/course/index.php?categoryid=' + id + '&browse=courses&perpage=500&page=0');
+    const list = parseCourseBoxes(doc);
+    store.set(key, { t: NOW(), list });
+    return list;
+  }
+
+  function viewCatalog(r, tok) {
+    const target = +r.arg || 0;
+    const q0 = r.q.get('q') || '';
+    const openSet = new Set(JSON.parse(sessionStorage.getItem('tsu-cat-open') || '[]'));
+    const saveOpen = () => sessionStorage.setItem('tsu-cat-open', JSON.stringify([...openSet]));
+    const enrolledIds = new Set((mem.courses || store.get('coursesList', { list: [] }).list).map((c) => c.id));
+
+    const input = h('input', { type: 'search', placeholder: t('catSearchPh'), value: q0, 'aria-label': t('catSearchPh'), autocomplete: 'off' });
+    const savedBox = h('div');
+    const results = h('div');
+    const treeBox = h('div', null, skeleton(8));
+    main.append(topbar(t('catalog'), '#/courses'),
+      h('h1', { class: 't-h1' }, t('catalog')),
+      h('p', { class: 't-sub' }, t('catalogSub')),
+      h('label', { class: 't-search' }, icon('search'), input),
+      savedBox, results, treeBox);
+
+    let tree = [], byId = {}, kids = {};
+
+    const courseRow = (c, depth, showCat) => {
+      const isMine = enrolledIds.has(c.id);
+      return h('div', { class: 't-crs', vars: { '--d': depth } },
+        h('i', { class: 't-dot', vars: { '--c': isMine ? courseColor(c.id) : 'var(--line)' } }),
+        h('div', { class: 't-crs-main' },
+          h('a', { href: isMine ? '#/course/' + c.id : ROOT + '/course/view.php?id=' + c.id }, tidy(c.name)),
+          (c.teachers.length || (showCat && c.cat)) ? h('span', { class: 't-crs-sub' }, [showCat && c.cat ? c.cat : null, c.teachers.join(', ')].filter(Boolean).join('  ·  ')) : null),
+        isMine ? h('span', { class: 't-tag acc' }, t('enrolled')) : null,
+        c.enrol.slice(0, 2).map((e) => h('span', { class: 't-tag', title: e }, e)));
+    };
+
+    const starBtn = (node, rerender) => {
+      const on = savedCats.includes(node.id);
+      return h('button', {
+        class: 't-icon-btn t-star', 'aria-pressed': on ? 'true' : 'false', title: on ? t('unsaveCat') : t('saveCat'), 'aria-label': on ? t('unsaveCat') : t('saveCat'),
+        onclick: (e) => { const row = e.currentTarget.parentNode; const i = savedCats.indexOf(node.id); if (i >= 0) savedCats.splice(i, 1); else savedCats.push(node.id); persistSavedCats(); renderSaved(); rerender(); popEl(row.querySelector('.t-star svg')); buzz(); },
+      }, icon('star'));
+    };
+
+    function nodeEl(node, depth) {
+      const wrap = h('div', { class: 't-node', 'data-cat': node.id });
+      const kidsBox = h('div', { class: 't-node-kids', vars: { '--d': depth } });
+      const toggle = h('button', { class: 't-node-toggle', 'aria-expanded': 'false' }, icon('chev'), h('span', { class: 't-node-name' }, node.name));
+      const row = h('div', { class: 't-node-row', vars: { '--d': depth } }, toggle);
+      const refreshStar = () => { const old = row.querySelector('.t-star'); const nb = starBtn(node, refreshStar); if (old) old.replaceWith(nb); else row.appendChild(nb); };
+      refreshStar();
+      const open = () => {
+        toggle.setAttribute('aria-expanded', 'true');
+        const children = kids[node.id] || [];
+        const courseBox = h('div', null, h('div', { class: 't-node-note', vars: { '--d': depth } }, t('loading')));
+        kidsBox.replaceChildren(...children.map((k) => nodeEl(k, depth + 1)), courseBox);
+        getCatCourses(node.id).then((list) => {
+          courseBox.replaceChildren(...(list.length ? list.map((c) => courseRow(c, depth)) : (children.length ? [] : [h('div', { class: 't-node-note', vars: { '--d': depth } }, t('noCoursesInCat'))])));
+        }).catch(() => courseBox.replaceChildren(h('div', { class: 't-node-note', vars: { '--d': depth } }, t('error'))));
+      };
+      toggle.addEventListener('click', () => {
+        if (toggle.getAttribute('aria-expanded') === 'true') { toggle.setAttribute('aria-expanded', 'false'); kidsBox.replaceChildren(); openSet.delete(node.id); }
+        else { open(); openSet.add(node.id); }
+        saveOpen();
+      });
+      wrap.append(row, kidsBox);
+      if (openSet.has(node.id)) open();
+      return wrap;
+    }
+
+    function renderTree() {
+      const roots = kids[0] || [];
+      treeBox.replaceChildren(
+        h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('categories')),
+          h('button', { class: 't-btn ghost', onclick: () => { openSet.clear(); saveOpen(); renderTree(); } }, t('collapseAll'))),
+        h('div', { class: 't-tree' }, roots.map((n) => nodeEl(n, 0))));
+    }
+
+    function renderSaved() {
+      const items = savedCats.map((id) => byId[id]).filter(Boolean);
+      savedBox.replaceChildren(...(items.length ? [
+        h('h2', { class: 't-h2', style: { marginBottom: '10px' } }, t('savedCats')),
+        h('div', { class: 't-saved' }, items.map((n) => h('a', { class: 't-chip', href: '#/catalog/' + n.id, title: n.path }, icon('star'), n.name)))] : []));
+    }
+
+    function reveal(id) {
+      // Open every ancestor, then scroll to and flash the category
+      let n = byId[id];
+      const chain = [];
+      while (n) { chain.unshift(n.id); n = byId[n.parent]; }
+      chain.forEach((x) => openSet.add(x));
+      saveOpen();
+      renderTree();
+      requestAnimationFrame(() => {
+        const el = treeBox.querySelector('[data-cat="' + id + '"] > .t-node-row');
+        if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); }
+      });
+    }
+
+    let searchTimer, searchSeq = 0;
+    function runSearch(q, full) {
+      q = q.trim();
+      history.replaceState(null, '', '#/catalog' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      if (!q) { results.replaceChildren(); treeBox.hidden = false; savedBox.hidden = false; return; }
+      treeBox.hidden = true; savedBox.hidden = true;
+      const nq = norm(q);
+      const cats = tree.filter((n) => norm(n.name).includes(nq)).slice(0, 40);
+      // Courses already seen in any opened category
+      const local = [];
+      const seenC = new Set();
+      tree.forEach((n) => { const c = store.get('catCourses:' + n.id, null); if (c) c.list.forEach((x) => { if (!seenC.has(x.id) && norm(x.name).includes(nq)) { seenC.add(x.id); local.push(Object.assign({ cat: x.cat || n.name }, x)); } }); });
+      const courseBox = h('div', { class: 't-tree' }, local.slice(0, 30).map((c) => courseRow(c, 0, true)));
+      const status = h('p', { class: 't-hint' }, full ? t('searchingAll') : t('pressEnter'));
+      results.replaceChildren(
+        h('section', { class: 't-block' }, h('h2', { class: 't-h2', style: { marginBottom: '10px' } }, t('matchCats')),
+          cats.length ? h('div', { class: 't-tree' }, cats.map((n) => h('a', { class: 't-row', href: '#/catalog/' + n.id, style: { borderRadius: 0, borderBottom: '1px solid var(--line)' } },
+            icon('folder'), h('div', { class: 't-row-main' }, h('span', { class: 't-row-title' }, highlight(n.name, q)),
+              n.path !== n.name ? h('span', { class: 't-crumb' }, n.path.split(' / ').slice(0, -1).join(' / ')) : null)))) : h('p', { class: 't-muted' }, t('noCatMatch'))),
+        h('section', { class: 't-block' }, h('h2', { class: 't-h2', style: { marginBottom: '10px' } }, t('matchCourses')), status, courseBox));
+      if (!full || q.length < 2) return;
+      const seq = ++searchSeq;
+      fetchDoc('/course/search.php?search=' + encodeURIComponent(q) + '&perpage=100').then((doc) => {
+        if (seq !== searchSeq || stale(tok)) return;
+        const found = parseCourseBoxes(doc);
+        found.forEach((c) => { if (!seenC.has(c.id)) { seenC.add(c.id); local.push(c); } });
+        status.remove();
+        courseBox.replaceChildren(...(local.length ? local.map((c) => courseRow(c, 0, true)) : [h('p', { class: 't-muted' }, t('noCourseMatch'))]));
+      }).catch(() => { if (seq === searchSeq) status.textContent = t('error'); });
+    }
+    input.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => runSearch(input.value, input.value.trim().length >= 4), 350); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(searchTimer); runSearch(input.value, true); } });
+
+    onLeave(() => sessionStorage.setItem('tsu-cat-scroll', String(window.scrollY)));
+
+    const load = () => getCatTree().then((list) => {
+      if (stale(tok)) return;
+      tree = list; byId = {}; kids = {};
+      list.forEach((n) => { byId[n.id] = n; (kids[n.parent] = kids[n.parent] || []).push(n); });
+      if (!list.length) { treeBox.replaceChildren(h('div', { class: 't-empty' }, t('catEmptyTree'))); return; }
+      renderSaved();
+      if (target && byId[target]) reveal(target);
+      else {
+        renderTree();
+        const y = +sessionStorage.getItem('tsu-cat-scroll') || 0;
+        if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+      }
+      if (q0) runSearch(q0, true);
+      // Refresh the tree quietly once a week
+    }).catch(() => { if (!stale(tok)) treeBox.replaceChildren(errorBox(load)); });
+    load();
+    if (!mem.courses) getCourses().catch(() => {});
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: University info (site front page)
+   * ------------------------------------------------------------------ */
+  // Rebuild rich HTML from Moodle as safe, unstyled nodes
+  function safeRich(src) {
+    const out = document.createDocumentFragment();
+    const BLOCK = new Set(['P', 'DIV', 'UL', 'OL', 'LI', 'TABLE', 'TBODY', 'THEAD', 'TR', 'TD', 'TH', 'BLOCKQUOTE', 'SECTION']);
+    const okUrl = (u) => /^(https?:|mailto:)/i.test(u || '');
+    function walk(node, parent) {
+      node.childNodes.forEach((n) => {
+        if (n.nodeType === 3) {
+          const tx = n.textContent.replace(/\s+/g, ' ');
+          if (tx.trim() || (parent.lastChild && parent.lastChild.nodeType === 3)) parent.append(tx);
+          return;
+        }
+        if (n.nodeType !== 1) return;
+        const tag = n.tagName;
+        if (/^(SCRIPT|STYLE|HR|BUTTON|INPUT|FORM|NOSCRIPT)$/.test(tag)) return;
+        // Text the original page hides as white-on-white
+        if (/(^|;)\s*color\s*:\s*(#fff\b|#ffffff\b|white\b|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))/i.test(n.getAttribute('style') || '')) return;
+        if (tag === 'BR') { parent.append(h('br')); return; }
+        if (tag === 'IMG') {
+          const src = n.getAttribute('src') || '';
+          if (/^https?:\/\/e-learning\.tsu\.ge\//i.test(src) || src.startsWith(ROOT)) parent.append(h('img', { src, alt: n.getAttribute('alt') || '', loading: 'lazy' }));
+          return;
+        }
+        if (tag === 'IFRAME') {
+          const src = n.getAttribute('src') || '';
+          const m = /youtube\.com\/embed\/([\w-]+)/.exec(src);
+          if (m) parent.append(h('p', null, h('a', { class: 't-vid', href: 'https://www.youtube.com/watch?v=' + m[1], target: '_blank', rel: 'noopener' }, icon('play'), n.getAttribute('title') || t('video'))));
+          return;
+        }
+        if (tag === 'A') {
+          const href = n.getAttribute('href') || '';
+          const a = okUrl(href) ? h('a', { href: href.replace(/^http:\/\/e-learning/, 'https://e-learning'), target: /e-learning\.tsu\.ge/.test(href) ? null : '_blank', rel: 'noopener' }) : h('span');
+          walk(n, a);
+          if (a.textContent.trim() || a.querySelector('img')) parent.append(a);
+          return;
+        }
+        let el;
+        if (tag === 'UL' || tag === 'OL' || tag === 'LI') el = h(tag.toLowerCase());
+        else if (tag === 'STRONG' || tag === 'B' || /^H[1-6]$/.test(tag)) el = h('strong');
+        else if (tag === 'EM' || tag === 'I') el = h('em');
+        else if (tag === 'P') el = h('p');
+        else if (BLOCK.has(tag)) el = h('div');
+        else el = document.createDocumentFragment();
+        walk(n, el);
+        if (el.nodeType === 11) { parent.append(el); return; }
+        if (!el.textContent.trim() && !el.querySelector('img,a')) return;
+        // Flatten paragraphs nested in paragraphs
+        if ((el.tagName === 'P' && parent.tagName === 'P') || (el.tagName === 'DIV' && el.childNodes.length === 1 && el.firstChild.nodeType === 1)) { parent.append(...el.childNodes); return; }
+        parent.append(el);
+      });
+    }
+    walk(src, out);
+    // Trim leading/trailing <br>
+    const box = h('div', { class: 't-rich' }, out);
+    box.querySelectorAll('p, div').forEach((p) => {
+      while (p.firstChild && p.firstChild.nodeName === 'BR') p.firstChild.remove();
+      while (p.lastChild && p.lastChild.nodeName === 'BR') p.lastChild.remove();
+      if (!p.textContent.trim() && !p.querySelector('img,a')) p.remove();
+    });
+    return box;
+  }
+
+  function parseHomeDoc(doc) {
+    const tiles = [...doc.querySelectorAll('#marketblocks .service, .marketrow .service')].map((svc) => {
+      const head = svc.querySelector('h1,h2,h3,h4,h5');
+      const title = head ? head.textContent.replace(/\s+/g, ' ').trim() : '';
+      const body = svc.cloneNode(true);
+      const bh = body.querySelector('h1,h2,h3,h4,h5'); if (bh) bh.remove();
+      return { title, body };
+    }).filter((x) => x.title || x.body.textContent.trim());
+    const cats = [...doc.querySelectorAll('#frontpage-category-names a[href*="categoryid="], #frontpage-category-names .category a')]
+      .map((a) => {
+        const box = a.closest('.category, .info') || a.parentElement;
+        const n = box && /\((\d+)\)/.exec(box.textContent);
+        return { name: a.textContent.trim(), url: a.href || a.getAttribute('href'), n: n ? n[1] : '' };
+      })
+      .filter((c, i, arr) => c.name && arr.findIndex((x) => x.url === c.url) === i);
+    const summaries = [...doc.querySelectorAll('.sitetopic .summarytext')];
+    const items = [...doc.querySelectorAll('.sitetopic li.activity[data-for="cmitem"]')].map((li) => {
+      const link = li.querySelector('a.aalink, .activityname a');
+      const inst = li.querySelector('.instancename');
+      if (inst) inst.querySelectorAll('.accesshide').forEach((x) => x.remove());
+      const m = /modtype_([a-z0-9]+)/.exec(li.className);
+      const iconEl = li.querySelector('img.activityicon');
+      return { id: +li.getAttribute('data-id'), mod: m ? m[1] : '', name: inst ? inst.textContent.trim() : (li.querySelector('[data-activityname]') || {}).getAttribute?.('data-activityname') || '', url: link ? link.href || link.getAttribute('href') : '', ftype: fileTypeFromIcon(iconEl && iconEl.getAttribute('src')) };
+    }).filter((i) => i.name && i.url);
+    return { tiles, cats, summaries, items };
+  }
+
+  function viewInfo(r, tok) {
+    main.append(topbar(t('university')),
+      h('h1', { class: 't-h1' }, t('university')),
+      h('p', { class: 't-sub' }, t('uniSub')));
+    const body = h('div', null, skeleton(6));
+    main.append(body);
+    const show = (doc) => {
+      if (stale(tok)) return;
+      const d = parseHomeDoc(doc);
+      const parts = [];
+      if (d.tiles.length) parts.push(h('div', { class: 't-tiles' }, d.tiles.map((x) => h('article', { class: 't-panel t-tile' }, x.title ? h('h2', null, x.title) : null, safeRich(x.body)))));
+      if (d.cats.length) parts.push(h('section', { class: 't-block' },
+        h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('categories'))),
+        h('div', { class: 't-cats' }, d.cats.map((c) => { const m = /categoryid=(\d+)/.exec(c.url || ''); return h('a', { class: 't-chip', href: m ? '#/catalog/' + m[1] : c.url }, c.name, c.n ? h('span', { class: 'n' }, c.n) : null); }))));
+      if (d.summaries.length || d.items.length) parts.push(h('details', { class: 't-details' },
+        h('summary', null, icon('chev'), h('span', null, t('siteMore'))),
+        h('div', { style: { padding: '0 8px 8px' } },
+          d.summaries.map((sm) => safeRich(sm)),
+          d.items.length ? h('div', { class: 't-list' }, d.items.map((it) => h('div', { class: 't-row' }, typeBadge(it),
+            h('div', { class: 't-row-main' }, h('a', { class: 't-row-title', href: it.url, target: '_blank', rel: 'noopener' }, it.name))))) : null)));
+      body.replaceChildren(...(parts.length ? parts : [h('div', { class: 't-empty' }, t('noAnnouncements'))]));
+    };
+    if (initialHomeDoc) { const d = initialHomeDoc; initialHomeDoc = null; show(d); return; }
+    const load = () => fetchDoc('/?redirect=0').then(show).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
+    load();
+  }
+
+
+  /* ------------------------------------------------------------------ *
+   * View: Self-check
+   * Each check calls the same functions the app uses, so "Works" means
+   * that part of the dashboard works on the live site right now.
+   * ------------------------------------------------------------------ */
+  function selfChecks() {
+    const ctx = { items: {}, data: [] };
+    const res = (st, msg, url) => ({ st, msg: msg || '', url: url || '' });
+    const found = (n, url) => res(n ? 'pass' : 'warn', n ? t('ckFound', { n }) : t('ckEmpty'), url);
+    const none = () => res('skip', t('ckNone'));
+    const pick = (mod) => ctx.items[mod];
+    const pageCheck = (mod, parse, judge) => async () => {
+      const it = pick(mod);
+      if (!it) return none();
+      const doc = await fetchDoc(it.url);
+      return judge(parse(doc), it.url, doc);
+    };
+    return [
+      ['ckSession', async () => res(SESSKEY && USERID ? 'pass' : 'fail', SESSKEY && USERID ? '' : t('ckEmpty'))],
+      ['ckCourses', async () => {
+        const list = await getCourses(true);
+        // Read every visible course, so later checks can find an assignment, quiz, folder…
+        const ids = list.filter((c) => !hiddenCourses.has(c.id)).map((c) => c.id);
+        const got = await pool(ids, 3, (id) => getCourseContent(id));
+        got.forEach((d) => { if (d && !d.error) ctx.data.push(d); });
+        ctx.data.forEach((d) => d.sections.filter((s) => !s.unavailable).forEach((s) => s.items.forEach((it) => {
+          if (it.url && !ctx.items[it.mod]) ctx.items[it.mod] = Object.assign({ c: d.id }, it);
+        })));
+        return found(list.length);
+      }],
+      ['ckCourse', async () => {
+        const d = ctx.data[0];
+        if (!d) return none();
+        const fresh = await getCourseContent(d.id, { force: true });
+        const n = fresh.sections.reduce((a, s) => a + s.items.length, 0);
+        return found(n, '/course/view.php?id=' + d.id);
+      }],
+      ['ckDeadlines', async () => res('pass', t('ckFound', { n: (await getDeadlines()).length }))],
+      ['ckNotif', async () => res('pass', t('ckFound', { n: (await getNotifications()).list.length }))],
+      ['ckMsgs', async () => res('pass', t('ckFound', { n: (await getConversations()).length }))],
+      ['ckAssign', pageCheck('assign', parseAssignDoc, (x, url, doc) =>
+        doc.querySelector('td[class*="submissionstatus"]') ? res('pass', x.st + (x.grade ? ' ' + x.grade.s + '/' + x.grade.m : ''), url) : res('warn', t('ckEmpty'), url))],
+      ['ckQuiz', pageCheck('quiz', parseQuizDoc, (x, url) => {
+        ctx.quiz = Object.assign({ url }, x);
+        if (!x.dates.length && !x.grade && !x.attempts) ctx.quiz.attempts = 1;
+        return x.dates.length || x.grade || x.attempts ? res('pass', x.st + (x.grade ? ' ' + x.grade.s + '/' + x.grade.m : ''), url) : res('warn', t('ckEmpty'), url);
+      })],
+      ['ckReview', async () => {
+        if (!ctx.quiz) return none();
+        if (!ctx.quiz.review) return ctx.quiz.st === 'graded' || ctx.quiz.attempts ? res('skip', t('ckAfter', { name: t('ckQuiz') })) : none();
+        const url = ctx.quiz.review.replace(/^https?:\/\/[^/]+/, '');
+        const rv = parseReviewDoc(await fetchDoc(url));
+        return found(rv.qs.length, url);
+      }],
+      ['ckWorkshop', pageCheck('workshop', parseWorkshopDoc, (x, url) => (x.phase ? res('pass', x.phase, url) : res('warn', t('ckEmpty'), url)))],
+      ['ckFolder', pageCheck('folder', parseFolderDoc, (files, url) => found(files.length, url))],
+      ['ckForum', pageCheck('forum', parseForumDoc, (posts, url) => { ctx.post = posts[0]; return found(posts.length, url); })],
+      ['ckThread', async () => {
+        if (!ctx.post) return pick('forum') ? res('skip', t('ckAfter', { name: t('ckForum') })) : none();
+        const url = ctx.post.url.replace(/^https?:\/\/[^/]+/, '');
+        return found(parseThreadDoc(await fetchDoc(url)).posts.length, url);
+      }],
+      ['ckEx', async () => {
+        const n = ctx.data.reduce((a, d) => a + exSets(d).length, 0);
+        return n ? res('pass', t('ckFound', { n })) : none();
+      }],
+      ['ckFront', async () => {
+        const d = parseHomeDoc(await fetchDoc('/?redirect=0'));
+        return found(d.cats.length + d.tiles.length, '/?redirect=0');
+      }],
+      ['ckCatalog', async () => found((await getCatTree(true)).length, '/course/index.php')],
+      ['ckZip', async () => (typeof fflate !== 'undefined' && fflate.zipSync ? res('pass') : res('fail', 'fflate'))],
+      ['ckStorage', async () => {
+        const v = 'ok-' + Date.now();
+        store.set('_selfcheck', v);
+        const back = store.get('_selfcheck', '');
+        store.del('_selfcheck');
+        return back === v ? res('pass') : res('fail');
+      }],
+    ];
+  }
+
+  function viewCheck(r, tok) {
+    const summary = h('p', { class: 't-ck-sum' });
+    const again = h('button', { class: 't-btn', onclick: () => run() }, icon('refresh'), t('ckRunAgain'));
+    const copy = h('button', { class: 't-btn', disabled: true, onclick: () => {
+      navigator.clipboard.writeText(report()).then(() => toast(t('ckCopied')), () => toast(t('error')));
+    } }, icon('note'), t('ckCopy'));
+    const list = h('div', { class: 't-panel t-list t-pad' });
+    main.append(topbar(t('ckTitle'), '#/settings'), pageHead(t('ckTitle'), t('ckSub'), [again, copy]),
+      h('div', { class: 't-panel t-ck-head' }, summary, h('div', { class: 't-exbar' }, h('i'))), list,
+      h('p', { class: 't-hint', style: { margin: '12px 4px 0' } }, t('ckReportHint')));
+    const bar = main.querySelector('.t-ck-head .t-exbar i');
+    let results = [];
+    const LABEL = { pass: 'ckPass', warn: 'ckWarn', fail: 'ckFail', skip: 'ckSkip', run: 'ckRunning' };
+    const ICON = { pass: 'check', warn: 'clock', fail: 'x', skip: 'dots' };
+    const report = () => {
+      const v = typeof GM_info !== 'undefined' && GM_info.script ? GM_info.script.version : '';
+      return ['TSU e-learning, renovated ' + v + ' self-check, ' + new Date().toISOString().slice(0, 16).replace('T', ' '),
+        navigator.userAgent, 'Site language: ' + (document.documentElement.getAttribute('lang') || '?') + ', app language: ' + LANG, '',
+        ...results.map((x) => x.st.toUpperCase().padEnd(5) + ' ' + STR.en[x.key] + (x.msg ? ': ' + x.msg : '') + (x.url ? '  [' + x.url + ']' : ''))].join('\n');
+    };
+    const run = async () => {
+      if (stale(tok)) return;
+      const checks = selfChecks();
+      again.disabled = true; copy.disabled = true;
+      results = checks.map(([key]) => ({ key, st: 'wait' }));
+      const rows = checks.map(([key]) => {
+        const st = h('span', { class: 't-ck-st' }, t('ckSkip'));
+        const msg = h('span', { class: 't-row-sub' });
+        const link = h('a', { class: 't-icon-btn', hidden: true, target: '_blank', rel: 'noopener', title: t('openMoodle'), 'aria-label': t('openMoodle') }, icon('external'));
+        const ic = h('span', { class: 't-ck-ic' });
+        const row = h('div', { class: 't-row t-ck wait' }, ic, h('div', { class: 't-row-main' }, h('span', { class: 't-row-title' }, t(key)), msg), st, link);
+        return { row, st, msg, link, ic };
+      });
+      list.replaceChildren(...rows.map((x) => x.row));
+      for (let i = 0; i < checks.length; i++) {
+        if (stale(tok)) return;
+        const [key, fn] = checks[i];
+        const ui = rows[i];
+        summary.textContent = t('ckRunning', { a: i + 1, b: checks.length });
+        bar.style.setProperty('--p', Math.round(i / checks.length * 100) + '%');
+        ui.row.className = 't-row t-ck run';
+        ui.st.textContent = '…';
+        let out;
+        try {
+          out = await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error(t('ckTimeout', { n: 30 }))), 30000))]);
+        } catch (e) { out = { st: 'fail', msg: (e && e.message) || t('error'), url: '' }; }
+        results[i] = Object.assign({ key }, out);
+        ui.row.className = 't-row t-ck ' + out.st;
+        ui.ic.replaceChildren(icon(ICON[out.st]));
+        ui.st.textContent = t(LABEL[out.st]);
+        ui.msg.textContent = out.msg;
+        if (out.url) { ui.link.href = out.url.startsWith('http') ? out.url : ROOT + out.url; ui.link.hidden = false; }
+      }
+      if (stale(tok)) return;
+      const c = (st) => results.filter((x) => x.st === st).length;
+      summary.textContent = t('ckSummary', { p: c('pass'), w: c('warn'), f: c('fail'), s: c('skip') });
+      bar.style.setProperty('--p', '100%');
+      bar.parentNode.classList.toggle('bad', c('fail') > 0);
+      again.disabled = false; copy.disabled = false;
+    };
+    run();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * View: Settings
+   * ------------------------------------------------------------------ */
+  function viewSettings() {
+    const apply = () => { saveSettings(); applyTheme(); render(); };
+    const seg = (key, options) => h('div', { class: 't-seg', role: 'group' }, options.map(([v, label]) =>
+      h('button', { 'aria-pressed': String(settings[key]) === String(v) ? 'true' : 'false', onclick: () => { settings[key] = v; apply(); } }, label)));
+    const row = (label, ...control) => h('div', { class: 't-set' }, h('div', { class: 't-set-l' }, label), h('div', null, ...control));
+    const check = (key, label) => h('label', { class: 't-check' },
+      h('input', { type: 'checkbox', checked: settings[key] ? true : null, onchange: (e) => { settings[key] = e.target.checked; apply(); } }), h('span', null, label));
+
+    const customInput = h('input', { type: 'color', value: settings.accent, 'aria-label': t('custom'), oninput: (e) => { settings.accent = e.target.value.toUpperCase(); saveSettings(); applyTheme(); }, onchange: () => render() });
+    const isCustom = !ACCENTS.some(([, c]) => c === settings.accent);
+
+    main.append(
+      topbar(t('settings')),
+      h('h1', { class: 't-h1', style: { marginBottom: '20px' } }, t('settings')),
+      h('h2', { class: 't-h2', style: { marginTop: '8px' } }, t('appearance')),
+      row(t('style'), h('div', { class: 't-variants' },
+        [['minimal', t('minimal'), t('minimalHint'), '<rect x="3" y="4" width="42" height="2" rx="1"/><rect x="3" y="12" width="30" height="2" rx="1"/><rect x="3" y="20" width="36" height="2" rx="1"/><rect x="3" y="28" width="24" height="2" rx="1"/>'],
+         ['lively', t('lively'), t('livelyHint'), '<rect x="2" y="2" width="44" height="12" rx="4"/><rect x="2" y="18" width="20" height="16" rx="4"/><rect x="26" y="18" width="20" height="16" rx="4"/><circle cx="9" cy="8" r="2.5" fill="currentColor"/>']]
+          .map(([v, label, hint, svg]) => {
+            const b = h('button', { class: 't-variant', 'aria-pressed': settings.variant === v ? 'true' : 'false', onclick: () => { settings.variant = v; apply(); } });
+            const art = document.createElement('span'); art.className = 't-variant-art';
+            art.innerHTML = '<svg viewBox="0 0 48 36" aria-hidden="true">' + svg + '</svg>';
+            b.append(art, h('span', { class: 't-variant-txt' }, h('b', null, label), h('small', null, hint)));
+            return b;
+          }))),
+      row(t('theme'), seg('theme', [['slate', t('themeSlate')], ['midnight', t('themeMidnight')], ['paper', t('themePaper')]])),
+      row(t('accent'), h('div', { class: 't-swatches' },
+        ACCENTS.map(([n, c]) => h('button', { class: 't-sw', vars: { '--s': c }, title: n, 'aria-label': n, 'aria-pressed': settings.accent === c ? 'true' : 'false', onclick: () => { settings.accent = c; apply(); } })),
+        h('label', { class: 't-sw-custom', title: t('custom'), style: isCustom ? { background: settings.accent, borderStyle: 'solid' } : null }, isCustom ? null : '+', customInput))),
+      row(t('textSize'), seg('textSize', [['small', t('small')], ['medium', t('medium')], ['large', t('large')]])),
+      row(t('density'), seg('density', [['comfortable', t('comfortable')], ['compact', t('compact')]])),
+      row(t('corners'), seg('corners', [['soft', t('soft')], ['square', t('square')]])),
+      row(t('language'), seg('lang', [['auto', t('langAuto')], ['ka', 'ქართული'], ['en', 'English'], ['fr', 'Français'], ['ru', 'Русский']]), h('div', { class: 't-hint' }, t('langHint'))),
+
+      h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('materials')),
+      row(t('bgCheck'), seg('bgCheckHours', [[0, t('off')], [3, t('everyH', { n: 3 })], [6, t('everyH', { n: 6 })], [12, t('everyH', { n: 12 })]])),
+      row(t('courses'), check('tidyNames', t('tidyNames')), check('showUnavailable', t('showUnavailable'))),
+
+      h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('features')),
+      row(t('features'), [['tasks', t('fTasks')], ['news', t('fNews')], ['preview', t('fPreview')], ['itemNotes', t('fItemNotes')], ['chat', t('fChat')], ['grades', t('fGrades')], ['study', t('fStudy')], ['exercises', t('fEx')]]
+        .map(([k, label]) => h('label', { class: 't-check' },
+          h('input', { type: 'checkbox', checked: feat(k) ? true : null, onchange: (e) => { settings.features = Object.assign({}, settings.features, { [k]: e.target.checked }); saveSettings(); refreshChrome(); } }),
+          h('span', null, label))), h('div', { class: 't-hint' }, t('featuresHint'))),
+
+      h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('otherPages')),
+      row(t('otherPages'), check('restyleOther', t('restyle'))),
+
+      h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('data')),
+      row(t('data'), h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+        h('button', { class: 't-btn', onclick: exportData }, icon('download'), t('exportData')),
+        h('label', { class: 't-btn', style: { cursor: 'pointer' } }, t('importData'), h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: importData })),
+        h('button', { class: 't-btn ghost', style: { color: '#F08C8C' }, onclick: resetAll }, t('reset')))),
+      row(t('ckTitle'), h('a', { class: 't-btn', href: '#/check' }, icon('check'), t('ckOpen')), h('div', { class: 't-hint' }, t('ckHint'))),
+      row(t('classic'), h('a', { class: 't-btn', href: ROOT + '/my/?classic=1' }, icon('external'), t('classic')), h('div', { class: 't-hint' }, t('classicHint'))),
+    );
+  }
+
+  function exportData() {
+    const data = { v: 1, settings, pins: [...pins], hiddenCourses: [...hiddenCourses], notes, courseMeta, recentSearches, itemNotes, myGrades, study, exDone };
+    saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'tsu-renovate-backup.json');
+  }
+  function importData(e) {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then((txt) => {
+      const d = JSON.parse(txt);
+      if (!d || d.v !== 1) throw new Error('bad');
+      store.set('settings', Object.assign({}, DEFAULTS, d.settings || {}));
+      store.set('pins', d.pins || []); store.set('hiddenCourses', d.hiddenCourses || []);
+      store.set('notes', d.notes || {}); store.set('courseMeta', d.courseMeta || {});
+      store.set('recentSearches', d.recentSearches || []);
+      if (d.itemNotes) store.set('itemNotes', d.itemNotes);
+      if (d.myGrades) store.set('myGrades', d.myGrades);
+      if (d.study) store.set('study', d.study);
+      if (d.exDone) store.set('exDone', d.exDone);
+      toast(t('importDone')); setTimeout(() => location.reload(), 800);
+    }).catch(() => toast(t('importFail')));
+  }
+  function resetAll() {
+    if (!confirm(t('resetConfirm'))) return;
+    ['settings', 'pins', 'hiddenCourses', 'notes', 'courseMeta', 'seen', 'gone', 'recentSearches', 'coursesList', 'lastBgCheck',
+      'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone'].forEach(store.del);
+    store.get('cachedCourses', []).forEach((id) => store.del(cacheKey(id)));
+    store.del('cachedCourses');
+    location.reload();
+  }
+
+
+  /* ------------------------------------------------------------------ *
+   * Logged out: front page and login
+   * The script never reads or stores what is typed in the password box:
+   * the form posts straight to Moodle, as the original one does.
+   * ------------------------------------------------------------------ */
+  function guestLogo(doc) {
+    const img = (doc || document).querySelector('img[src*="theme_adaptable/logo"]');
+    if (img) {
+      const u = new URL(img.getAttribute('src'), ROOT).href.replace(/^http:/, 'https:');
+      store.set('logoUrl', u);
+      return u;
+    }
+    return store.get('logoUrl', '') || ROOT + '/pluginfile.php/1/theme_adaptable/logo/1793648811/logo_ge.png';
+  }
+  function guestSeal(src, cls) {
+    return h('span', { class: 'g-seal ' + (cls || '') }, h('b', null, 'TSU'),
+      src ? h('img', { src, alt: '', onerror: (e) => e.target.remove() }) : null);
+  }
+  function guestLangs(base) {
+    const cur = (document.documentElement.getAttribute('lang') || 'ka').slice(0, 2);
+    return h('nav', { class: 'g-langs', 'aria-label': t('language') },
+      [['ka', 'ქართული'], ['en', 'English'], ['fr', 'Français'], ['ru', 'Русский']].map(([l, n]) =>
+        h('a', { href: base + '?lang=' + l, lang: l, 'aria-current': cur === l ? 'true' : null,
+          onclick: () => { if (settings.lang !== 'auto') { settings.lang = l; saveSettings(); } } }, n)));
+  }
+  function guestLoginForm(doc) {
+    const src = doc.querySelector('form#login, form.login-form');
+    if (!src) return null;
+    const hidden = (f) => [...f.querySelectorAll('input[type=hidden]')].map((i) => h('input', { type: 'hidden', name: i.name, value: i.value }));
+    const user0 = src.querySelector('input[name=username]');
+    const errEl = doc.querySelector('#loginerrormessage, .loginerrors .alert, .login-form .alert-danger, .alert-danger');
+    const err = errEl ? errEl.textContent.replace(/\s+/g, ' ').trim() : '';
+    const pw = h('input', { class: 'g-input', type: 'password', name: 'password', id: 'g-password', autocomplete: 'current-password', required: true });
+    const caps = h('div', { class: 'g-caps', hidden: true }, t('gCaps'));
+    const capsCheck = (e) => { if (e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); };
+    pw.addEventListener('keydown', capsCheck); pw.addEventListener('keyup', capsCheck);
+    pw.addEventListener('blur', () => { caps.hidden = true; });
+    const eye = h('button', { type: 'button', class: 'g-eye', 'aria-label': t('gShowPw'), 'aria-pressed': 'false', onclick: () => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      eye.setAttribute('aria-pressed', String(show));
+      eye.setAttribute('aria-label', t(show ? 'gHidePw' : 'gShowPw'));
+      eye.replaceChildren(icon(show ? 'eyeoff' : 'eye'));
+      pw.focus();
+    } }, icon('eye'));
+    const btn = h('button', { class: 't-btn primary g-submit', type: 'submit' }, t('gLogin'));
+    const user = h('input', { class: 'g-input', type: 'text', name: 'username', id: 'g-username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, value: user0 ? user0.value : '' });
+    const form = h('form', { class: 'g-form', method: 'post', action: ROOT + '/login/index.php', onsubmit: () => {
+      pw.type = 'password';
+      btn.classList.add('busy'); btn.textContent = t('gLoggingIn');
+      setTimeout(() => { btn.disabled = true; }, 0);
+    } }, hidden(src),
+      err ? h('div', { class: 'g-error', role: 'alert' }, icon('x'), h('span', null, err)) : null,
+      h('div', { class: 'g-field' }, h('label', { for: 'g-username' }, t('gUser')), user),
+      h('div', { class: 'g-field' },
+        h('div', { class: 'g-field-row' }, h('label', { for: 'g-password' }, t('gPass')), h('a', { class: 'g-link', href: ROOT + '/login/forgot_password.php' }, t('gForgot'))),
+        h('div', { class: 'g-pw' }, pw, eye), caps),
+      btn);
+    // Coming back with the browser's Back button must not leave the button stuck
+    window.addEventListener('pageshow', () => { btn.disabled = false; btn.classList.remove('busy'); btn.textContent = t('gLogin'); });
+    form.focusFirst = () => (user.value ? pw : user).focus();
+    const g = doc.querySelector('form#guestlogin');
+    const guest = g ? h('form', { class: 'g-guest', method: 'post', action: ROOT + '/login/index.php' }, hidden(g),
+      h('button', { class: 't-btn', type: 'submit' }, t('gGuest'))) : null;
+    const signup = doc.querySelector('a[href*="/login/signup.php"]') ? h('p', { class: 'g-signup' }, t('gNoAcc') + ' ', h('a', { href: ROOT + '/login/signup.php' }, t('gSignup'))) : null;
+    return { form, guest, signup };
+  }
+  function guestCard(parts, big) {
+    return h('div', { class: 'g-card' + (big ? ' big' : '') },
+      h('h2', null, t('gLoginTitle')), h('p', { class: 'g-sub' }, t('gLoginSub')),
+      parts.form,
+      parts.guest ? h('div', { class: 'g-or' }, h('span', null, t('gOr'))) : null,
+      parts.guest, parts.signup);
+  }
+
+  function mountGuest(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    document.querySelectorAll('link[rel="stylesheet"]:not(#tsu-font), style:not([id^="tsu-"])').forEach((el) => el.remove());
+    applyTheme();
+    addStyle('tsu-app', APP_CSS);
+    addStyle('tsu-guest', GUEST_CSS);
+    addStyle('tsu-lively', LIVELY_CSS);
+    const logo = guestLogo(doc);
+    app = h('div', { id: 'tsu', class: 'g' + (isLively() ? ' lv' : '') });
+    if (path === '/login/index.php') {
+      const parts = guestLoginForm(doc);
+      app.append(h('div', { class: 'g-login' },
+        h('aside', { class: 'g-side' },
+          h('a', { class: 'g-brand', href: ROOT + '/' }, guestSeal(logo), h('span', null, 'e-learning.tsu.ge')),
+          logo ? h('span', { class: 'g-water', 'aria-hidden': 'true' }, h('img', { src: logo, alt: '', onerror: (e) => e.target.parentNode.remove() })) : null,
+          h('div', { class: 'g-side-txt' }, h('h1', null, t('gUni')), h('p', null, t('gTag')))),
+        h('main', { class: 'g-main' },
+          parts ? guestCard(parts, true) : h('div', { class: 'g-card big' }, h('p', null, t('gLoginFail')), h('a', { class: 't-btn primary', href: ROOT + '/login/index.php?classic=1' }, t('gOpenLogin'))),
+          guestLangs(ROOT + '/login/index.php'))));
+      document.title = t('gLoginTitle') + ' · e-learning';
+      document.body.replaceChildren(app);
+      document.body.className = 'tsu';
+      unbootGuest();
+      if (parts && matchMedia('(min-width: 861px)').matches) parts.form.focusFirst();
+      return;
+    }
+
+    // Front page
+    const d = parseHomeDoc(doc);
+    const mail = doc.querySelector('a[href^="mailto:"]');
+    const cardSlot = h('div', { class: 'g-card big g-loading' }, skeleton(4));
+    const q = h('input', { class: 'g-input', type: 'search', name: 'q', placeholder: t('gSearchPh'), 'aria-label': t('gSearchPh'), autocomplete: 'off' });
+    app.append(
+      h('header', { class: 'g-top' },
+        h('a', { class: 'g-brand', href: ROOT + '/' }, guestSeal(logo), h('span', null, 'e-learning.tsu.ge')),
+        guestLangs(ROOT + '/'),
+        h('a', { class: 't-btn primary g-top-login', href: ROOT + '/login/index.php' }, t('gLogin'))),
+      h('div', { class: 'g-wrap' },
+        h('section', { class: 'g-hero' },
+          logo ? h('span', { class: 'g-water', 'aria-hidden': 'true' }, h('img', { src: logo, alt: '', onerror: (e) => e.target.parentNode.remove() })) : null,
+          h('div', { class: 'g-hero-txt' },
+            h('div', { class: 'g-kicker' }, t('gUni')),
+            h('h1', null, t('gHeroT')),
+            h('p', null, t('gHeroP')),
+            h('form', { class: 'g-search', method: 'get', action: ROOT + '/course/search.php', role: 'search' },
+              icon('search'), q, h('button', { class: 't-btn', type: 'submit' }, t('search')))),
+          cardSlot),
+        d.cats.length ? h('section', { class: 'g-sec' }, h('h2', null, t('gFaculties')),
+          h('div', { class: 't-cats' }, d.cats.map((c) => h('a', { class: 't-chip', href: c.url }, c.name, c.n ? h('span', { class: 'n' }, c.n) : null)))) : null,
+        d.tiles.length ? h('section', { class: 'g-sec' },
+          h('div', { class: 't-tiles' }, d.tiles.map((x) => h('article', { class: 't-panel t-tile' }, x.title ? h('h2', null, x.title) : null, safeRich(x.body))))) : null,
+        h('footer', { class: 'g-foot' },
+          mail ? h('span', null, icon('mail'), t('gContact') + ' ', h('a', { href: mail.getAttribute('href') }, mail.textContent.trim() || 'e-learning@tsu.ge')) : null,
+          h('a', { href: 'https://www.tsu.ge/', target: '_blank', rel: 'noopener' }, icon('globe'), 'tsu.ge'))));
+    document.title = 'e-learning.tsu.ge';
+    document.body.replaceChildren(app);
+    document.body.className = 'tsu';
+    unbootGuest();
+
+    // The front page has no login form of its own: borrow the login page's, with its one-time token
+    fetch(ROOT + '/login/index.php', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
+      .then((txt) => {
+        const ld = new DOMParser().parseFromString(txt, 'text/html');
+        const parts = guestLoginForm(ld);
+        if (!parts) throw new Error('no form');
+        cardSlot.replaceWith(guestCard(parts, true));
+      })
+      .catch(() => cardSlot.replaceChildren(h('h2', null, t('gLoginTitle')), h('p', { class: 'g-sub' }, t('gLoginFail')),
+        h('a', { class: 't-btn primary g-submit', href: ROOT + '/login/index.php' }, t('gOpenLogin'))));
+  }
+  function unbootGuest() { const b = document.getElementById('tsu-boot'); if (b) b.remove(); }
+
+  const GUEST_CSS = `
+  #tsu.g{display:block;min-height:100vh;}
+  #tsu.g svg{width:18px;height:18px;}
+  .g-seal{position:relative;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--raise);overflow:hidden;}
+  .g-seal b{font-size:11px;letter-spacing:.04em;color:var(--muted);}
+  .g-seal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 50%;background:var(--raise);}
+  .g-brand{display:inline-flex;align-items:center;gap:12px;font-weight:600;color:var(--text);}
+  .g-water{position:absolute;aspect-ratio:1;overflow:hidden;pointer-events:none;user-select:none;filter:grayscale(1) contrast(1.1);opacity:.06;border-radius:50%;}
+  .g-water img{height:100%;width:auto;max-width:none;display:block;}
+  .g-langs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;}
+  .g-langs a{padding:6px 10px;border-radius:var(--r-sm);font-size:13px;color:var(--faint);}
+  .g-langs a:hover{color:var(--text);}
+  .g-langs a[aria-current]{color:var(--text);background:var(--panel);}
+
+  /* Login */
+  .g-login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,1fr);}
+  .g-side{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:48px;padding:40px 56px 56px;background:var(--panel);border-right:1px solid var(--line);}
+  .g-side .g-water{width:min(78%,640px);right:-16%;bottom:-20%;}
+  .g-side-txt{position:relative;max-width:520px;}
+  .g-side h1{font-size:clamp(28px,3.2vw,44px);line-height:1.15;letter-spacing:-.02em;font-weight:600;margin:0 0 16px;text-wrap:balance;}
+  .g-side p{margin:0;color:var(--muted);font-size:17px;}
+  .g-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:48px 24px;}
+  .g-card{width:100%;max-width:400px;}
+  .g-card h2{font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 8px;}
+  .g-sub{margin:0;color:var(--muted);}
+  .g-form{display:flex;flex-direction:column;gap:20px;margin-top:32px;}
+  .g-field{display:flex;flex-direction:column;gap:8px;}
+  .g-field label{font-size:14px;color:var(--muted);}
+  .g-field-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+  .g-input{width:100%;height:48px;padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--raise);color:var(--text);font-size:16px;transition:border-color .15s,box-shadow .15s;}
+  .g-input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);}
+  .g-pw{position:relative;}
+  .g-pw .g-input{padding-right:52px;}
+  .g-eye{position:absolute;right:4px;top:4px;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--faint);}
+  .g-eye:hover{color:var(--text);}
+  .g-caps{font-size:13px;color:#E8B86B;}
+  .g-caps[hidden]{display:none;}
+  .g-link{font-size:14px;color:var(--acc);}
+  .g-link:hover{text-decoration:underline;}
+  .g-submit{width:100%;height:48px;justify-content:center;font-size:16px;margin-top:4px;}
+  .g-submit.busy{opacity:.75;cursor:progress;}
+  .g-error{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-sm);font-size:14px;
+    background:color-mix(in srgb,#E5484D 14%,transparent);color:color-mix(in srgb,#F08C8C 75%,var(--text));}
+  .g-error svg{width:16px;height:16px;margin-top:2px;}
+  .g-or{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--faint);font-size:13px;}
+  .g-or::before,.g-or::after{content:"";flex:1;height:1px;background:var(--line);}
+  .g-guest .t-btn{width:100%;height:44px;justify-content:center;}
+  .g-signup{margin:20px 0 0;text-align:center;font-size:14px;color:var(--muted);}
+  .g-signup a{color:var(--acc);font-weight:600;}
+
+  /* Front page */
+  .g-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:12px 32px;
+    background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+  .g-top .g-langs{margin-left:auto;}
+  .g-top-login{height:40px;}
+  .g-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  .g-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,420px);gap:64px;align-items:center;padding:80px 0 96px;}
+  .g-hero .g-water{width:560px;left:-180px;top:-60px;opacity:.045;}
+  .g-hero-txt{position:relative;}
+  .g-kicker{color:var(--muted);font-size:15px;margin-bottom:16px;max-width:460px;}
+  .g-hero h1{font-size:clamp(34px,4.6vw,56px);line-height:1.06;letter-spacing:-.03em;font-weight:600;margin:0 0 20px;text-wrap:balance;}
+  .g-hero-txt > p{color:var(--muted);font-size:17px;max-width:500px;margin:0 0 32px;}
+  .g-search{position:relative;display:flex;gap:8px;max-width:520px;}
+  .g-search > svg{position:absolute;left:16px;top:15px;color:var(--faint);}
+  .g-search .g-input{padding-left:46px;}
+  .g-search .t-btn{height:48px;flex:none;}
+  .g-hero .g-card{position:relative;max-width:none;padding:32px;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) * 1.6);
+    box-shadow:0 24px 64px -32px color-mix(in srgb,var(--acc) 40%,transparent);}
+  .g-hero .g-card .g-form{margin-top:24px;gap:16px;}
+  .g-sec{padding:48px 0;border-top:1px solid var(--line);}
+  .g-sec > h2{font-size:22px;font-weight:600;margin:0 0 24px;}
+  .g-foot{display:flex;flex-wrap:wrap;gap:16px 32px;padding:32px 0 56px;border-top:1px solid var(--line);color:var(--faint);font-size:14px;}
+  .g-foot span,.g-foot > a{display:inline-flex;align-items:center;gap:8px;}
+  .g-foot a{color:var(--muted);}
+  .g-foot a:hover{color:var(--text);}
+  .g-foot svg{width:16px;height:16px;}
+
+  @media (max-width:900px){
+    .g-login{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+    .g-side{gap:24px;padding:20px 20px 28px;border-right:0;border-bottom:1px solid var(--line);}
+    .g-side .g-water{width:300px;right:-90px;bottom:-150px;}
+    .g-side h1{font-size:22px;margin-bottom:8px;}
+    .g-side p{font-size:15px;}
+    .g-main{justify-content:flex-start;padding:32px 20px 24px;}
+    .g-top{padding:10px 16px;}
+    .g-top .g-langs{display:none;}
+    .g-top-login{margin-left:auto;}
+    .g-brand span{font-size:15px;}
+    .g-wrap{padding:0 20px;}
+    .g-hero{grid-template-columns:1fr;gap:32px;padding:32px 0 48px;}
+    .g-hero .g-water{width:340px;left:auto;right:-140px;top:-40px;}
+    .g-hero .g-card{padding:24px 20px;}
+    .g-search .t-btn{display:none;}
+    .g-sec{padding:32px 0;}
+    .g-foot{flex-direction:column;}
+  }
+
+  #tsu.g.lv .g-card,#tsu.g.lv .g-hero-txt{animation:lvIn .6s var(--ease) both;}
+  #tsu.g.lv .g-hero .g-card{animation-delay:.08s;}
+  #tsu.g.lv .g-water{animation:gWater 1.4s var(--ease) both;}
+  #tsu.g.lv .g-input,#tsu.g.lv .g-hero .g-card{border-radius:12px;}
+  #tsu.g.lv .g-hero .g-card{border-radius:calc(var(--rl) + 6px);background:radial-gradient(420px 220px at 100% 0%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%),var(--panel);}
+  @keyframes gWater{from{opacity:0;transform:scale(.96) rotate(-6deg);}}
+  @media (prefers-reduced-motion:reduce){ #tsu.g.lv *{animation:none!important;} }
+  `;
+
+  /* ------------------------------------------------------------------ *
+   * Boot
+   * ------------------------------------------------------------------ */
+  function applyTheme() {
+    addStyle('tsu-vars', themeVars());
+    if (app) app.classList.toggle('lv', isLively());
+    const docLang = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2);
+    LANG = settings.lang === 'auto' ? (STR[docLang] ? docLang : 'en') : settings.lang;
+  }
+
+  function readSession(html) {
+    const sk = /"sesskey":"([^"]+)"/.exec(html);
+    const uid = /"userId":(\d+)/.exec(html) || /data-userid="(\d+)"/.exec(html);
+    SESSKEY = sk ? sk[1] : '';
+    USERID = uid ? +uid[1] : 0;
+    const ut = document.querySelector('.usertext');
+    USERNAME = ut ? ut.textContent.trim() : '';
+  }
+
+  function mount() {
+    const html = document.documentElement.innerHTML;
+    readSession(html);
+    const loggedIn = document.body && document.body.classList.contains('loggedin') && SESSKEY && USERID;
+    const unboot = () => { const b = document.getElementById('tsu-boot'); if (b) b.remove(); };
+    if (!loggedIn) {
+      const guestPage = path === '/login/index.php' || path === '/' || path === '/index.php';
+      if (guestPage && document.body && document.body.classList.contains('notloggedin')) { mountGuest(html); return; }
+      unboot(); restyleOtherPage(); return;
+    }
+    if (path === '/login/index.php') { unboot(); restyleOtherPage(); return; }
+
+    // Keep the course page we already have, to avoid fetching it again
+    if (path === '/course/view.php') {
+      const cid = +params.get('id');
+      if (cid) {
+        initialCourseDoc = { id: cid, doc: new DOMParser().parseFromString(html, 'text/html') };
+        if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/course/' + cid);
+      }
+    } else if ((path === '/' || path === '/index.php')) {
+      initialHomeDoc = new DOMParser().parseFromString(html, 'text/html');
+      if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/info');
+    } else if (path === '/course/index.php' || path === '/course/search.php') {
+      initialCatDoc = new DOMParser().parseFromString(html, 'text/html');
+      if (!location.hash) {
+        const q = params.get('search') || params.get('q');
+        const cid = params.get('categoryid');
+        history.replaceState(null, '', location.pathname + location.search + (q ? '#/catalog?q=' + encodeURIComponent(q) : '#/catalog' + (cid ? '/' + cid : '')));
+      }
+    } else if (path === '/mod/quiz/view.php' && params.get('id')) {
+      initialQuizDoc = { key: 'view:' + params.get('id'), doc: new DOMParser().parseFromString(html, 'text/html') };
+      if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/quiz/' + params.get('id'));
+    } else if (path === '/mod/quiz/review.php' && params.get('attempt')) {
+      initialQuizDoc = { key: 'review:' + params.get('attempt'), doc: new DOMParser().parseFromString(html, 'text/html') };
+      const cm = params.get('cmid') || (/cmid-(\d+)/.exec(document.body.className) || [])[1] || '';
+      if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/review/' + params.get('attempt') + (cm ? '?cmid=' + cm : ''));
+    } else if (path === '/my/courses.php' && !location.hash) {
+      history.replaceState(null, '', location.pathname + '#/courses');
+    }
+
+    // Drop Moodle's styles and content
+    document.querySelectorAll('link[rel="stylesheet"]:not(#tsu-font), style:not([id^="tsu-"])').forEach((el) => el.remove());
+    applyTheme();
+    addStyle('tsu-app', APP_CSS);
+    rail = h('nav'); tabbar = h('nav');
+    main = h('main', { class: 't-main', id: 'tsu-main' });
+    app = h('div', { id: 'tsu', class: isLively() ? 'lv' : '' }, rail, main, tabbar);
+    addStyle('tsu-feat', FEAT_CSS);
+    addStyle('tsu-lively', LIVELY_CSS);
+    document.body.replaceChildren(app);
+    document.body.className = 'tsu';
+    document.getElementById('tsu-boot') && document.getElementById('tsu-boot').remove();
+
+    window.addEventListener('hashchange', render);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !/input|textarea|select/i.test((e.target.tagName || '')) && !e.target.isContentEditable) { e.preventDefault(); go('#/search'); }
+    });
+    render();
+    getUnreadMessages().then((n) => { counts.msgs = n; refreshChrome(); });
+    getNotifications().then((n) => { counts.notif = n.unread; refreshChrome(); }).catch(() => {});
+    getCourses().then(() => refreshChrome()).catch(() => {});
+    studyEnsureTick();
+  }
+
+  function restyleOtherPage() {
+    if (!settings.restyleOther) return;
+    if (!document.body || document.getElementById('tsu-back')) return;
+    applyTheme();
+    addFont();
+    addStyle('tsu-restyle', RESTYLE_CSS);
+    document.body.classList.add('tsu-restyle');
+    const back = document.createElement('a');
+    back.id = 'tsu-back';
+    back.href = document.body.classList.contains('loggedin') ? ROOT + '/my/' : ROOT + '/';
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.back + '</svg>';
+    back.appendChild(document.createTextNode(t('home')));
+    document.body.appendChild(back);
+  }
+
+  if (classicMode) return;
+
+  if (isTakeover) {
+    // Hide Moodle immediately to avoid a flash of the old page
+    applyTheme();
+    addFont();
+    addStyle('tsu-boot', 'html{background:' + (THEMES[settings.theme] || THEMES.slate).bg + '!important}body{visibility:hidden!important}');
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+  } else {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restyleOtherPage, { once: true });
+    else restyleOtherPage();
+  }
+})();

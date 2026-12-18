@@ -1,0 +1,241 @@
+"""Local test server for tsu-renovate.user.js.
+
+Serves pages saved from e-learning.tsu.ge (in ../../pages, never committed) with the
+userscript injected, and answers Moodle's AJAX calls with mock data.
+
+    python3 -I dev/harness/server.py pages tsu-renovate.user.js
+    then open http://127.0.0.1:8765/my/
+
+Useful extra addresses:
+    /?guest=1                   logged-out front page
+    /login/index.php?error=1    login page showing a wrong-password message
+    /my/?noevents=1             dashboard with no upcoming deadlines
+    /my/#/check                 the self-check page
+"""
+import http.server, json, os, re, sys, time, urllib.parse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PAGES, SCRIPT = sys.argv[1], sys.argv[2]
+LANG = os.environ.get('PLANG', 'en')
+PORT = int(os.environ.get('PORT', '8765'))
+now = int(time.time())
+
+
+def find(pred):
+    names = [f for f in os.listdir(PAGES) if pred(f)]
+    return names[0] if names else None
+
+
+COURSE = find(lambda f: f.startswith('კურსი_') and 'Basics' in f)
+QUIZ_VIEW = find(lambda f: f.startswith('Basics of Programming') and 'Workshop' in f)
+QUIZ_REVIEW = find(lambda f: f.startswith('Workshop 1'))
+CATALOG = find(lambda f: f.startswith('ყველა კურსი') and f.endswith('ge3.html'))
+
+
+def page(name):
+    html = open(os.path.join(PAGES, name), encoding='utf8').read()
+    html = re.sub(r'<script[^>]+src=[^>]*>\s*</script>', '', html)
+    inj = ('<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>'
+           '<script src="/__shim.js"></script><script src="/__user.js"></script>')
+    return re.sub(r'<head[^>]*>', lambda m: m.group(0) + inj, html, count=1)
+
+
+# The signed-in user's id, read from the saved dashboard, so "my" chat messages line up
+_m = re.search(r'"userId":(\d+)', open(os.path.join(PAGES, 'dashboard.html'), encoding='utf8').read())
+ME = int(_m.group(1)) if _m else 2
+
+MOCK = {
+    'core_course_get_enrolled_courses_by_timeline_classification': {'courses': [
+        {'id': 8222, 'fullname': 'Basics of Programming_2026_Fall', 'shortname': 'BoP', 'coursecategory': 'Computer Science', 'startdate': 0, 'enddate': 0, 'viewurl': 'x'},
+        {'id': 3636, 'fullname': 'IСT Literacy_2026', 'shortname': 'ICT', 'coursecategory': 'Computer Science', 'startdate': 0, 'enddate': 0, 'viewurl': 'x'},
+        {'id': 6256, 'fullname': 'Calculus', 'shortname': 'Calc', 'coursecategory': 'Mathematics', 'startdate': 0, 'enddate': 0, 'viewurl': 'x'},
+        {'id': 9002, 'fullname': 'English B2_2025_Spring', 'shortname': 'Eng', 'coursecategory': 'Languages', 'startdate': 0, 'enddate': 0, 'viewurl': 'x'},
+        {'id': 9003, 'fullname': 'Georgian Literature_2026', 'shortname': 'Geo', 'coursecategory': 'Humanities', 'startdate': 0, 'enddate': 0, 'viewurl': 'x'}], 'nextoffset': 5},
+    'core_calendar_get_action_events_by_timesort': {'events': [
+        {'id': 1, 'name': 'Workshop submission', 'activityname': 'Workshop: sorting algorithms', 'timesort': now + 86400 * 2, 'course': {'id': 8222, 'fullname': 'Basics of Programming_2026_Fall'}, 'url': '#', 'modulename': 'workshop', 'action': {'url': '#'}},
+        {'id': 2, 'activityname': 'Homework 4: functions', 'timesort': now + 3600 * 5, 'course': {'id': 8222, 'fullname': 'Basics of Programming_2026_Fall'}, 'url': 'https://e-learning.tsu.ge/mod/assign/view.php?id=990002', 'modulename': 'assign'},
+        {'id': 3, 'activityname': 'Essay draft', 'timesort': now - 86400, 'course': {'id': 9003, 'fullname': 'Georgian Literature_2026'}, 'url': '#', 'modulename': 'assign'},
+        {'id': 4, 'activityname': 'Table exercises', 'timesort': now + 86400 * 9, 'course': {'id': 3636, 'fullname': 'ICT'}, 'url': '#', 'modulename': 'assign'}]},
+    'message_popup_get_popup_notifications': {'unreadcount': 2, 'notifications': [
+        {'id': 11, 'subject': 'New forum post in Basics of Programming: Midterm room change', 'contexturl': 'https://e-learning.tsu.ge/mod/forum/discuss.php?d=77', 'timecreated': now - 3600, 'read': False},
+        {'id': 12, 'subject': 'Assignment graded: Homework 3', 'contexturl': '#', 'timecreated': now - 86400, 'read': False},
+        {'id': 13, 'subject': 'Workshop phase switched to assessment', 'contexturl': '#', 'timecreated': now - 86400 * 3, 'read': True}]},
+    'core_message_get_conversations': {'conversations': [
+        {'id': 5, 'name': '', 'members': [{'id': 1, 'fullname': 'Nino Beridze'}], 'messages': [{'text': '<p>Hi! Are the slides for week 4 uploaded?</p>', 'timecreated': now - 7200}], 'unreadcount': 1},
+        {'id': 6, 'name': '', 'members': [{'id': 3, 'fullname': 'Giorgi Kapanadze'}], 'messages': [{'text': '<p>Thanks, see you tomorrow</p>', 'timecreated': now - 86400 * 2}], 'unreadcount': 0}]},
+    'core_message_get_unread_conversations_count': 1,
+    'core_message_mark_notification_read': {'notificationid': 11},
+    'core_message_mark_all_notifications_as_read': True,
+}
+
+HITS = {'course': 0}
+SENT = []
+
+
+def act(cid, mod, name, ftype=None):
+    icon = f'<img class="activityicon" src="/theme/image.php/adaptable/core/1/f/{ftype}?filtericon=1">' if ftype else ''
+    return (f'<li class="activity activity-wrapper {mod} modtype_{mod}" data-for="cmitem" data-id="{cid}">'
+            f'<div data-region="activity-card" data-activityname="{name}">{icon}<div class="activityname">'
+            f'<a class="aalink" href="https://e-learning.tsu.ge/mod/{mod}/view.php?id={cid}"><span class="instancename">{name}</span></a>'
+            f'</div></div></li>')
+
+
+def extra_section():
+    """Assignments and a workshop added to the saved course page. From the 2nd load on, two new files appear."""
+    items = (act(990001, 'assign', 'Homework 3: loops') + act(990002, 'assign', 'Homework 4: functions')
+             + act(990003, 'assign', 'Project proposal') + act(990010, 'workshop', 'Workshop: sorting algorithms'))
+    if HITS['course'] >= 2:
+        items += act(990100, 'resource', 'Lecture 13 slides', 'pdf') + act(990101, 'resource', 'Exam topics', 'pdf')
+    return (f'<li class="section course-section main" data-for="section" data-id="999" data-number="30" '
+            f'data-sectionname="Assignments"><ul>{items}</ul></li>')
+
+
+ASSIGN = {
+    990001: ('submissionstatussubmitted', 'Submitted for grading', 'submissiongraded', 'Graded',
+             '<div class="feedback"><h3>Feedback</h3><table class="generaltable"><tr><th>Grade</th><td>8.00 / 10.00</td></tr></table></div>'),
+    990002: ('submissionstatusnew', 'No attempt', 'submissionnotgraded', 'Not graded', ''),
+    990003: ('submissionstatusdraft', 'Draft (not submitted)', 'submissionnotgraded', 'Not graded', ''),
+}
+
+
+def assign_page(i):
+    a = ASSIGN.get(i, ASSIGN[990002])
+    return ('<html><body><div data-region="activity-dates" class="activity-dates"><div><strong>Opened:</strong> Monday, 1 December 2026</div>'
+            '<div><strong>Due:</strong> Sunday, 20 December 2026, 11:59 PM</div></div>'
+            f'<div class="submissionstatustable"><table class="generaltable"><tr><th>Submission status</th><td class="{a[0]} cell c1">{a[1]}</td></tr>'
+            f'<tr><th>Grading status</th><td class="{a[2]} cell c1">{a[3]}</td></tr><tr><th>Time remaining</th><td>6 days</td></tr></table></div>{a[4]}</body></html>')
+
+
+WORKSHOP = ('<html><body><div data-region="activity-dates"><div><strong>Submissions deadline:</strong> Tuesday, 15 December 2026</div></div>'
+            '<div class="userplan"><dl><dt class="phase10">Setup phase</dt><dd class="phase10"><ul class="tasks"><li class="info">Workshop description</li></ul></dd>'
+            '<dt class="phase20">Submission phase</dt><dd class="phase20"><ul class="tasks"><li class="completed">Submit your work</li></ul></dd>'
+            '<dt class="phase30 active"><span class="phasetitle">Assessment phase</span></dt><dd class="phase30"><ul class="tasks">'
+            '<li class="completed">Submit your work</li><li class="todo">Assess peers (pending: 2 of 3)</li><li class="info">Total submissions: 24</li>'
+            '</ul></dd></dl></div></body></html>')
+
+THREAD = ('<html><body><h3 class="discussionname">Midterm moved to room 204</h3>'
+          '<article class="forum-post-container" data-region="post"><div data-region-content="forum-post-core"><header>'
+          '<a href="/user/view.php?id=5">Nino Beridze</a><time datetime="2026-12-10T10:00:00Z">10 Dec</time></header>'
+          '<h4 data-region-content="forum-post-core-subject">Midterm moved to room 204</h4><div class="post-content-container">'
+          '<p>Hello everyone,</p><p>The midterm on <strong>Thursday</strong> is moved to room 204, building 1. Bring your student ID.</p>'
+          '<ul><li>Start: 10:00</li><li>Duration: 90 minutes</li></ul></div></div><a href="/mod/forum/post.php?reply=501">Reply</a>'
+          '<div data-region="replies"><article class="forum-post-container" data-region="post"><div data-region-content="forum-post-core"><header>'
+          '<a href="/user/view.php?id=9">Giorgi Kapanadze</a><time datetime="2026-12-10T12:30:00Z">10 Dec</time></header>'
+          '<h4 data-region-content="forum-post-core-subject">Re: Midterm moved to room 204</h4><div class="post-content-container">'
+          '<p>Will the exam include week 10 topics?</p></div></div></article></div></article></body></html>')
+
+FORUM = ('<html><body><table><tr class="discussion"><th><a href="/mod/forum/discuss.php?d=77">Midterm moved to room 204</a></th>'
+         '<td><time datetime="2026-12-10T10:00:00Z"></time></td></tr><tr><th><a href="/mod/forum/discuss.php?d=78">Week 12 slides are up</a></th></tr></table></body></html>')
+
+CATALOG_COURSES = ['2026_computer architecture and organization', 'Basics of Programming_2026_Fall', 'Data Structures_2026_Fall_eng',
+                   'Ethical Hacking', 'Functional_Programing_2026']
+
+
+def catalog_courses(p, qs):
+    cid = qs.get('categoryid', ['0'])[0]
+    names = list(CATALOG_COURSES)
+    if p == '/course/search.php':
+        q = qs.get('search', qs.get('q', ['']))[0].lower()
+        names = [n for n in names + ['Calculus for Computer Science', 'DevOps', 'Compilers'] if q in n.lower()]
+    ids = {'Basics of Programming_2026_Fall': 8222}
+    boxes = ''.join(
+        f'<div class="coursebox clearfix" data-courseid="{ids.get(n, 7000 + i)}" data-type="1"><div class="info"><h3 class="coursename">'
+        f'<a class="aalink" href="https://e-learning.tsu.ge/course/view.php?id={ids.get(n, 7000 + i)}">{n}</a></h3>'
+        '<div class="enrolmenticons"><i class="icon fa fa-sign-in" title="Self enrolment"></i></div></div><div class="content">'
+        '<ul class="teachers"><li>Lecturer: <a href="#">Nino Beridze</a></li></ul>'
+        + ('<div class="coursecat">Category: <a href="#">Autumn semester</a></div>' if p == '/course/search.php' else '')
+        + '</div></div>' for i, n in enumerate(names))
+    if cid not in ('427', '236', '0') and p != '/course/search.php':
+        boxes = ''
+    return '<html><body><div role="main">' + boxes + '</div></body></html>'
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    def send(self, code, body, ctype='text/html; charset=utf-8', extra=None):
+        b = body if isinstance(body, bytes) else body.encode('utf8')
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(b)))
+        self.send_header('Cache-Control', 'no-store')
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        p, qs = u.path, urllib.parse.parse_qs(u.query)
+        if p == '/__shim.js':
+            return self.send(200, open(os.path.join(HERE, 'shim.js'), encoding='utf8').read(), 'text/javascript')
+        if p == '/__user.js':
+            return self.send(200, open(SCRIPT, encoding='utf8').read(), 'text/javascript; charset=utf-8')
+        if p in ('/course/index.php', '/course/search.php'):
+            if qs.get('browse') == ['courses'] or p == '/course/search.php':
+                return self.send(200, catalog_courses(p, qs))
+            return self.send(200, page(CATALOG))
+        if p in ('/', '/index.php'):
+            return self.send(200, page('home_logged_out.html' if 'guest' in qs else 'home.html'))
+        if p == '/login/index.php':
+            html = page('login_page.html')
+            if 'error' in qs:
+                html = html.replace('<form class="login-form"', '<div class="loginerrors"><div class="alert alert-danger" id="loginerrormessage" role="alert">'
+                                    'Invalid login, please try again</div></div><form class="login-form"', 1)
+            return self.send(200, html)
+        if p in ('/my/', '/my', '/my/index.php'):
+            return self.send(200, page('dashboard-en.html' if LANG == 'en' else 'dashboard.html'))
+        if p == '/my/courses.php':
+            return self.send(200, page('courses.html'))
+        if p == '/course/view.php':
+            HITS['course'] += 1
+            if qs.get('id', [''])[0] == '6256':
+                return self.send(200, page('calculus.html'))
+            html = page(COURSE)
+            html = re.sub(r'(<li[^>]*data-for="section")', lambda m: extra_section() + m.group(1), html, count=1)
+            return self.send(200, html)
+        if p == '/mod/assign/view.php':
+            return self.send(200, assign_page(int(qs['id'][0])))
+        if p == '/mod/workshop/view.php':
+            return self.send(200, WORKSHOP)
+        if p in ('/mod/quiz/view.php', '/mod/quiz/attempt.php'):
+            return self.send(200, page(QUIZ_VIEW))
+        if p == '/mod/quiz/review.php':
+            return self.send(200, page(QUIZ_REVIEW))
+        if p == '/mod/forum/discuss.php':
+            return self.send(200, THREAD)
+        if p == '/mod/forum/view.php':
+            return self.send(200, FORUM)
+        if p == '/mod/folder/view.php':
+            return self.send(200, page('folder.html'))
+        if p == '/mod/resource/view.php':
+            self.send_response(303)
+            self.send_header('Location', '/pluginfile.php/1/mod_resource/content/1/Lecture%20' + qs['id'][0] + '.pdf')
+            self.end_headers()
+            return
+        if p.startswith('/pluginfile.php'):
+            return self.send(200, b'%PDF-1.4 fake ' + p.encode(), 'application/pdf')
+        return self.send(404, 'not found')
+
+    def do_POST(self):
+        n = int(self.headers.get('Content-Length', 0))
+        body = json.loads(self.rfile.read(n))
+        m = body[0]['methodname']
+        reply = lambda data: self.send(200, json.dumps([{'error': False, 'data': data}]), 'application/json')
+        if m == 'core_calendar_get_action_events_by_timesort' and 'noevents' in self.headers.get('Referer', ''):
+            return reply({'events': []})
+        if m == 'core_message_get_conversation_messages':
+            msgs = [{'id': 1, 'useridfrom': 1, 'text': '<p>Hi! Are the slides for week 4 uploaded?</p>', 'timecreated': now - 86400 - 3600},
+                    {'id': 2, 'useridfrom': ME, 'text': '<p>Yes, they are in the Week 4 folder.<br>Also the lab sheet.</p>', 'timecreated': now - 86400 - 3000},
+                    {'id': 3, 'useridfrom': 1, 'text': '<p>Thanks! One more thing: is the homework due Sunday?</p>', 'timecreated': now - 7200}] + SENT
+            return reply({'id': 5, 'members': [{'id': 1, 'fullname': 'Nino Beridze'}, {'id': ME, 'fullname': 'You'}], 'messages': list(reversed(msgs))})
+        if m == 'core_message_send_messages_to_conversation':
+            for x in body[0]['args']['messages']:
+                SENT.append({'id': 100 + len(SENT), 'useridfrom': ME, 'text': x['text'], 'timecreated': int(time.time())})
+            return reply([{'id': 100}])
+        return reply(MOCK.get(m, {}))
+
+    def log_message(self, *a):
+        pass
+
+
+print(f'Serving on http://127.0.0.1:{PORT}/my/', flush=True)
+http.server.ThreadingHTTPServer(('127.0.0.1', PORT), H).serve_forever()

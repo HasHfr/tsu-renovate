@@ -1,0 +1,9 @@
+# Pages saved from the live site: they contain your name, session keys and course data
+pages/
+
+# Editor and OS clutter
+.vscode/
+.idea/
+*.swp
+.DS_Store
+__pycache__/
