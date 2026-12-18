@@ -11,14 +11,36 @@ Useful extra addresses:
     /login/index.php?error=1    login page showing a wrong-password message
     /my/?noevents=1             dashboard with no upcoming deadlines
     /my/#/check                 the self-check page
+
+Office previews: set SAMPLES to a folder of .docx/.xlsx/.pptx files (kept outside the
+repository). They show up in an extra "Office samples" section of the course page.
+@resource libraries are downloaded once into dev/harness/.cache (not committed).
 """
-import http.server, json, os, re, sys, time, urllib.parse
+import http.server, json, os, re, sys, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGES, SCRIPT = sys.argv[1], sys.argv[2]
 LANG = os.environ.get('PLANG', 'en')
 PORT = int(os.environ.get('PORT', '8765'))
 now = int(time.time())
+SAMPLES = os.environ.get('SAMPLES', '')
+SAMPLE_FILES = sorted(f for f in os.listdir(SAMPLES) if not f.endswith('.csv')) if SAMPLES else []
+SAMPLE_TYPE = {'docx': 'document', 'doc': 'document', 'xlsx': 'spreadsheet', 'xls': 'spreadsheet', 'pptx': 'powerpoint', 'ppt': 'powerpoint'}
+CACHE = os.path.join(HERE, '.cache')
+
+
+def resource(name):
+    """Text of an @resource from the userscript header, downloaded once."""
+    m = re.search(r'^// @resource\s+' + re.escape(name) + r'\s+(\S+)', open(SCRIPT, encoding='utf8').read(), re.M)
+    if not m:
+        return None
+    os.makedirs(CACHE, exist_ok=True)
+    path = os.path.join(CACHE, re.sub(r'[^\w.-]', '_', m.group(1)))
+    if not os.path.exists(path):
+        # Some CDNs refuse Python's default user agent
+        r = urllib.request.urlopen(urllib.request.Request(m.group(1), headers={'User-Agent': 'Mozilla/5.0'}))
+        open(path, 'wb').write(r.read())
+    return open(path, 'rb').read()
 
 
 def find(pred):
@@ -86,8 +108,14 @@ def extra_section():
              + act(990003, 'assign', 'Project proposal') + act(990010, 'workshop', 'Workshop: sorting algorithms'))
     if HITS['course'] >= 2:
         items += act(990100, 'resource', 'Lecture 13 slides', 'pdf') + act(990101, 'resource', 'Exam topics', 'pdf')
-    return (f'<li class="section course-section main" data-for="section" data-id="999" data-number="30" '
-            f'data-sectionname="Assignments"><ul>{items}</ul></li>')
+    out = (f'<li class="section course-section main" data-for="section" data-id="999" data-number="30" '
+           f'data-sectionname="Assignments"><ul>{items}</ul></li>')
+    if SAMPLE_FILES:
+        office = ''.join(act(990200 + i, 'resource', f.rsplit('.', 1)[0] + ' (' + f.rsplit('.', 1)[-1] + ')', SAMPLE_TYPE.get(f.rsplit('.', 1)[-1].lower(), 'unknown'))
+                         for i, f in enumerate(SAMPLE_FILES))
+        out = (f'<li class="section course-section main" data-for="section" data-id="998" data-number="29" '
+               f'data-sectionname="Office samples"><ul>{office}</ul></li>') + out
+    return out
 
 
 ASSIGN = {
@@ -167,6 +195,9 @@ class H(http.server.BaseHTTPRequestHandler):
         p, qs = u.path, urllib.parse.parse_qs(u.query)
         if p == '/__shim.js':
             return self.send(200, open(os.path.join(HERE, 'shim.js'), encoding='utf8').read(), 'text/javascript')
+        if p.startswith('/__res/'):
+            data = resource(urllib.parse.unquote(p[7:]))
+            return self.send(200, data, 'text/javascript; charset=utf-8') if data else self.send(404, 'no such resource')
         if p == '/__user.js':
             return self.send(200, open(SCRIPT, encoding='utf8').read(), 'text/javascript; charset=utf-8')
         if p in ('/course/index.php', '/course/search.php'):
@@ -207,11 +238,17 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/mod/folder/view.php':
             return self.send(200, page('folder.html'))
         if p == '/mod/resource/view.php':
+            rid = int(qs['id'][0])
+            fname = SAMPLE_FILES[rid - 990200] if 0 <= rid - 990200 < len(SAMPLE_FILES) else 'Lecture ' + str(rid) + '.pdf'
             self.send_response(303)
-            self.send_header('Location', '/pluginfile.php/1/mod_resource/content/1/Lecture%20' + qs['id'][0] + '.pdf')
+            self.send_header('Location', '/pluginfile.php/1/mod_resource/content/1/' + urllib.parse.quote(fname))
             self.end_headers()
             return
         if p.startswith('/pluginfile.php'):
+            fname = urllib.parse.unquote(p.rsplit('/', 1)[-1])
+            if fname in SAMPLE_FILES:
+                return self.send(200, open(os.path.join(SAMPLES, fname), 'rb').read(), 'application/octet-stream',
+                                 {'Content-Disposition': "inline; filename*=UTF-8''" + urllib.parse.quote(fname)})
             return self.send(200, b'%PDF-1.4 fake ' + p.encode(), 'application/pdf')
         return self.send(404, 'not found')
 

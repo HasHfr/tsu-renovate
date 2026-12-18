@@ -28,6 +28,12 @@ python3 -I dev/harness/server.py pages tsu-renovate.user.js
 
 Then open http://127.0.0.1:8765/my/. The server injects the script into the saved pages and answers Moodle's background requests with sample data. Other useful addresses are listed at the top of `dev/harness/server.py`.
 
+To try Office previews, point `SAMPLES` at a folder of your own `.docx`, `.xlsx` and `.pptx` files (keep it outside this repository). They appear in an "Office samples" section on the course page:
+
+```bash
+SAMPLES=~/office-samples python3 -I dev/harness/server.py pages tsu-renovate.user.js
+```
+
 Check the script for syntax errors before committing:
 
 ```bash

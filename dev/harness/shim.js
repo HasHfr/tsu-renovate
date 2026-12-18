@@ -12,3 +12,10 @@ window.GM_xmlhttpRequest = (o) => {
     o.onload({ status: r.status, responseText: text, response: o.responseType === 'arraybuffer' ? buf : text, finalUrl: r.url, responseHeaders: hdr });
   }).catch((e) => o.onerror && o.onerror(e));
 };
+// @resource files: the server downloads them once from the URLs in the script header
+window.GM_getResourceText = (name) => {
+  const x = new XMLHttpRequest();
+  x.open('GET', '/__res/' + encodeURIComponent(name), false);
+  x.send();
+  return x.status === 200 ? x.responseText : null;
+};

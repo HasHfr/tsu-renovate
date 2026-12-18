@@ -7,3 +7,4 @@ pages/
 *.swp
 .DS_Store
 __pycache__/
+dev/harness/.cache/

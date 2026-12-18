@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.8.1
+// @version      0.9.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -14,8 +14,12 @@
 // @grant        GM_setValue
 // @grant        GM_deleteValue
 // @grant        GM_xmlhttpRequest
+// @grant        GM_getResourceText
 // @connect      e-learning.tsu.ge
 // @require      https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js
+// @resource     jszip https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js
+// @resource     docx https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js
+// @resource     xlsx https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.core.min.js
 // ==/UserScript==
 
 (function () {
@@ -239,8 +243,9 @@
   // Strings for the study, tasks, notes, chat, and grades features
   const STR2 = {
     en: {
+      oldFormat: 'Older .{ext} files can’t be shown in the browser. Download it to open it.', pptNote: 'A simplified view: text, pictures and tables in place, without animations or exact fonts.', sheetMore: 'Showing the first {n} rows. Download the file to see the rest.', sheetEmpty: 'This sheet is empty.', slideN: 'Slide {n}',
       ckAfter: 'Skipped because “{name}” didn’t pass',
-      ckTitle: 'Self-check', ckSub: 'Tests every part of the dashboard against the live site, using the same code the app uses.', ckOpen: 'Run self-check', ckHint: 'Run this when something looks wrong, or after the university updates the site.', ckRunAgain: 'Run again', ckCopy: 'Copy report', ckCopied: 'Report copied', ckRunning: 'Checking {a} of {b}…', ckSummary: '{p} working, {w} to look at, {f} broken, {s} not tested', ckPass: 'Works', ckWarn: 'Look at this', ckFail: 'Broken', ckSkip: 'Not tested', ckFound: '{n} found', ckNone: 'None in your courses, so it couldn’t be tested', ckEmpty: 'The page loaded, but nothing could be read from it', ckTimeout: 'No answer after {n} seconds', ckReportHint: 'The report lists results and page addresses only, no names or messages. Send it along with a description of what looks wrong.', ckSession: 'Signed-in session', ckCourses: 'Your course list', ckCourse: 'Reading a course page', ckDeadlines: 'Upcoming deadlines', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'Assignment status', ckQuiz: 'Quiz grade and dates', ckReview: 'Quiz attempt review', ckWorkshop: 'Workshop phase', ckFolder: 'Folder contents', ckForum: 'Course announcements', ckThread: 'Forum discussion', ckEx: 'Textbook exercises', ckFront: 'University front page', ckCatalog: 'Course catalog', ckZip: 'Zip downloads', ckStorage: 'Saving your data',
+      ckTitle: 'Self-check', ckSub: 'Tests every part of the dashboard against the live site, using the same code the app uses.', ckOpen: 'Run self-check', ckHint: 'Run this when something looks wrong, or after the university updates the site.', ckRunAgain: 'Run again', ckCopy: 'Copy report', ckCopied: 'Report copied', ckRunning: 'Checking {a} of {b}…', ckSummary: '{p} working, {w} to look at, {f} broken, {s} not tested', ckPass: 'Works', ckWarn: 'Look at this', ckFail: 'Broken', ckSkip: 'Not tested', ckFound: '{n} found', ckNone: 'None in your courses, so it couldn’t be tested', ckEmpty: 'The page loaded, but nothing could be read from it', ckTimeout: 'No answer after {n} seconds', ckReportHint: 'The report lists results and page addresses only, no names or messages. Send it along with a description of what looks wrong.', ckSession: 'Signed-in session', ckCourses: 'Your course list', ckCourse: 'Reading a course page', ckDeadlines: 'Upcoming deadlines', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'Assignment status', ckQuiz: 'Quiz grade and dates', ckReview: 'Quiz attempt review', ckWorkshop: 'Workshop phase', ckFolder: 'Folder contents', ckForum: 'Course announcements', ckThread: 'Forum discussion', ckEx: 'Textbook exercises', ckFront: 'University front page', ckCatalog: 'Course catalog', ckZip: 'Zip downloads', ckOffice: 'Office previews', ckStorage: 'Saving your data',
       exTab: 'Exercises', exMaterials: 'Materials', exPage: 'p. {n}', exLeft: '{n} left', exMarkAll: 'Mark all done', exClear: 'Clear', exHideDone: 'Hide finished', exProgress: '{a} of {b} exercises done', exTextbook: 'Textbook exercises', exAllDone: 'Every exercise is ticked off.', exHint: 'Tap a number once you’ve solved it. Progress is saved in this browser.', exCurrent: 'This week', fEx: 'Exercises: tick off textbook exercises listed under course files',
       gLoginTitle: 'Log in', gLoginSub: 'Use your TSU e-learning account.', gUser: 'Username or email', gPass: 'Password', gShowPw: 'Show password', gHidePw: 'Hide password', gCaps: 'Caps Lock is on', gLogin: 'Log in', gForgot: 'Forgot your password?', gOr: 'or', gGuest: 'Continue as guest', gNoAcc: 'No account yet?', gSignup: 'Create one', gUni: 'Ivane Javakhishvili Tbilisi State University', gTag: 'Courses, deadlines and files in one place.', gHeroT: 'Your courses, deadlines and files', gHeroP: 'Log in to pick up where you left off. You can search the course catalog without an account.', gSearchPh: 'Search courses', gFaculties: 'Faculties', gContact: 'Questions about your account? Write to', gLoginFail: 'The login form didn’t load.', gOpenLogin: 'Open the login page', gLoggingIn: 'Logging in…',
       quizInfo: 'About this quiz', attemptN: 'Attempt {n}', startAttempt: 'Start attempt', continueAttempt: 'Continue attempt', finalGrade: 'Final grade', noAttempts: 'You haven’t attempted this quiz yet.',
@@ -266,8 +271,9 @@
       newMaterials: '{n} new materials', unreadN: '{n} unread', continueWith: 'Continue where you left off', seeAll: 'See all', pickCourse: 'Course', length: 'Length',
     },
     ka: {
+      oldFormat: 'ძველი .{ext} ფაილები ბრაუზერში ვერ გამოჩნდება. გასახსნელად ჩამოტვირთე.', pptNote: 'გამარტივებული ხედი: ტექსტი, სურათები და ცხრილები თავის ადგილას, ანიმაციებისა და ზუსტი შრიფტების გარეშე.', sheetMore: 'ნაჩვენებია პირველი {n} სტრიქონი. დანარჩენის სანახავად ჩამოტვირთე ფაილი.', sheetEmpty: 'ეს ფურცელი ცარიელია.', slideN: 'სლაიდი {n}',
       ckAfter: 'გამოტოვდა, რადგან „{name}“ ვერ შემოწმდა',
-      ckTitle: 'თვითშემოწმება', ckSub: 'ამოწმებს პანელის ყველა ნაწილს ცოცხალ საიტზე, იმავე კოდით, რასაც აპი იყენებს.', ckOpen: 'შემოწმების გაშვება', ckHint: 'გაუშვი, როცა რამე არასწორად ჩანს, ან როცა უნივერსიტეტი საიტს განაახლებს.', ckRunAgain: 'თავიდან გაშვება', ckCopy: 'ანგარიშის კოპირება', ckCopied: 'ანგარიში დაკოპირდა', ckRunning: 'მოწმდება {a} / {b}…', ckSummary: 'მუშაობს {p}, სანახავია {w}, გაფუჭებულია {f}, არ შემოწმდა {s}', ckPass: 'მუშაობს', ckWarn: 'ნახე', ckFail: 'გაფუჭებულია', ckSkip: 'არ შემოწმდა', ckFound: 'ნაპოვნია {n}', ckNone: 'შენს კურსებში არ არის, ამიტომ ვერ შემოწმდა', ckEmpty: 'გვერდი ჩაიტვირთა, მაგრამ მისგან ვერაფერი წავიკითხე', ckTimeout: '{n} წამში პასუხი არ მოვიდა', ckReportHint: 'ანგარიშში მხოლოდ შედეგები და გვერდების მისამართებია, სახელები და შეტყობინებები არა. გაგზავნე იმის აღწერასთან ერთად, რაც არასწორად ჩანს.', ckSession: 'შესული სესია', ckCourses: 'შენი კურსების სია', ckCourse: 'კურსის გვერდის წაკითხვა', ckDeadlines: 'მოახლოებული ვადები', ckNotif: 'შეტყობინებები', ckMsgs: 'მიმოწერა', ckAssign: 'დავალების სტატუსი', ckQuiz: 'ქვიზის შეფასება და თარიღები', ckReview: 'ქვიზის მცდელობის მიმოხილვა', ckWorkshop: 'ვორქშოპის ეტაპი', ckFolder: 'საქაღალდის შიგთავსი', ckForum: 'კურსის განცხადებები', ckThread: 'ფორუმის დისკუსია', ckEx: 'სახელმძღვანელოს სავარჯიშოები', ckFront: 'უნივერსიტეტის მთავარი გვერდი', ckCatalog: 'კურსების კატალოგი', ckZip: 'Zip ჩამოტვირთვა', ckStorage: 'მონაცემების შენახვა',
+      ckTitle: 'თვითშემოწმება', ckSub: 'ამოწმებს პანელის ყველა ნაწილს ცოცხალ საიტზე, იმავე კოდით, რასაც აპი იყენებს.', ckOpen: 'შემოწმების გაშვება', ckHint: 'გაუშვი, როცა რამე არასწორად ჩანს, ან როცა უნივერსიტეტი საიტს განაახლებს.', ckRunAgain: 'თავიდან გაშვება', ckCopy: 'ანგარიშის კოპირება', ckCopied: 'ანგარიში დაკოპირდა', ckRunning: 'მოწმდება {a} / {b}…', ckSummary: 'მუშაობს {p}, სანახავია {w}, გაფუჭებულია {f}, არ შემოწმდა {s}', ckPass: 'მუშაობს', ckWarn: 'ნახე', ckFail: 'გაფუჭებულია', ckSkip: 'არ შემოწმდა', ckFound: 'ნაპოვნია {n}', ckNone: 'შენს კურსებში არ არის, ამიტომ ვერ შემოწმდა', ckEmpty: 'გვერდი ჩაიტვირთა, მაგრამ მისგან ვერაფერი წავიკითხე', ckTimeout: '{n} წამში პასუხი არ მოვიდა', ckReportHint: 'ანგარიშში მხოლოდ შედეგები და გვერდების მისამართებია, სახელები და შეტყობინებები არა. გაგზავნე იმის აღწერასთან ერთად, რაც არასწორად ჩანს.', ckSession: 'შესული სესია', ckCourses: 'შენი კურსების სია', ckCourse: 'კურსის გვერდის წაკითხვა', ckDeadlines: 'მოახლოებული ვადები', ckNotif: 'შეტყობინებები', ckMsgs: 'მიმოწერა', ckAssign: 'დავალების სტატუსი', ckQuiz: 'ქვიზის შეფასება და თარიღები', ckReview: 'ქვიზის მცდელობის მიმოხილვა', ckWorkshop: 'ვორქშოპის ეტაპი', ckFolder: 'საქაღალდის შიგთავსი', ckForum: 'კურსის განცხადებები', ckThread: 'ფორუმის დისკუსია', ckEx: 'სახელმძღვანელოს სავარჯიშოები', ckFront: 'უნივერსიტეტის მთავარი გვერდი', ckCatalog: 'კურსების კატალოგი', ckZip: 'Zip ჩამოტვირთვა', ckOffice: 'Office ფაილების გადახედვა', ckStorage: 'მონაცემების შენახვა',
       exTab: 'სავარჯიშოები', exMaterials: 'მასალები', exPage: 'გვ. {n}', exLeft: 'დარჩა {n}', exMarkAll: 'ყველას მონიშვნა', exClear: 'გასუფთავება', exHideDone: 'დასრულებულების დამალვა', exProgress: 'შესრულებულია {a} / {b}', exTextbook: 'სახელმძღვანელოს სავარჯიშოები', exAllDone: 'ყველა სავარჯიშო მონიშნულია.', exHint: 'დააჭირე ნომერს, როცა ამოხსნი. პროგრესი ამ ბრაუზერში ინახება.', exCurrent: 'ეს კვირა', fEx: 'სავარჯიშოები: მონიშნე ფაილების ქვეშ მითითებული სავარჯიშოები',
       gLoginTitle: 'შესვლა', gLoginSub: 'გამოიყენე შენი თსუ e-learning ანგარიში.', gUser: 'მომხმარებელი ან ელფოსტა', gPass: 'პაროლი', gShowPw: 'პაროლის ჩვენება', gHidePw: 'პაროლის დამალვა', gCaps: 'Caps Lock ჩართულია', gLogin: 'შესვლა', gForgot: 'დაგავიწყდა პაროლი?', gOr: 'ან', gGuest: 'სტუმრად შესვლა', gNoAcc: 'ჯერ არ გაქვს ანგარიში?', gSignup: 'შექმენი', gUni: 'ივანე ჯავახიშვილის სახელობის თბილისის სახელმწიფო უნივერსიტეტი', gTag: 'კურსები, ვადები და ფაილები ერთ ადგილას.', gHeroT: 'შენი კურსები, ვადები და ფაილები', gHeroP: 'შედი და გააგრძელე იქიდან, სადაც გაჩერდი. კურსების კატალოგში ძებნა ანგარიშის გარეშეც შეგიძლია.', gSearchPh: 'მოძებნე კურსები', gFaculties: 'ფაკულტეტები', gContact: 'ანგარიშთან დაკავშირებული კითხვებისთვის მოგვწერე:', gLoginFail: 'შესვლის ფორმა ვერ ჩაიტვირთა.', gOpenLogin: 'შესვლის გვერდის გახსნა', gLoggingIn: 'შესვლა…',
       quizInfo: 'ქვიზის შესახებ', attemptN: 'მცდელობა {n}', startAttempt: 'მცდელობის დაწყება', continueAttempt: 'მცდელობის გაგრძელება', finalGrade: 'საბოლოო შეფასება', noAttempts: 'ეს ქვიზი ჯერ არ გაგივლია.',
@@ -293,8 +299,9 @@
       newMaterials: '{n} ახალი მასალა', unreadN: '{n} წაუკითხავი', continueWith: 'განაგრძე იქიდან, სადაც გაჩერდი', seeAll: 'ყველა', pickCourse: 'კურსი', length: 'ხანგრძლივობა',
     },
     fr: {
+      oldFormat: 'Les anciens fichiers .{ext} ne peuvent pas s’afficher dans le navigateur. Téléchargez-le pour l’ouvrir.', pptNote: 'Vue simplifiée : texte, images et tableaux à leur place, sans animations ni polices exactes.', sheetMore: 'Affichage des {n} premières lignes. Téléchargez le fichier pour voir la suite.', sheetEmpty: 'Cette feuille est vide.', slideN: 'Diapositive {n}',
       ckAfter: 'Ignoré car « {name} » n’a pas réussi',
-      ckTitle: 'Autodiagnostic', ckSub: 'Teste chaque partie du tableau de bord sur le site réel, avec le même code que l’application.', ckOpen: 'Lancer l’autodiagnostic', ckHint: 'À lancer quand quelque chose semble faux, ou après une mise à jour du site par l’université.', ckRunAgain: 'Relancer', ckCopy: 'Copier le rapport', ckCopied: 'Rapport copié', ckRunning: 'Vérification {a} sur {b}…', ckSummary: '{p} fonctionnent, {w} à vérifier, {f} en panne, {s} non testés', ckPass: 'Fonctionne', ckWarn: 'À vérifier', ckFail: 'En panne', ckSkip: 'Non testé', ckFound: '{n} trouvés', ckNone: 'Aucun dans vos cours, donc impossible à tester', ckEmpty: 'La page s’est chargée, mais rien n’a pu y être lu', ckTimeout: 'Pas de réponse après {n} secondes', ckReportHint: 'Le rapport contient seulement les résultats et les adresses des pages, sans noms ni messages. Envoyez-le avec une description du problème.', ckSession: 'Session connectée', ckCourses: 'Votre liste de cours', ckCourse: 'Lecture d’une page de cours', ckDeadlines: 'Échéances à venir', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'État des devoirs', ckQuiz: 'Note et dates des tests', ckReview: 'Relecture d’une tentative', ckWorkshop: 'Phase de l’atelier', ckFolder: 'Contenu des dossiers', ckForum: 'Annonces du cours', ckThread: 'Discussion du forum', ckEx: 'Exercices du manuel', ckFront: 'Page d’accueil de l’université', ckCatalog: 'Catalogue des cours', ckZip: 'Téléchargements zip', ckStorage: 'Enregistrement de vos données',
+      ckTitle: 'Autodiagnostic', ckSub: 'Teste chaque partie du tableau de bord sur le site réel, avec le même code que l’application.', ckOpen: 'Lancer l’autodiagnostic', ckHint: 'À lancer quand quelque chose semble faux, ou après une mise à jour du site par l’université.', ckRunAgain: 'Relancer', ckCopy: 'Copier le rapport', ckCopied: 'Rapport copié', ckRunning: 'Vérification {a} sur {b}…', ckSummary: '{p} fonctionnent, {w} à vérifier, {f} en panne, {s} non testés', ckPass: 'Fonctionne', ckWarn: 'À vérifier', ckFail: 'En panne', ckSkip: 'Non testé', ckFound: '{n} trouvés', ckNone: 'Aucun dans vos cours, donc impossible à tester', ckEmpty: 'La page s’est chargée, mais rien n’a pu y être lu', ckTimeout: 'Pas de réponse après {n} secondes', ckReportHint: 'Le rapport contient seulement les résultats et les adresses des pages, sans noms ni messages. Envoyez-le avec une description du problème.', ckSession: 'Session connectée', ckCourses: 'Votre liste de cours', ckCourse: 'Lecture d’une page de cours', ckDeadlines: 'Échéances à venir', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'État des devoirs', ckQuiz: 'Note et dates des tests', ckReview: 'Relecture d’une tentative', ckWorkshop: 'Phase de l’atelier', ckFolder: 'Contenu des dossiers', ckForum: 'Annonces du cours', ckThread: 'Discussion du forum', ckEx: 'Exercices du manuel', ckFront: 'Page d’accueil de l’université', ckCatalog: 'Catalogue des cours', ckZip: 'Téléchargements zip', ckOffice: 'Aperçu des fichiers Office', ckStorage: 'Enregistrement de vos données',
       exTab: 'Exercices', exMaterials: 'Supports', exPage: 'p. {n}', exLeft: '{n} restants', exMarkAll: 'Tout cocher', exClear: 'Effacer', exHideDone: 'Masquer les terminés', exProgress: '{a} exercices faits sur {b}', exTextbook: 'Exercices du manuel', exAllDone: 'Tous les exercices sont cochés.', exHint: 'Touchez un numéro une fois l’exercice résolu. La progression est enregistrée dans ce navigateur.', exCurrent: 'Cette semaine', fEx: 'Exercices : cocher les exercices indiqués sous les fichiers du cours',
       gLoginTitle: 'Connexion', gLoginSub: 'Utilisez votre compte TSU e-learning.', gUser: 'Nom d’utilisateur ou e-mail', gPass: 'Mot de passe', gShowPw: 'Afficher le mot de passe', gHidePw: 'Masquer le mot de passe', gCaps: 'Verr. Maj est activé', gLogin: 'Se connecter', gForgot: 'Mot de passe oublié ?', gOr: 'ou', gGuest: 'Continuer en invité', gNoAcc: 'Pas encore de compte ?', gSignup: 'Créer un compte', gUni: 'Université d’État de Tbilissi Ivane Javakhishvili', gTag: 'Cours, échéances et fichiers au même endroit.', gHeroT: 'Vos cours, échéances et fichiers', gHeroP: 'Connectez-vous pour reprendre là où vous en étiez. Le catalogue des cours est consultable sans compte.', gSearchPh: 'Rechercher des cours', gFaculties: 'Facultés', gContact: 'Une question sur votre compte ? Écrivez à', gLoginFail: 'Le formulaire de connexion n’a pas pu être chargé.', gOpenLogin: 'Ouvrir la page de connexion', gLoggingIn: 'Connexion…',
       quizInfo: 'À propos de ce test', attemptN: 'Tentative {n}', startAttempt: 'Commencer', continueAttempt: 'Continuer la tentative', finalGrade: 'Note finale', noAttempts: 'Vous n’avez pas encore fait ce test.',
@@ -320,8 +327,9 @@
       newMaterials: '{n} nouveaux supports', unreadN: '{n} non lus', continueWith: 'Reprendre là où vous en étiez', seeAll: 'Tout voir', pickCourse: 'Cours', length: 'Durée',
     },
     ru: {
+      oldFormat: 'Старые файлы .{ext} нельзя показать в браузере. Скачайте файл, чтобы открыть его.', pptNote: 'Упрощённый вид: текст, картинки и таблицы на своих местах, без анимаций и точных шрифтов.', sheetMore: 'Показаны первые {n} строк. Скачайте файл, чтобы увидеть остальное.', sheetEmpty: 'Этот лист пуст.', slideN: 'Слайд {n}',
       ckAfter: 'Пропущено, так как «{name}» не прошло',
-      ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа за {n} секунд', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckStorage: 'Сохранение ваших данных',
+      ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа за {n} секунд', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckOffice: 'Просмотр файлов Office', ckStorage: 'Сохранение ваших данных',
       exTab: 'Упражнения', exMaterials: 'Материалы', exPage: 'стр. {n}', exLeft: 'осталось {n}', exMarkAll: 'Отметить все', exClear: 'Сбросить', exHideDone: 'Скрыть выполненные', exProgress: 'Выполнено {a} из {b}', exTextbook: 'Упражнения из учебника', exAllDone: 'Все упражнения отмечены.', exHint: 'Нажмите на номер, когда решите задачу. Прогресс сохраняется в этом браузере.', exCurrent: 'Эта неделя', fEx: 'Упражнения: отмечать задачи, указанные под файлами курса',
       gLoginTitle: 'Вход', gLoginSub: 'Используйте свою учётную запись TSU e-learning.', gUser: 'Логин или e-mail', gPass: 'Пароль', gShowPw: 'Показать пароль', gHidePw: 'Скрыть пароль', gCaps: 'Включён Caps Lock', gLogin: 'Войти', gForgot: 'Забыли пароль?', gOr: 'или', gGuest: 'Войти как гость', gNoAcc: 'Нет учётной записи?', gSignup: 'Создать', gUni: 'Тбилисский государственный университет имени Иване Джавахишвили', gTag: 'Курсы, сроки и файлы в одном месте.', gHeroT: 'Ваши курсы, сроки и файлы', gHeroP: 'Войдите, чтобы продолжить с того места, где остановились. Каталог курсов доступен и без учётной записи.', gSearchPh: 'Поиск курсов', gFaculties: 'Факультеты', gContact: 'Вопросы об учётной записи? Пишите на', gLoginFail: 'Не удалось загрузить форму входа.', gOpenLogin: 'Открыть страницу входа', gLoggingIn: 'Вход…',
       quizInfo: 'О тесте', attemptN: 'Попытка {n}', startAttempt: 'Начать попытку', continueAttempt: 'Продолжить попытку', finalGrade: 'Итоговая оценка', noAttempts: 'Вы ещё не проходили этот тест.',
@@ -1165,6 +1173,42 @@
   .t-ck.fail .t-ck-st{color:#F08C8C;}
   .t-ck .t-icon-btn[hidden]{display:none;}
   @media (max-width:760px){ .t-ck .t-ck-st{display:none;} }
+
+  /* Office previews */
+  .t-docx{padding:12px 0;}
+  .t-docx .docx-wrapper{background:transparent!important;padding:0!important;align-items:center;}
+  .t-docx .docx-wrapper > section.docx{box-shadow:0 8px 24px rgba(0,0,0,.35)!important;margin-bottom:16px!important;}
+  .t-docx.reflow{padding:8px;}
+  .t-docx.reflow .docx-wrapper > section.docx{width:auto!important;min-height:0!important;padding:20px 16px!important;border-radius:8px;}
+  .t-docx.reflow table{max-width:100%;}
+  .t-docx.reflow img{max-width:100%;height:auto;}
+  .t-sheet-tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;}
+  .t-sheet-tabs button{height:32px;padding:0 12px;border-radius:var(--r-sm);color:var(--muted);white-space:nowrap;}
+  .t-sheet-tabs button[aria-selected="true"]{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);}
+  .t-sheet-view{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .t-sheet-scroll{flex:1;min-height:0;overflow:auto;}
+  .t-sheet{border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;}
+  .t-sheet th,.t-sheet td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 10px;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+  .t-sheet td.num{text-align:right;}
+  .t-sheet thead th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--faint);font-weight:600;text-align:center;}
+  .t-sheet tbody th{position:sticky;left:0;z-index:1;background:var(--panel);color:var(--faint);font-weight:400;text-align:right;min-width:44px;}
+  .t-sheet thead th.corner{left:0;z-index:3;}
+  .t-sheet tbody tr:hover td{background:var(--acc-soft);}
+  .t-ppt{display:flex;flex-direction:column;gap:20px;padding:4px 20px 24px;}
+  .t-ppt-note{margin:12px 20px 4px;}
+  .t-ppt-fig{margin:0;}
+  .t-ppt-fig figcaption{text-align:center;font-size:12px;color:var(--faint);margin-top:6px;}
+  .t-ppt-slide{position:relative;width:100%;overflow:hidden;container-type:inline-size;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);
+    color:#1a1a1a;font-family:var(--ppt-minor);line-height:1.15;background:#fff;}
+  .t-ppt-el{position:absolute;box-sizing:border-box;}
+  .t-ppt-img{object-fit:fill;}
+  .t-ppt-txt{position:absolute;inset:0;display:flex;flex-direction:column;padding:0.8cqw 1cqw;overflow:visible;}
+  .t-ppt-p{margin:0 0 .25em;overflow-wrap:break-word;}
+  .t-ppt-p.bu{display:block;padding-left:1.1em;text-indent:-1.1em;}
+  .t-ppt-bu{display:inline-block;width:1.1em;text-indent:0;}
+  .t-ppt-tbl{width:100%;height:100%;border-collapse:collapse;}
+  .t-ppt-tbl td{border:1px solid rgba(0,0,0,.25);padding:.4cqw .6cqw;vertical-align:top;position:relative;}
+  .t-ppt-tbl .t-ppt-txt{position:static;padding:0;}
 
   /* Lively additions */
   #tsu.lv .t-drawer{animation:lvDrawer .32s var(--ease);}
@@ -2498,7 +2542,7 @@
         it.mod === 'resource' || it.mod === 'folder'
           ? h('button', { class: 't-icon-btn', title: t('download'), 'aria-label': t('download'), onclick: () => { onOpen(); downloadItems([it], it.name); } }, icon('download'))
           : it.mod === 'url' ? h('a', { class: 't-icon-btn', href: it.url, target: '_blank', rel: 'noopener', 'aria-label': t('link'), onclick: onOpen }, icon('external')) : null));
-    wrap.append(row, it.ex && feat('exercises') ? exStrip(it) : null, noteSlot, filesBox);
+    wrap.append(...[row, it.ex && feat('exercises') ? exStrip(it) : null, noteSlot, filesBox].filter(Boolean));
     if (feat('itemNotes')) updPeek();
     return wrap;
   }
@@ -2693,7 +2737,8 @@
   /* ------------------------------------------------------------------ *
    * File preview (PDF, images, text) in a side drawer
    * ------------------------------------------------------------------ */
-  const PREV_KINDS = new Set(['pdf', 'image', 'text', 'sourcecode']);
+  const HAS_LIBS = typeof GM_getResourceText === 'function';
+  const PREV_KINDS = new Set(['pdf', 'image', 'text', 'sourcecode'].concat(HAS_LIBS ? ['document', 'spreadsheet', 'powerpoint'] : []));
   function previewKind(ft, name) {
     const k = name ? guessType(name) : 'unknown';
     if (PREV_KINDS.has(k)) return k;
@@ -2701,6 +2746,7 @@
     if (/pdf/.test(ft || '')) return 'pdf';
     if (/image|jpeg|png|gif|bmp/.test(ft || '')) return 'image';
     if (/^text$|sourcecode/.test(ft || '')) return 'text';
+    if (HAS_LIBS && /^(document|spreadsheet|powerpoint)$/.test(ft || '')) return ft;
     return '';
   }
   const canPreviewMod = (mod, ft) => feat('preview') && mod === 'resource' && !!previewKind(ft);
@@ -2714,6 +2760,430 @@
     p.classList.add('out');
     setTimeout(() => p.remove(), isLively() ? 220 : 0);
   }
+
+  /* ------------------------------------------------------------------ *
+   * Office previews. The libraries are Violentmonkey resources: stored
+   * at install time and only run when such a file is opened.
+   * ------------------------------------------------------------------ */
+  const libCache = {};
+  function loadLib(name) {
+    if (!libCache[name]) {
+      libCache[name] = (async () => {
+        const dep = name === 'docx' ? await loadLib('jszip') : null;
+        const src = GM_getResourceText(name);
+        if (!src) throw new Error('Missing library ' + name);
+        const module = { exports: {} };
+        // Only docx-preview asks for a module (JSZip); the others would try optional Node modules
+        const req = dep ? (n) => (n === 'jszip' ? dep : undefined) : undefined;
+        // eslint-disable-next-line no-new-func
+        new Function('module', 'exports', 'require', 'define', src + '\n//# sourceURL=tsu-' + name + '.js')(module, module.exports, req, undefined);
+        return module.exports;
+      })();
+      libCache[name].catch(() => { delete libCache[name]; });
+    }
+    return libCache[name];
+  }
+
+  async function renderDocx(data, body, alive) {
+    const lib = await loadLib('docx');
+    if (!alive()) return;
+    const pages = h('div', { class: 't-docx' });
+    const styles = h('div');
+    body.replaceChildren(styles, pages);
+    await lib.renderAsync(data, pages, styles, {
+      className: 'docx', inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true,
+      renderHeaders: true, renderFooters: true, renderFootnotes: true, useBase64URL: false, experimental: false,
+    });
+    // Wide drawer: shrink whole pages to fit. Phone: drop the paper size so text reflows at full size.
+    const fit = () => {
+      const page = pages.querySelector('section.docx');
+      if (!page) return;
+      const room = body.clientWidth - 24;
+      if (room < 560) { pages.classList.add('reflow'); pages.style.zoom = ''; return; }
+      const z = Math.min(1, room / page.offsetWidth);
+      pages.style.zoom = z < 0.99 ? String(z) : '';
+    };
+    requestAnimationFrame(fit);
+  }
+
+  async function renderSheet(data, body, alive) {
+    const XLSX = await loadLib('xlsx');
+    if (!alive()) return;
+    const MAXR = 2000, MAXC = 60;
+    const wb = XLSX.read(data, { type: 'array', cellDates: true, sheetRows: MAXR + 1, dense: true });
+    const tabs = h('div', { class: 't-sheet-tabs', role: 'tablist' });
+    const view = h('div', { class: 't-sheet-view' });
+    const show = (i) => {
+      tabs.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-selected', i === j ? 'true' : 'false'));
+      const ws = wb.Sheets[wb.SheetNames[i]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: true });
+      if (!rows.length) { view.replaceChildren(h('div', { class: 't-empty' }, t('sheetEmpty'))); return; }
+      const cols = Math.min(MAXC, Math.max(...rows.map((r) => r.length)));
+      const shown = rows.slice(0, MAXR);
+      view.replaceChildren(
+        h('div', { class: 't-sheet-scroll' }, h('table', { class: 't-sheet' },
+          h('thead', null, h('tr', null, h('th', { class: 'corner' }), Array.from({ length: cols }, (_, c) => h('th', null, XLSX.utils.encode_col(c))))),
+          h('tbody', null, shown.map((r, ri) => h('tr', null, h('th', null, ri + 1),
+            Array.from({ length: cols }, (_, c) => {
+              const v = r[c] == null ? '' : String(r[c]);
+              return h('td', { class: /^-?[\d\s.,%]+$/.test(v) && v.trim() ? 'num' : null }, v);
+            })))))),
+        ...(rows.length > MAXR ? [h('p', { class: 't-hint', style: { margin: '10px 16px' } }, t('sheetMore', { n: MAXR }))] : []));
+    };
+    wb.SheetNames.forEach((n, i) => tabs.append(h('button', { role: 'tab', onclick: () => show(i) }, n)));
+    body.replaceChildren(...(wb.SheetNames.length > 1 ? [tabs] : []), view);
+    show(0);
+  }
+
+  /* PowerPoint: a light renderer for lecture slides (text, pictures, tables) */
+  async function renderPptx(data, body, urls, alive) {
+    const files = fflate.unzipSync(data, { filter: (f) => /^ppt\/(presentation\.xml|_rels\/|slides\/|slideLayouts\/|slideMasters\/|media\/|theme\/)/.test(f.name) });
+    const dec = new TextDecoder();
+    const xmlCache = {};
+    const xml = (p) => {
+      if (!(p in xmlCache)) xmlCache[p] = files[p] ? new DOMParser().parseFromString(dec.decode(files[p]), 'application/xml') : null;
+      return xmlCache[p];
+    };
+    const all = (el, name) => (el ? [...el.getElementsByTagNameNS('*', name)] : []);
+    const one = (el, name) => (el ? el.getElementsByTagNameNS('*', name)[0] || null : null);
+    const kids = (el, name) => (el && el.children ? [...el.children].filter((c) => c.localName === name) : []);
+    const kid = (el, name) => kids(el, name)[0] || null;
+    const resolve = (dir, target) => {
+      if (/^\//.test(target)) return target.slice(1);
+      const parts = (dir + target).split('/');
+      const out = [];
+      parts.forEach((x) => { if (x === '..') out.pop(); else if (x !== '.') out.push(x); });
+      return out.join('/');
+    };
+    const relsCache = {};
+    const rels = (p) => {
+      if (relsCache[p]) return relsCache[p];
+      const dir = p.replace(/[^/]+$/, '');
+      const d = xml(dir + '_rels/' + p.split('/').pop() + '.rels');
+      const m = {};
+      all(d, 'Relationship').forEach((r) => {
+        if (r.getAttribute('TargetMode') === 'External') return;
+        m[r.getAttribute('Id')] = { target: resolve(dir, r.getAttribute('Target')), type: (r.getAttribute('Type') || '').split('/').pop() };
+      });
+      return (relsCache[p] = m);
+    };
+    const rid = (el, name) => el && (el.getAttribute('r:' + name) || el.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', name));
+    const relOfType = (p, type) => Object.values(rels(p)).find((r) => r.type === type);
+
+    const pres = xml('ppt/presentation.xml');
+    if (!pres) throw new Error('Not a presentation');
+    const sz = one(pres, 'sldSz');
+    const W = +(sz && sz.getAttribute('cx')) || 9144000, H = +(sz && sz.getAttribute('cy')) || 6858000;
+    const slidePaths = all(one(pres, 'sldIdLst'), 'sldId').map((e) => (rels('ppt/presentation.xml')[rid(e, 'id')] || {}).target).filter((p) => p && files[p]);
+
+    // Images, decoded once per presentation
+    const media = {};
+    const mediaUrl = (p) => {
+      if (p in media) return media[p];
+      const ext = (p.split('.').pop() || '').toLowerCase();
+      const mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml', webp: 'image/webp' }[ext];
+      media[p] = mime && files[p] ? URL.createObjectURL(new Blob([files[p]], { type: mime })) : null;
+      if (media[p]) urls.push(media[p]);
+      return media[p];
+    };
+
+    // Theme colours, through the master's colour map
+    const themeCache = {};
+    const themeFor = (masterPath) => {
+      if (themeCache[masterPath]) return themeCache[masterPath];
+      const th = relOfType(masterPath, 'theme');
+      const scheme = {};
+      const cs = one(th && xml(th.target), 'clrScheme');
+      if (cs) [...cs.children].forEach((c) => {
+        const v = one(c, 'srgbClr'), sys = one(c, 'sysClr');
+        scheme[c.localName] = '#' + ((v && v.getAttribute('val')) || (sys && sys.getAttribute('lastClr')) || '000000');
+      });
+      const map = {};
+      const cm = one(xml(masterPath), 'clrMap');
+      if (cm) [...cm.attributes].forEach((a) => { map[a.name] = a.value; });
+      const majorFont = one(one(th && xml(th.target), 'majorFont'), 'latin');
+      const minorFont = one(one(th && xml(th.target), 'minorFont'), 'latin');
+      return (themeCache[masterPath] = { scheme, map, major: majorFont && majorFont.getAttribute('typeface'), minor: minorFont && minorFont.getAttribute('typeface') });
+    };
+    const colorOf = (fillParent, theme) => {
+      const sf = fillParent && (fillParent.localName === 'solidFill' ? fillParent : kid(fillParent, 'solidFill'));
+      return sf ? colorFromClr(sf.firstElementChild, theme) : null;
+    };
+    const colorFromClr = (c, theme) => {
+      if (!c) return null;
+      let hex = null;
+      if (c.localName === 'srgbClr') hex = '#' + c.getAttribute('val');
+      else if (c.localName === 'schemeClr') {
+        const v = c.getAttribute('val');
+        const key = { tx1: theme.map.tx1 || 'dk1', tx2: theme.map.tx2 || 'dk2', bg1: theme.map.bg1 || 'lt1', bg2: theme.map.bg2 || 'lt2' }[v] || v;
+        hex = theme.scheme[key] || null;
+      } else if (c.localName === 'sysClr') hex = '#' + (c.getAttribute('lastClr') || '000000');
+      else if (c.localName === 'prstClr') hex = c.getAttribute('val');
+      if (!hex) return null;
+      const lum = kid(c, 'lumMod'), off = kid(c, 'lumOff'), alpha = kid(c, 'alpha');
+      if ((lum || off) && /^#[0-9a-f]{6}$/i.test(hex)) {
+        const m = lum ? +lum.getAttribute('val') / 100000 : 1, o = off ? +off.getAttribute('val') / 100000 : 0;
+        hex = '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * m + 255 * o))).toString(16).padStart(2, '0')).join('');
+      }
+      return alpha ? `color-mix(in srgb, ${hex} ${+alpha.getAttribute('val') / 1000}%, transparent)` : hex;
+    };
+
+    const phOf = (sp) => one(kid(sp, 'nvSpPr') || kid(sp, 'nvPicPr') || kid(sp, 'nvGraphicFramePr'), 'ph');
+    const phType = (ph) => {
+      const tp = ph.getAttribute('type');
+      if (tp === 'ctrTitle') return 'title';
+      if (tp === 'subTitle') return 'body';
+      return tp || 'body';
+    };
+    const findPh = (doc, ph) => {
+      if (!doc) return null;
+      const idx = ph.getAttribute('idx'), tp = phType(ph);
+      const sps = all(one(doc, 'spTree'), 'sp');
+      return sps.find((x) => { const p = phOf(x); return p && idx != null && p.getAttribute('idx') === idx; })
+        || sps.find((x) => { const p = phOf(x); return p && phType(p) === tp; }) || null;
+    };
+    // Position of a shape: spPr/xfrm (shapes, pictures), grpSpPr/xfrm (groups) or xfrm (tables)
+    const xfrmOf = (el) => {
+      if (!el) return null;
+      const pr = kid(el, 'spPr') || kid(el, 'grpSpPr');
+      return pr ? kid(pr, 'xfrm') : kid(el, 'xfrm');
+    };
+    const box = (x) => {
+      if (!x) return null;
+      const off = kid(x, 'off'), ext = kid(x, 'ext');
+      return off && ext ? { x: +off.getAttribute('x'), y: +off.getAttribute('y'), w: +ext.getAttribute('cx'), h: +ext.getAttribute('cy') } : null;
+    };
+    const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
+    const fs = (hundredthsPt) => 'calc(' + (hundredthsPt / 100) + ' / ' + (W / 12700) + ' * 100cqw)';
+
+    // Wingdings/Symbol bullet characters, by their code in the font
+    const BULLET_GLYPHS = { 0x6c: '●', 0x6e: '■', 0x71: '❑', 0x75: '◆', 0x76: '❖', 0xa7: '▪', 0xa8: '•', 0xa4: '•', 0x9f: '•', 0xb7: '•', 0xd8: '➢', 0xe0: '➢', 0xfc: '✓', 0xf0: '➔', 0x77: '◆' };
+    function bulletGlyph(ch, font) {
+      const code = ch.codePointAt(0);
+      const symbolic = /wingdings|symbol|webdings/i.test(font || '') || (code >= 0xf000 && code <= 0xf0ff);
+      if (!symbolic) return ch;
+      return BULLET_GLYPHS[code & 0xff] || '•';
+    }
+
+    // Paragraph properties are looked up in order: the paragraph, the shape's own list style,
+    // the layout placeholder, the master placeholder, then the master's text styles.
+    function styleChain(kind, lvl, ppr, lists, master) {
+      const name = 'lvl' + (lvl + 1) + 'pPr';
+      const chain = [ppr];
+      lists.forEach((ls) => chain.push(kid(ls, name)));
+      const st = one(master, kind === 'title' ? 'titleStyle' : kind === 'other' ? 'otherStyle' : 'bodyStyle');
+      chain.push(st && kid(st, name));
+      return chain.filter(Boolean);
+    }
+    const pick = (chain, fn) => { for (const el of chain) { const v = fn(el); if (v != null && v !== '') return v; } return null; };
+    const DEFAULT_SZ = { title: [4400], body: [3200, 2800, 2400, 2000, 2000] };
+
+    function textBody(sp, ctx, kind, phSources) {
+      const tb = kid(sp, 'txBody');
+      if (!tb) return null;
+      const out = h('div', { class: 't-ppt-txt' });
+      const bodies = [kid(tb, 'bodyPr')].concat((phSources || []).map((s) => one(s, 'bodyPr')));
+      const anchor = pick(bodies, (b) => b.getAttribute('anchor')) || (kind === 'title' ? 'ctr' : 't');
+      out.style.justifyContent = { t: 'flex-start', ctr: 'center', b: 'flex-end' }[anchor] || 'flex-start';
+      // Shrink-to-fit, as PowerPoint saved it
+      const fit = one(kid(tb, 'bodyPr'), 'normAutofit');
+      const scale = fit && fit.getAttribute('fontScale') ? +fit.getAttribute('fontScale') / 100000 : 1;
+      const lineCut = fit && fit.getAttribute('lnSpcReduction') ? +fit.getAttribute('lnSpcReduction') / 100000 : 0;
+      if (lineCut) out.style.lineHeight = String(1.15 * (1 - lineCut));
+      const lists = [kid(tb, 'lstStyle')].concat((phSources || []).map((s) => one(s, 'lstStyle')));
+      const autonum = {};
+      kids(tb, 'p').forEach((p) => {
+        const ppr = kid(p, 'pPr');
+        const lvl = +(ppr && ppr.getAttribute('lvl')) || 0;
+        const chain = styleChain(kind, lvl, ppr, lists, ctx.master);
+        const defs = chain.map((c) => kid(c, 'defRPr')).filter(Boolean);
+        const algn = pick(chain, (c) => c.getAttribute('algn')) || 'l';
+        const para = h('p', { class: 't-ppt-p' });
+        para.style.textAlign = { l: 'left', ctr: 'center', r: 'right', just: 'justify', dist: 'justify' }[algn] || 'left';
+        const marL = pick(chain, (c) => c.getAttribute('marL'));
+        if (marL != null) para.style.marginLeft = pct(+marL, W).replace('%', 'cqw');
+        else if (lvl) para.style.marginLeft = (lvl * 4) + 'cqw';
+        const baseSz = +pick(defs, (d) => d.getAttribute('sz')) || (DEFAULT_SZ[kind] ? DEFAULT_SZ[kind][Math.min(lvl, DEFAULT_SZ[kind].length - 1)] : 1800);
+        const baseBold = pick(defs, (d) => d.getAttribute('b')) === '1';
+        const baseColor = pick(defs, (d) => colorOf(d, ctx.theme));
+        let firstSz = 0;
+        [...p.children].forEach((r) => {
+          if (r.localName === 'br') { para.append(h('br')); return; }
+          if (r.localName !== 'r' && r.localName !== 'fld') return;
+          const rp = kid(r, 'rPr');
+          // Symbol-font characters typed into the text (private-use codes) become their look-alikes
+          const span = h('span', null, ((kid(r, 't') || {}).textContent || '').replace(/[\uf000-\uf0ff]/g, (c) => bulletGlyph(c)));
+          const size = (+(rp && rp.getAttribute('sz')) || baseSz) * scale;
+          if (!firstSz) firstSz = size;
+          span.style.fontSize = fs(size);
+          const b = rp && rp.getAttribute('b');
+          if (b != null ? b === '1' : baseBold) span.style.fontWeight = '700';
+          if (rp && rp.getAttribute('i') === '1') span.style.fontStyle = 'italic';
+          if (rp && rp.getAttribute('u') && rp.getAttribute('u') !== 'none') span.style.textDecoration = 'underline';
+          const col = colorOf(rp, ctx.theme) || baseColor;
+          if (col) span.style.color = col;
+          const latin = rp && kid(rp, 'latin');
+          const face = latin && latin.getAttribute('typeface');
+          if (face && !/^\+/.test(face)) span.style.fontFamily = `"${face}", ${kind === 'title' ? 'var(--ppt-major)' : 'var(--ppt-minor)'}`;
+          para.append(span);
+        });
+        // Line height and gaps follow the paragraph's own text size
+        para.style.fontSize = fs(firstSz || baseSz * scale);
+        if (!para.textContent.trim()) para.append('\u00a0');
+        else {
+          const bu = pick(chain, (c) => [...c.children].find((x) => /^bu(None|Char|AutoNum|Blip)$/.test(x.localName)) || null);
+          let mark = null;
+          if (bu && bu.localName === 'buChar') mark = bulletGlyph(bu.getAttribute('char') || '•', pick(chain, (c) => { const f = kid(c, 'buFont'); return f && f.getAttribute('typeface'); }));
+          else if (bu && bu.localName === 'buAutoNum') { autonum[lvl] = (autonum[lvl] || 0) + 1; mark = autonum[lvl] + '.'; }
+          else if (bu && bu.localName === 'buBlip') mark = '•';
+          if (mark) {
+            const pctSize = pick(chain, (c) => { const z = kid(c, 'buSzPct'); return z && z.getAttribute('val'); });
+            const buCol = pick(chain, (c) => colorOf(kid(c, 'buClr'), ctx.theme));
+            para.classList.add('bu');
+            para.prepend(h('span', { class: 't-ppt-bu', style: {
+              fontSize: pctSize ? (+pctSize / 1000) + '%' : null, color: buCol || null } }, mark));
+          }
+        }
+        out.append(para);
+      });
+      return out;
+    }
+
+    function place(el, b, tf) {
+      if (!b) return false;
+      const r = tf(b);
+      Object.assign(el.style, { left: pct(r.x, W), top: pct(r.y, H), width: pct(r.w, W), height: pct(r.h, H) });
+      return true;
+    }
+
+    function drawTree(tree, ctx, out, tf, skipPh) {
+      [...(tree ? tree.children : [])].forEach((el) => {
+        const name = el.localName;
+        if (name === 'grpSp') {
+          const x = xfrmOf(el);
+          const off = x && kid(x, 'off'), ext = x && kid(x, 'ext'), co = x && kid(x, 'chOff'), ce = x && kid(x, 'chExt');
+          let sub = tf;
+          if (off && ext && co && ce && +ce.getAttribute('cx') && +ce.getAttribute('cy')) {
+            const sx = +ext.getAttribute('cx') / +ce.getAttribute('cx'), sy = +ext.getAttribute('cy') / +ce.getAttribute('cy');
+            sub = (b) => tf({ x: +off.getAttribute('x') + (b.x - +co.getAttribute('x')) * sx, y: +off.getAttribute('y') + (b.y - +co.getAttribute('y')) * sy, w: b.w * sx, h: b.h * sy });
+          }
+          drawTree(el, ctx, out, sub, skipPh);
+          return;
+        }
+        const ph = phOf(el);
+        if (ph && skipPh) return;
+        if (name === 'sp' || name === 'cxnSp') {
+          let x = xfrmOf(el);
+          const kind = ph ? phType(ph) : 'other';
+          let phSources = null;
+          if (ph) {
+            if (/^(dt|ftr|sldNum)$/.test(ph.getAttribute('type') || '')) return;
+            const lay = findPh(ctx.layout, ph), mas = findPh(ctx.masterDoc, ph);
+            if (!box(x)) x = (lay && xfrmOf(lay)) || (mas && xfrmOf(mas));
+            phSources = [lay, mas].filter(Boolean);
+          }
+          const d = h('div', { class: 't-ppt-el' });
+          if (!place(d, box(x), tf)) return;
+          const spPr = kid(el, 'spPr');
+          // Fills and outlines only for shapes a box can draw; other geometry keeps just its text
+          const geom = kid(spPr, 'prstGeom');
+          const shape = geom ? geom.getAttribute('prst') : kid(spPr, 'custGeom') ? 'custom' : 'rect';
+          const drawable = /^(rect|roundRect|ellipse|line|straightConnector1|snip1Rect|flowChartProcess|flowChartAlternateProcess)$/.test(shape);
+          const fill = drawable ? colorOf(spPr, ctx.theme) : null;
+          if (fill) d.style.background = fill;
+          const ln = kid(spPr, 'ln');
+          const lc = drawable && ln && !kid(ln, 'noFill') && colorOf(ln, ctx.theme);
+          if (lc) d.style.border = `max(1px, calc(${(+ln.getAttribute('w') || 12700) / 12700} / ${W / 12700} * 100cqw)) solid ${lc}`;
+          if (shape === 'roundRect' || shape === 'flowChartAlternateProcess') d.style.borderRadius = '8%';
+          if (shape === 'ellipse') d.style.borderRadius = '50%';
+          if (name === 'cxnSp') { d.style.borderWidth = '0'; d.style.borderTop = lc ? `1px solid ${lc}` : ''; d.style.height = '0'; }
+          const txt = textBody(el, ctx, kind, phSources);
+          if (txt) d.append(txt);
+          if (txt || fill || lc) out.append(d);
+        } else if (name === 'pic') {
+          const blip = one(el, 'blip');
+          const rel = blip && rels(ctx.path)[rid(blip, 'embed')];
+          const u = rel && mediaUrl(rel.target);
+          if (!u) return;
+          const img = h('img', { class: 't-ppt-el t-ppt-img', src: u, alt: '', loading: 'lazy', decoding: 'async' });
+          if (place(img, box(xfrmOf(el)), tf)) out.append(img);
+        } else if (name === 'graphicFrame') {
+          const tbl = one(el, 'tbl');
+          if (!tbl) return;
+          const d = h('div', { class: 't-ppt-el' });
+          if (!place(d, box(kid(el, 'xfrm')), tf)) return;
+          const table = h('table', { class: 't-ppt-tbl' });
+          kids(tbl, 'tr').forEach((tr) => {
+            const row = h('tr');
+            kids(tr, 'tc').forEach((tc) => {
+              if (tc.getAttribute('hMerge') === '1' || tc.getAttribute('vMerge') === '1') return;
+              const cell = h('td', { colspan: tc.getAttribute('gridSpan') || null, rowspan: tc.getAttribute('rowSpan') || null });
+              const tcPr = kid(tc, 'tcPr');
+              const bg = colorOf(tcPr, ctx.theme);
+              if (bg) cell.style.background = bg;
+              const tx = textBody(tc, ctx, 'other', null);
+              if (tx) cell.append(tx);
+              row.append(cell);
+            });
+            table.append(row);
+          });
+          d.append(table);
+          out.append(d);
+        }
+      });
+    }
+
+    function background(docs, theme) {
+      for (const [doc, path] of docs) {
+        const bg = one(doc, 'bg');
+        if (!bg) continue;
+        const pr = kid(bg, 'bgPr');
+        if (pr) {
+          const blip = one(pr, 'blip');
+          const rel = blip && rels(path)[rid(blip, 'embed')];
+          const u = rel && mediaUrl(rel.target);
+          if (u) return { image: u };
+          const c = colorOf(pr, theme);
+          if (c) return { color: c };
+        }
+        const ref = kid(bg, 'bgRef');
+        const c = ref && colorFromClr(ref.firstElementChild, theme);
+        if (c) return { color: c };
+      }
+      return { color: '#ffffff' };
+    }
+
+    if (!alive()) return;
+    const list = h('div', { class: 't-ppt' });
+    body.replaceChildren(h('p', { class: 't-hint t-ppt-note' }, t('pptNote')), list);
+    const ident = (b) => b;
+    for (let i = 0; i < slidePaths.length; i++) {
+      if (!alive()) return;
+      const path = slidePaths[i];
+      const doc = xml(path);
+      const layRel = relOfType(path, 'slideLayout');
+      const layoutPath = layRel && layRel.target;
+      const layout = layoutPath && xml(layoutPath);
+      const masRel = layoutPath && relOfType(layoutPath, 'slideMaster');
+      const masterPath = masRel && masRel.target;
+      const masterDoc = masterPath && xml(masterPath);
+      const theme = masterPath ? themeFor(masterPath) : { scheme: {}, map: {} };
+      const ctx = { path, layout, masterDoc, master: masterDoc, theme };
+      const slide = h('div', { class: 't-ppt-slide', role: 'img', 'aria-label': t('slideN', { n: i + 1 }), style: { aspectRatio: W + ' / ' + H } });
+      slide.style.setProperty('--ppt-major', `"${theme.major || 'Calibri'}", Carlito, Arial, sans-serif`);
+      slide.style.setProperty('--ppt-minor', `"${theme.minor || 'Calibri'}", Carlito, Arial, sans-serif`);
+      const bg = background([[doc, path], [layout, layoutPath], [masterDoc, masterPath]], theme);
+      if (bg.image) { slide.style.backgroundImage = `url("${bg.image}")`; slide.style.backgroundSize = '100% 100%'; } else slide.style.background = bg.color;
+      // Decorations from the master and layout (logos, bars), then the slide itself
+      const showMaster = !doc || (one(doc, 'sld') || doc.documentElement).getAttribute('showMasterSp') !== '0';
+      if (showMaster && masterDoc && (!layout || layout.documentElement.getAttribute('showMasterSp') !== '0')) drawTree(one(masterDoc, 'spTree'), Object.assign({}, ctx, { path: masterPath }), slide, ident, true);
+      if (showMaster && layout) drawTree(one(layout, 'spTree'), Object.assign({}, ctx, { path: layoutPath }), slide, ident, true);
+      drawTree(one(doc, 'spTree'), ctx, slide, ident, false);
+      list.append(h('figure', { class: 't-ppt-fig' }, slide, h('figcaption', null, i + 1 + ' / ' + slidePaths.length)));
+      if (i % 8 === 7) await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+
   async function openPreview({ title, item, url, name }) {
     closePreview();
     const body = h('div', { class: 't-drawer-body' }, skeleton(5));
@@ -2732,7 +3202,8 @@
     document.addEventListener('keydown', escClose);
     closeBtn.focus();
     let blobUrl = null;
-    wrap.cleanup = () => { if (blobUrl) URL.revokeObjectURL(blobUrl); };
+    const extraUrls = [];
+    wrap.cleanup = () => { if (blobUrl) URL.revokeObjectURL(blobUrl); extraUrls.forEach((u) => URL.revokeObjectURL(u)); };
     try {
       const f = await fetchFile(item ? { path: '', item, url: '/mod/resource/view.php?id=' + item.id + '&redirect=1' } : { path: '', name, url });
       if (previewEl !== wrap) return;
@@ -2751,6 +3222,24 @@
         body.replaceChildren(h('div', { class: 't-drawer-img' }, h('img', { src: blobUrl, alt: fname })));
       } else if (kind === 'text' || kind === 'sourcecode') {
         body.replaceChildren(h('pre', { class: 't-drawer-pre' }, new TextDecoder().decode(f.data.slice(0, 400000))));
+      } else if (kind === 'document' || kind === 'spreadsheet' || kind === 'powerpoint') {
+        const isZip = f.data[0] === 0x50 && f.data[1] === 0x4B;
+        const isOle = f.data[0] === 0xD0 && f.data[1] === 0xCF;
+        const old = () => body.replaceChildren(h('div', { class: 't-empty' }, t('oldFormat', { ext: ext || (kind === 'document' ? 'doc' : 'ppt') })),
+          h('div', { style: { padding: '0 20px' } }, h('button', { class: 't-btn primary', onclick: () => saveBlob(new Blob([f.data]), fname) }, icon('download'), t('download'))));
+        const alive = () => previewEl === wrap;
+        try {
+          if (kind === 'spreadsheet') await renderSheet(f.data, body, alive);
+          else if (isOle) old();
+          else if (!isZip || /^(odt|odp|rtf)$/.test(ext)) throw new Error('Unsupported format');
+          else if (kind === 'document') await renderDocx(f.data, body, alive);
+          else await renderPptx(f.data, body, extraUrls, alive);
+        } catch (err) {
+          console.warn('[tsu] preview failed', err);
+          if (!alive()) return;
+          body.replaceChildren(h('div', { class: 't-empty' }, t('previewFail')),
+            h('div', { style: { padding: '0 20px' } }, h('button', { class: 't-btn primary', onclick: () => saveBlob(new Blob([f.data]), fname) }, icon('download'), t('download'))));
+        }
       } else {
         body.replaceChildren(h('div', { class: 't-empty' }, t('previewFail')),
           h('div', { style: { padding: '0 20px' } }, h('button', { class: 't-btn primary', onclick: () => saveBlob(new Blob([f.data]), fname) }, icon('download'), t('download'))));
@@ -4274,6 +4763,14 @@
       }],
       ['ckCatalog', async () => found((await getCatTree(true)).length, '/course/index.php')],
       ['ckZip', async () => (typeof fflate !== 'undefined' && fflate.zipSync ? res('pass') : res('fail', 'fflate'))],
+      ['ckOffice', async () => {
+        if (!HAS_LIBS) return res('fail', 'GM_getResourceText');
+        const bad = [];
+        for (const [name, test] of [['docx', (m) => m.renderAsync], ['xlsx', (m) => m.read && m.utils]]) {
+          try { if (!test(await loadLib(name))) bad.push(name); } catch (e) { bad.push(name + ': ' + (e && e.message || e)); }
+        }
+        return bad.length ? res('fail', bad.join('; ')) : res('pass', 'Word, Excel, PowerPoint');
+      }],
       ['ckStorage', async () => {
         const v = 'ok-' + Date.now();
         store.set('_selfcheck', v);
