@@ -12,8 +12,8 @@ Useful extra addresses:
     /my/?noevents=1             dashboard with no upcoming deadlines
     /my/#/check                 the self-check page
 
-Office previews: set SAMPLES to a folder of .docx/.xlsx/.pptx files (kept outside the
-repository). They show up in an extra "Office samples" section of the course page.
+Sample files: set SAMPLES to a folder of .pdf/.docx/.xlsx/.pptx files (kept outside the
+repository). They show up in an extra "Sample files" section of the course page.
 @resource libraries are downloaded once into dev/harness/.cache (not committed).
 """
 import http.server, json, os, re, sys, time, urllib.parse, urllib.request
@@ -25,7 +25,7 @@ PORT = int(os.environ.get('PORT', '8765'))
 now = int(time.time())
 SAMPLES = os.environ.get('SAMPLES', '')
 SAMPLE_FILES = sorted(f for f in os.listdir(SAMPLES) if not f.endswith('.csv')) if SAMPLES else []
-SAMPLE_TYPE = {'docx': 'document', 'doc': 'document', 'xlsx': 'spreadsheet', 'xls': 'spreadsheet', 'pptx': 'powerpoint', 'ppt': 'powerpoint'}
+SAMPLE_TYPE = {'pdf': 'pdf', 'docx': 'document', 'doc': 'document', 'xlsx': 'spreadsheet', 'xls': 'spreadsheet', 'pptx': 'powerpoint', 'ppt': 'powerpoint'}
 CACHE = os.path.join(HERE, '.cache')
 
 
@@ -114,7 +114,7 @@ def extra_section():
         office = ''.join(act(990200 + i, 'resource', f.rsplit('.', 1)[0] + ' (' + f.rsplit('.', 1)[-1] + ')', SAMPLE_TYPE.get(f.rsplit('.', 1)[-1].lower(), 'unknown'))
                          for i, f in enumerate(SAMPLE_FILES))
         out = (f'<li class="section course-section main" data-for="section" data-id="998" data-number="29" '
-               f'data-sectionname="Office samples"><ul>{office}</ul></li>') + out
+               f'data-sectionname="Sample files"><ul>{office}</ul></li>') + out
     return out
 
 

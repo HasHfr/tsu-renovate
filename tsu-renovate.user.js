@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.9.0
+// @version      0.10.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -20,6 +20,8 @@
 // @resource     jszip https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js
 // @resource     docx https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js
 // @resource     xlsx https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.core.min.js
+// @resource     pdfjs https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs
+// @resource     pdfworker https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs
 // ==/UserScript==
 
 (function () {
@@ -43,7 +45,7 @@
     tidyNames: true,
     bgCheckHours: 6,         // 0 = off
     restyleOther: true,
-    features: { tasks: true, news: true, preview: true, itemNotes: true, chat: true, grades: true, study: true, exercises: true },
+    features: { tasks: true, news: true, preview: true, itemNotes: true, chat: true, grades: true, study: true, exercises: true, fileSearch: true },
   };
   const store = {
     get(k, d) { try { const v = GM_getValue(k); return v === undefined ? d : v; } catch (e) { return d; } },
@@ -243,6 +245,7 @@
   // Strings for the study, tasks, notes, chat, and grades features
   const STR2 = {
     en: {
+      fFiles: 'Search inside files', fsPartial: '{n} files searchable so far', fsContinue: 'Continue reading', fsTitle: 'Inside files', fsIntro: 'Search the text of the PDFs, slides and Word files in your courses. Each file is downloaded once and its text stays on this device.', fsStart: 'Read course files', fsUpdate: 'Check for new files', fsStatus: '{n} files searchable, updated {t}', fsSkipped: '{n} have no text to read (scanned or old formats)', fsListing: 'Looking for files in your courses…', fsRunning: 'Reading files: {a} of {b}', fsStop: 'Stop', fsStopped: 'Stopped. Everything read so far is searchable.', fsSlide: 'slide {n}', fsMorePages: '+{n} more', fsOpenAt: 'Open at page {n}', ckPdf: 'Reading text from PDFs',
       oldFormat: 'Older .{ext} files can’t be shown in the browser. Download it to open it.', pptNote: 'A simplified view: text, pictures and tables in place, without animations or exact fonts.', sheetMore: 'Showing the first {n} rows. Download the file to see the rest.', sheetEmpty: 'This sheet is empty.', slideN: 'Slide {n}',
       ckAfter: 'Skipped because “{name}” didn’t pass',
       ckTitle: 'Self-check', ckSub: 'Tests every part of the dashboard against the live site, using the same code the app uses.', ckOpen: 'Run self-check', ckHint: 'Run this when something looks wrong, or after the university updates the site.', ckRunAgain: 'Run again', ckCopy: 'Copy report', ckCopied: 'Report copied', ckRunning: 'Checking {a} of {b}…', ckSummary: '{p} working, {w} to look at, {f} broken, {s} not tested', ckPass: 'Works', ckWarn: 'Look at this', ckFail: 'Broken', ckSkip: 'Not tested', ckFound: '{n} found', ckNone: 'None in your courses, so it couldn’t be tested', ckEmpty: 'The page loaded, but nothing could be read from it', ckTimeout: 'No answer after {n} seconds', ckReportHint: 'The report lists results and page addresses only, no names or messages. Send it along with a description of what looks wrong.', ckSession: 'Signed-in session', ckCourses: 'Your course list', ckCourse: 'Reading a course page', ckDeadlines: 'Upcoming deadlines', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'Assignment status', ckQuiz: 'Quiz grade and dates', ckReview: 'Quiz attempt review', ckWorkshop: 'Workshop phase', ckFolder: 'Folder contents', ckForum: 'Course announcements', ckThread: 'Forum discussion', ckEx: 'Textbook exercises', ckFront: 'University front page', ckCatalog: 'Course catalog', ckZip: 'Zip downloads', ckOffice: 'Office previews', ckStorage: 'Saving your data',
@@ -271,6 +274,7 @@
       newMaterials: '{n} new materials', unreadN: '{n} unread', continueWith: 'Continue where you left off', seeAll: 'See all', pickCourse: 'Course', length: 'Length',
     },
     ka: {
+      fFiles: 'ფაილებში ძიება', fsPartial: 'ჯერჯერობით საძიებოა {n} ფაილი', fsContinue: 'კითხვის გაგრძელება', fsTitle: 'ფაილებში', fsIntro: 'მოძებნე ტექსტი შენი კურსების PDF-ებში, სლაიდებსა და Word ფაილებში. თითოეული ფაილი ერთხელ ჩამოიტვირთება და მისი ტექსტი ამ მოწყობილობაზე რჩება.', fsStart: 'კურსის ფაილების წაკითხვა', fsUpdate: 'ახალი ფაილების შემოწმება', fsStatus: 'საძიებოა {n} ფაილი, განახლდა {t}', fsSkipped: '{n} ფაილში წასაკითხი ტექსტი არ არის (დასკანერებული ან ძველი ფორმატი)', fsListing: 'ვეძებ ფაილებს შენს კურსებში…', fsRunning: 'ფაილების კითხვა: {a} / {b}', fsStop: 'შეჩერება', fsStopped: 'შეჩერდა. რაც უკვე წავიკითხე, საძიებოა.', fsSlide: 'სლაიდი {n}', fsMorePages: '+{n} სხვა', fsOpenAt: 'გახსნა {n} გვერდზე', ckPdf: 'PDF-დან ტექსტის წაკითხვა',
       oldFormat: 'ძველი .{ext} ფაილები ბრაუზერში ვერ გამოჩნდება. გასახსნელად ჩამოტვირთე.', pptNote: 'გამარტივებული ხედი: ტექსტი, სურათები და ცხრილები თავის ადგილას, ანიმაციებისა და ზუსტი შრიფტების გარეშე.', sheetMore: 'ნაჩვენებია პირველი {n} სტრიქონი. დანარჩენის სანახავად ჩამოტვირთე ფაილი.', sheetEmpty: 'ეს ფურცელი ცარიელია.', slideN: 'სლაიდი {n}',
       ckAfter: 'გამოტოვდა, რადგან „{name}“ ვერ შემოწმდა',
       ckTitle: 'თვითშემოწმება', ckSub: 'ამოწმებს პანელის ყველა ნაწილს ცოცხალ საიტზე, იმავე კოდით, რასაც აპი იყენებს.', ckOpen: 'შემოწმების გაშვება', ckHint: 'გაუშვი, როცა რამე არასწორად ჩანს, ან როცა უნივერსიტეტი საიტს განაახლებს.', ckRunAgain: 'თავიდან გაშვება', ckCopy: 'ანგარიშის კოპირება', ckCopied: 'ანგარიში დაკოპირდა', ckRunning: 'მოწმდება {a} / {b}…', ckSummary: 'მუშაობს {p}, სანახავია {w}, გაფუჭებულია {f}, არ შემოწმდა {s}', ckPass: 'მუშაობს', ckWarn: 'ნახე', ckFail: 'გაფუჭებულია', ckSkip: 'არ შემოწმდა', ckFound: 'ნაპოვნია {n}', ckNone: 'შენს კურსებში არ არის, ამიტომ ვერ შემოწმდა', ckEmpty: 'გვერდი ჩაიტვირთა, მაგრამ მისგან ვერაფერი წავიკითხე', ckTimeout: '{n} წამში პასუხი არ მოვიდა', ckReportHint: 'ანგარიშში მხოლოდ შედეგები და გვერდების მისამართებია, სახელები და შეტყობინებები არა. გაგზავნე იმის აღწერასთან ერთად, რაც არასწორად ჩანს.', ckSession: 'შესული სესია', ckCourses: 'შენი კურსების სია', ckCourse: 'კურსის გვერდის წაკითხვა', ckDeadlines: 'მოახლოებული ვადები', ckNotif: 'შეტყობინებები', ckMsgs: 'მიმოწერა', ckAssign: 'დავალების სტატუსი', ckQuiz: 'ქვიზის შეფასება და თარიღები', ckReview: 'ქვიზის მცდელობის მიმოხილვა', ckWorkshop: 'ვორქშოპის ეტაპი', ckFolder: 'საქაღალდის შიგთავსი', ckForum: 'კურსის განცხადებები', ckThread: 'ფორუმის დისკუსია', ckEx: 'სახელმძღვანელოს სავარჯიშოები', ckFront: 'უნივერსიტეტის მთავარი გვერდი', ckCatalog: 'კურსების კატალოგი', ckZip: 'Zip ჩამოტვირთვა', ckOffice: 'Office ფაილების გადახედვა', ckStorage: 'მონაცემების შენახვა',
@@ -299,6 +303,7 @@
       newMaterials: '{n} ახალი მასალა', unreadN: '{n} წაუკითხავი', continueWith: 'განაგრძე იქიდან, სადაც გაჩერდი', seeAll: 'ყველა', pickCourse: 'კურსი', length: 'ხანგრძლივობა',
     },
     fr: {
+      fFiles: 'Recherche dans les fichiers', fsPartial: '{n} fichiers consultables pour l’instant', fsContinue: 'Continuer la lecture', fsTitle: 'Dans les fichiers', fsIntro: 'Cherchez dans le texte des PDF, diapositives et fichiers Word de vos cours. Chaque fichier est téléchargé une fois et son texte reste sur cet appareil.', fsStart: 'Lire les fichiers des cours', fsUpdate: 'Chercher de nouveaux fichiers', fsStatus: '{n} fichiers consultables, mis à jour {t}', fsSkipped: '{n} sans texte lisible (numérisés ou anciens formats)', fsListing: 'Recherche des fichiers dans vos cours…', fsRunning: 'Lecture des fichiers : {a} sur {b}', fsStop: 'Arrêter', fsStopped: 'Arrêté. Tout ce qui a été lu est consultable.', fsSlide: 'diapo {n}', fsMorePages: '+{n} autres', fsOpenAt: 'Ouvrir à la page {n}', ckPdf: 'Lecture du texte des PDF',
       oldFormat: 'Les anciens fichiers .{ext} ne peuvent pas s’afficher dans le navigateur. Téléchargez-le pour l’ouvrir.', pptNote: 'Vue simplifiée : texte, images et tableaux à leur place, sans animations ni polices exactes.', sheetMore: 'Affichage des {n} premières lignes. Téléchargez le fichier pour voir la suite.', sheetEmpty: 'Cette feuille est vide.', slideN: 'Diapositive {n}',
       ckAfter: 'Ignoré car « {name} » n’a pas réussi',
       ckTitle: 'Autodiagnostic', ckSub: 'Teste chaque partie du tableau de bord sur le site réel, avec le même code que l’application.', ckOpen: 'Lancer l’autodiagnostic', ckHint: 'À lancer quand quelque chose semble faux, ou après une mise à jour du site par l’université.', ckRunAgain: 'Relancer', ckCopy: 'Copier le rapport', ckCopied: 'Rapport copié', ckRunning: 'Vérification {a} sur {b}…', ckSummary: '{p} fonctionnent, {w} à vérifier, {f} en panne, {s} non testés', ckPass: 'Fonctionne', ckWarn: 'À vérifier', ckFail: 'En panne', ckSkip: 'Non testé', ckFound: '{n} trouvés', ckNone: 'Aucun dans vos cours, donc impossible à tester', ckEmpty: 'La page s’est chargée, mais rien n’a pu y être lu', ckTimeout: 'Pas de réponse après {n} secondes', ckReportHint: 'Le rapport contient seulement les résultats et les adresses des pages, sans noms ni messages. Envoyez-le avec une description du problème.', ckSession: 'Session connectée', ckCourses: 'Votre liste de cours', ckCourse: 'Lecture d’une page de cours', ckDeadlines: 'Échéances à venir', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'État des devoirs', ckQuiz: 'Note et dates des tests', ckReview: 'Relecture d’une tentative', ckWorkshop: 'Phase de l’atelier', ckFolder: 'Contenu des dossiers', ckForum: 'Annonces du cours', ckThread: 'Discussion du forum', ckEx: 'Exercices du manuel', ckFront: 'Page d’accueil de l’université', ckCatalog: 'Catalogue des cours', ckZip: 'Téléchargements zip', ckOffice: 'Aperçu des fichiers Office', ckStorage: 'Enregistrement de vos données',
@@ -327,6 +332,7 @@
       newMaterials: '{n} nouveaux supports', unreadN: '{n} non lus', continueWith: 'Reprendre là où vous en étiez', seeAll: 'Tout voir', pickCourse: 'Cours', length: 'Durée',
     },
     ru: {
+      fFiles: 'Поиск внутри файлов', fsPartial: 'Пока доступно для поиска файлов: {n}', fsContinue: 'Продолжить чтение', fsTitle: 'Внутри файлов', fsIntro: 'Ищите по тексту PDF, слайдов и файлов Word в ваших курсах. Каждый файл скачивается один раз, а его текст хранится на этом устройстве.', fsStart: 'Прочитать файлы курсов', fsUpdate: 'Проверить новые файлы', fsStatus: 'Доступно для поиска файлов: {n}, обновлено {t}', fsSkipped: 'Без текста для чтения: {n} (сканы или старые форматы)', fsListing: 'Ищу файлы в ваших курсах…', fsRunning: 'Чтение файлов: {a} из {b}', fsStop: 'Остановить', fsStopped: 'Остановлено. Всё прочитанное доступно для поиска.', fsSlide: 'слайд {n}', fsMorePages: 'ещё {n}', fsOpenAt: 'Открыть на странице {n}', ckPdf: 'Чтение текста из PDF',
       oldFormat: 'Старые файлы .{ext} нельзя показать в браузере. Скачайте файл, чтобы открыть его.', pptNote: 'Упрощённый вид: текст, картинки и таблицы на своих местах, без анимаций и точных шрифтов.', sheetMore: 'Показаны первые {n} строк. Скачайте файл, чтобы увидеть остальное.', sheetEmpty: 'Этот лист пуст.', slideN: 'Слайд {n}',
       ckAfter: 'Пропущено, так как «{name}» не прошло',
       ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа за {n} секунд', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckOffice: 'Просмотр файлов Office', ckStorage: 'Сохранение ваших данных',
@@ -1173,6 +1179,22 @@
   .t-ck.fail .t-ck-st{color:#F08C8C;}
   .t-ck .t-icon-btn[hidden]{display:none;}
   @media (max-width:760px){ .t-ck .t-ck-st{display:none;} }
+
+  /* Search inside files */
+  .t-fs{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:-8px 0 28px;}
+  .t-fs-line{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13px;}
+  .t-fs .t-bar{margin-top:10px;}
+  .t-btn.sm{height:30px;padding:0 10px;font-size:13px;}
+  .t-res-group h3 svg{width:16px;height:16px;}
+  .t-linkbtn{all:unset;cursor:pointer;}
+  .t-linkbtn:hover{text-decoration:underline;}
+  .t-linkbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px;}
+  .t-fhit{align-items:flex-start;}
+  .t-fhit-snip{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 6px;overflow-wrap:anywhere;}
+  .t-fhit .t-row-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;}
+  .t-fhit-pages{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;}
+  .t-pg{height:24px;padding:0 8px;border-radius:999px;font-size:12px;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);}
+  .t-pg:hover,.t-pg.on{color:var(--text);background:var(--acc-soft);}
 
   /* Office previews */
   .t-docx{padding:12px 0;}
@@ -3184,7 +3206,272 @@
     }
   }
 
-  async function openPreview({ title, item, url, name }) {
+
+  /* ------------------------------------------------------------------ *
+   * Search inside files. Text of course PDFs, slides and Word files is
+   * read once and kept in IndexedDB on this site (it can be tens of MB).
+   * ------------------------------------------------------------------ */
+  const FS_MAX_BYTES = 80 * 1024 * 1024, FS_MAX_CHARS = 4000000, FS_MAX_PAGES = 2000;
+  let fsDbP = null;
+  function fsDb() {
+    if (!fsDbP) {
+      fsDbP = new Promise((res, rej) => {
+        const r = indexedDB.open('tsu-files', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'k' });
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      fsDbP.catch(() => { fsDbP = null; });
+    }
+    return fsDbP;
+  }
+  async function fsTx(mode, fn) {
+    const db = await fsDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('files', mode);
+      const r = fn(tx.objectStore('files'));
+      tx.oncomplete = () => res(r ? r.result : undefined);
+      tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+  }
+  let fsMem = null; // Map key -> record, loaded once per page
+  async function fsLoad() {
+    if (!fsMem) fsMem = new Map(((await fsTx('readonly', (st) => st.getAll())) || []).map((r) => [r.k, r]));
+    return fsMem;
+  }
+  async function fsPut(rec) { await fsTx('readwrite', (st) => st.put(rec)); if (fsMem) fsMem.set(rec.k, rec); }
+  async function fsDel(k) { await fsTx('readwrite', (st) => st.delete(k)); if (fsMem) fsMem.delete(k); }
+  async function fsClear() { fsMem = null; await fsTx('readwrite', (st) => st.clear()); }
+
+  let pdfLibP = null;
+  function loadPdfJs() {
+    if (!pdfLibP) {
+      pdfLibP = (async () => {
+        const src = GM_getResourceText('pdfjs'), wsrc = GM_getResourceText('pdfworker');
+        if (!src || !wsrc) throw new Error('Missing library pdfjs');
+        const lib = await import(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        // pdf.js starts its own module worker from this, or reads in the page if workers are blocked
+        lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' }));
+        return lib;
+      })();
+      pdfLibP.catch(() => { pdfLibP = null; });
+    }
+    return pdfLibP;
+  }
+  async function pdfText(data) {
+    const lib = await loadPdfJs();
+    const task = lib.getDocument({ data, isEvalSupported: false, disableFontFace: true, stopAtErrors: false, verbosity: 0 });
+    try {
+      const doc = await task.promise;
+      const pages = [];
+      let chars = 0;
+      for (let i = 1; i <= Math.min(doc.numPages, FS_MAX_PAGES) && chars < FS_MAX_CHARS; i++) {
+        const page = await doc.getPage(i);
+        const tc = await page.getTextContent();
+        const text = tc.items.map((x) => (x.str || '') + (x.hasEOL ? '\n' : '')).join('').replace(/[ \t ]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+        pages.push(text);
+        chars += text.length;
+        page.cleanup();
+      }
+      return pages;
+    } finally { task.destroy(); }
+  }
+  // Paragraph text of a .docx (one "page") or of each slide of a .pptx
+  function ooxmlText(files, kind) {
+    const dec = new TextDecoder();
+    const parse = (p) => (files[p] ? new DOMParser().parseFromString(dec.decode(files[p]), 'application/xml') : null);
+    const paras = (doc) => (doc ? [...doc.getElementsByTagNameNS('*', 'p')]
+      .map((p) => [...p.getElementsByTagNameNS('*', 't')].map((x) => x.textContent).join(''))
+      .filter((x) => x.trim()).join('\n') : '');
+    if (kind === 'docx') return [paras(parse('word/document.xml'))];
+    const rels = {};
+    const rd = parse('ppt/_rels/presentation.xml.rels');
+    if (rd) [...rd.getElementsByTagNameNS('*', 'Relationship')].forEach((r) => { rels[r.getAttribute('Id')] = 'ppt/' + r.getAttribute('Target').replace(/^\/?ppt\//, ''); });
+    const pd = parse('ppt/presentation.xml');
+    let order = pd ? [...pd.getElementsByTagNameNS('*', 'sldId')]
+      .map((e) => rels[e.getAttribute('r:id') || e.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id')])
+      .filter((p) => p && files[p]) : [];
+    if (!order.length) order = Object.keys(files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => +a.match(/(\d+)\.xml/)[1] - +b.match(/(\d+)\.xml/)[1]);
+    return order.map((p) => paras(parse(p)));
+  }
+  async function fileText(data) {
+    const head = new TextDecoder('latin1').decode(data.subarray(0, 1024));
+    if (head.includes('%PDF')) return { kind: 'pdf', pages: await pdfText(data) };
+    if (data[0] === 0x50 && data[1] === 0x4B) {
+      const files = fflate.unzipSync(data, { filter: (f) => f.name === 'word/document.xml' || /^ppt\/(presentation\.xml|_rels\/presentation\.xml\.rels|slides\/slide\d+\.xml)$/.test(f.name) });
+      if (files['word/document.xml']) return { kind: 'docx', pages: ooxmlText(files, 'docx') };
+      if (files['ppt/presentation.xml']) return { kind: 'pptx', pages: ooxmlText(files, 'pptx') };
+    }
+    return { kind: '', pages: [] };
+  }
+
+  const fsState = { running: false, phase: '', done: 0, total: 0, stop: false, subs: new Set() };
+  const fsEmit = () => fsState.subs.forEach((f) => f());
+  async function fsIndex() {
+    if (fsState.running) return;
+    Object.assign(fsState, { running: true, phase: 'list', done: 0, total: 0, stop: false });
+    fsEmit();
+    try {
+      const courses = (await getCourses()).filter((c) => !hiddenCourses.has(c.id));
+      const contents = await pool(courses, 2, (c) => getCourseContent(c.id));
+      const read = new Set();
+      const units = [], folders = [];
+      contents.forEach((data, i) => {
+        if (!data || data.error) return;
+        const cid = courses[i].id;
+        read.add(cid);
+        data.sections.forEach((s) => {
+          if (s.unavailable) return;
+          s.items.forEach((it) => {
+            if (it.mod === 'resource' && /^(pdf|powerpoint|document)$/.test(it.ftype || '')) {
+              units.push({ k: 'r:' + it.id, sig: it.name, course: cid, cmid: it.id, name: it.name, ftype: it.ftype,
+                entry: { path: '', item: it, url: '/mod/resource/view.php?id=' + it.id + '&redirect=1' } });
+            } else if (it.mod === 'folder') folders.push({ it, cid });
+          });
+        });
+      });
+      const listed = await pool(folders, 2, (f) => resolveItem(f.it, ''));
+      listed.forEach((files, i) => {
+        if (!Array.isArray(files)) return;
+        files.forEach((e) => {
+          if (!/\.(pdf|pptx|docx)$/i.test(e.name || '')) return;
+          // Folder file links carry a revision number, so the address changes when the file does
+          units.push({ k: 'f:' + folders[i].it.id + ':' + e.name, sig: e.url, course: folders[i].cid, cmid: folders[i].it.id,
+            name: e.name.split('/').pop(), url: e.url, entry: e });
+        });
+      });
+      const seen = new Set();
+      units.splice(0, units.length, ...units.filter((u) => !seen.has(u.k) && seen.add(u.k)));
+      const have = await fsLoad();
+      const keep = new Set(units.map((u) => u.k));
+      for (const [k, r] of [...have]) if (!keep.has(k) && read.has(r.course)) await fsDel(k);
+      const todo = units.filter((u) => {
+        const r = have.get(u.k);
+        return !r || r.sig !== u.sig || (r.st === 'error' && NOW() - r.t > 86400);
+      });
+      Object.assign(fsState, { phase: 'read', total: todo.length });
+      fsEmit();
+      await pool(todo, 2, async (u) => {
+        if (fsState.stop) return;
+        const rec = { k: u.k, sig: u.sig, course: u.course, cmid: u.cmid, name: u.name, url: u.url || '', ftype: u.ftype || '', t: NOW(), st: 'ok', kind: '', pages: [] };
+        try {
+          const f = await fetchFile(u.entry);
+          if (f.data.length > FS_MAX_BYTES) rec.st = 'big';
+          else {
+            const r = await fileText(f.data);
+            rec.kind = r.kind;
+            rec.pages = r.pages;
+            rec.st = !r.kind ? 'old' : r.pages.some((p) => p.trim()) ? 'ok' : 'notext';
+          }
+        } catch (e) {
+          // A damaged file stays skipped; anything else (network, logged out) is tried again next time
+          rec.st = e && /InvalidPDF|FormatError/.test(e.name || '') ? 'bad' : 'error';
+          console.warn('[tsu] could not read', u.name, e);
+        }
+        await fsPut(rec);
+        fsState.done++;
+        fsEmit();
+      });
+      if (!fsState.stop) store.set('fsLast', NOW());
+    } finally {
+      Object.assign(fsState, { running: false, phase: '' });
+      fsEmit();
+    }
+  }
+
+  // Pages containing every word of the query
+  async function fsSearch(q, limit) {
+    const words = norm(q).split(/\s+/).filter((w) => w.length > 1 || /[^\x00-\x7f]/.test(w));
+    if (!words.length || norm(q).trim().length < 2) return [];
+    const phrase = norm(q).trim();
+    const out = [];
+    for (const r of (await fsLoad()).values()) {
+      if (r.st !== 'ok' || hiddenCourses.has(r.course)) continue;
+      if (!r.np) r.np = r.pages.map(norm);
+      const pages = [];
+      let phraseHit = false;
+      r.np.forEach((p, i) => {
+        if (!words.every((w) => p.includes(w))) return;
+        const ph = p.includes(phrase);
+        if (ph) phraseHit = true;
+        pages.push({ n: i + 1, ph });
+      });
+      if (!pages.length) continue;
+      // Pages with the exact phrase first, then in reading order
+      pages.sort((a, b) => (b.ph - a.ph) || (a.n - b.n));
+      const nameHit = words.every((w) => norm(r.name).includes(w));
+      out.push({ r, pages, words, phrase, score: (phraseHit ? 100 : 0) + (nameHit ? 50 : 0) + Math.min(pages.length, 40) });
+    }
+    return out.sort((a, b) => b.score - a.score).slice(0, limit || 30);
+  }
+  function hlWords(text, words) {
+    const frag = document.createDocumentFragment();
+    const ws = words.filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!ws.length) { frag.append(text); return frag; }
+    text.split(new RegExp('(' + ws.join('|') + ')', 'gi')).forEach((part, i) => frag.append(i % 2 ? h('mark', { class: 't-hl' }, part) : part));
+    return frag;
+  }
+  function fsOpen(r, page, q) {
+    const item = r.k.startsWith('r:') ? { id: r.cmid, name: r.name, mod: 'resource', ftype: r.ftype || (r.kind === 'pdf' ? 'pdf' : r.kind === 'pptx' ? 'powerpoint' : 'document') } : null;
+    if (feat('preview')) openPreview({ title: r.name, item, url: r.url, name: r.name, page, find: q });
+    else window.open(item ? ROOT + '/mod/resource/view.php?id=' + r.cmid : r.url, '_blank', 'noopener');
+  }
+  function fsHitRow(hit, q) {
+    const { r, pages, words, phrase } = hit;
+    const first = pages[0];
+    const text = r.pages[first.n - 1] || '';
+    const at = first.ph ? phrase : words[0];
+    const pageLabel = (n) => (r.kind === 'pptx' ? t('fsSlide', { n }) : t('exPage', { n }));
+    const courses = mem.courses || store.get('coursesList', { list: [] }).list;
+    const c = courses.find((x) => x.id === r.course);
+    const shown = pages.slice(0, 6).sort((a, b) => a.n - b.n);
+    return h('div', { class: 't-row t-fhit' },
+      typeBadge({ mod: 'resource', ftype: r.kind === 'pdf' ? 'pdf' : r.kind === 'pptx' ? 'powerpoint' : 'document' }),
+      h('div', { class: 't-row-main' },
+        h('button', { class: 't-row-title t-linkbtn', onclick: () => fsOpen(r, first.n, q) }, hlWords(r.name, words)),
+        h('span', { class: 't-fhit-snip' }, hlWords(snippet(text, at), words)),
+        h('span', { class: 't-row-sub' },
+          c ? h('span', null, courseName(c)) : null,
+          r.kind !== 'docx' ? h('span', { class: 't-fhit-pages' },
+            shown.map((p) => h('button', { class: 't-pg' + (p.n === first.n ? ' on' : ''), title: t('fsOpenAt', { n: p.n }), onclick: () => fsOpen(r, p.n, q) }, pageLabel(p.n))),
+            pages.length > shown.length ? h('span', { class: 't-faint' }, t('fsMorePages', { n: pages.length - shown.length })) : null) : null)));
+  }
+  // The "Inside files" status box on the search page
+  function fsPanel(tok, onDone) {
+    const box = h('div', { class: 't-fs' });
+    const draw = async () => {
+      if (stale(tok)) { fsState.subs.delete(draw); return; }
+      const recs = [...(await fsLoad()).values()];
+      const ok = recs.filter((r) => r.st === 'ok').length;
+      const skipped = recs.filter((r) => /^(notext|old|big|bad)$/.test(r.st)).length;
+      const last = store.get('fsLast', 0);
+      if (fsState.running) {
+        const frac = fsState.total ? fsState.done / fsState.total : 0;
+        box.replaceChildren(
+          h('div', { class: 't-fs-line' }, h('span', null, fsState.phase === 'list' ? t('fsListing') : t('fsRunning', { a: fsState.done, b: fsState.total })),
+            h('button', { class: 't-btn ghost sm', onclick: () => { fsState.stop = true; toast(t('fsStopped')); } }, t('fsStop'))),
+          h('div', { class: 't-bar' }, h('i', { style: { width: Math.round(frac * 100) + '%' } })));
+      } else if (!recs.length && !last) {
+        box.replaceChildren(h('p', { class: 't-muted', style: { margin: '0 0 12px' } }, t('fsIntro')),
+          h('button', { class: 't-btn primary', onclick: () => fsIndex() }, icon('search'), t('fsStart')));
+      } else {
+        box.replaceChildren(h('div', { class: 't-fs-line' },
+          h('span', null, last ? t('fsStatus', { n: ok, t: fmtRel(last) }) : t('fsPartial', { n: ok }), skipped ? h('span', { class: 't-faint' }, '. ' + t('fsSkipped', { n: skipped })) : null),
+          h('button', { class: 't-btn ghost sm', onclick: () => fsIndex() }, icon('refresh'), last ? t('fsUpdate') : t('fsContinue'))));
+      }
+    };
+    let wasRunning = fsState.running;
+    const onChange = () => {
+      draw();
+      if (wasRunning && !fsState.running) onDone();
+      wasRunning = fsState.running;
+    };
+    fsState.subs.add(onChange);
+    draw();
+    return box;
+  }
+
+  async function openPreview({ title, item, url, name, page, find }) {
     closePreview();
     const body = h('div', { class: 't-drawer-body' }, skeleton(5));
     const tabBtn = h('a', {
@@ -3215,7 +3502,8 @@
       if (f.url && !item) tabBtn.href = f.url.replace(/[?&]forcedownload=1/, '');
       if (kind === 'pdf') {
         blobUrl = URL.createObjectURL(new Blob([f.data], { type: 'application/pdf' }));
-        body.replaceChildren(h('iframe', { class: 't-drawer-frame', src: blobUrl, title }));
+        const at = page ? '#page=' + page + (find ? '&search=' + encodeURIComponent(find) : '') : '';
+        body.replaceChildren(h('iframe', { class: 't-drawer-frame', src: blobUrl + at, title }));
       } else if (kind === 'image') {
         const mime = ext === 'svg' ? 'image/svg+xml' : 'image/' + (ext === 'jpg' ? 'jpeg' : (ext || 'png'));
         blobUrl = URL.createObjectURL(new Blob([f.data], { type: mime }));
@@ -3233,7 +3521,11 @@
           else if (isOle) old();
           else if (!isZip || /^(odt|odp|rtf)$/.test(ext)) throw new Error('Unsupported format');
           else if (kind === 'document') await renderDocx(f.data, body, alive);
-          else await renderPptx(f.data, body, extraUrls, alive);
+          else {
+            await renderPptx(f.data, body, extraUrls, alive);
+            const fig = page && body.querySelectorAll('.t-ppt-fig')[page - 1];
+            if (fig) fig.scrollIntoView({ block: 'start' });
+          }
         } catch (err) {
           console.warn('[tsu] preview failed', err);
           if (!alive()) return;
@@ -4227,10 +4519,16 @@
   function viewSearch(r, tok) {
     const q0 = r.q.get('q') || '';
     const input = h('input', { type: 'search', placeholder: t('searchPh'), value: q0, 'aria-label': t('search'), autocomplete: 'off' });
-    const results = h('div');
+    const courseRes = h('div'), fileRes = h('div');
+    const results = h('div', null, courseRes, fileRes);
     const meta = h('p', { class: 't-hint', style: { margin: '-12px 0 24px' } });
+    const fsOn = feat('fileSearch') && typeof indexedDB !== 'undefined';
     main.append(topbar(t('search')), h('h1', { class: 't-h1', style: { marginBottom: '20px' } }, t('search')),
-      h('label', { class: 't-search' }, icon('search'), input), meta, results);
+      h('label', { class: 't-search' }, icon('search'), input), meta,
+      fsOn ? fsPanel(tok, () => run(input.value)) : null, results);
+    // Once files have been read, catch up on new ones at most once a day
+    if (fsOn && store.get('fsLast', 0) && NOW() - store.get('fsLast', 0) > 86400 && !fsState.running) fsIndex();
+    let runN = 0;
 
     const updateMeta = () => {
       const ids = store.get('cachedCourses', []);
@@ -4251,8 +4549,10 @@
     const run = (q) => {
       q = q.trim();
       history.replaceState(null, '', '#/search' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      const my = ++runN;
+      fileRes.replaceChildren();
       if (!q) {
-        results.replaceChildren(recentSearches.length
+        courseRes.replaceChildren(recentSearches.length
           ? h('div', null, h('h2', { class: 't-h2', style: { marginBottom: '12px' } }, t('recent')),
             recentSearches.map((s) => h('button', { class: 't-chip', onclick: () => { input.value = s; run(s); } }, s)))
           : h('p', { class: 't-muted' }, t('shortcuts')));
@@ -4280,8 +4580,20 @@
         const noteHit = notes[id] && norm(notes[id]).includes(nq);
         if (nameHit || hits.length || noteHit) groups.push({ c, hits, nameHit, noteHit });
       });
-      if (!groups.length) { results.replaceChildren(h('p', { class: 't-muted' }, t('noResults', { q }))); return; }
-      results.replaceChildren(...groups.map((g) => h('div', { class: 't-res-group' },
+      const noneYet = () => h('p', { class: 't-muted' }, t('noResults', { q }));
+      if (fsOn) {
+        fsSearch(q).then((hits) => {
+          if (my !== runN || stale(tok)) return;
+          if (hits.length) {
+            fileRes.replaceChildren(h('div', { class: 't-res-group' },
+              h('h3', null, icon('note'), t('fsTitle')),
+              h('div', { class: 't-list' }, hits.map((hit) => fsHitRow(hit, q)))));
+            if (!groups.length) courseRes.replaceChildren();
+          }
+        }).catch(() => {});
+      }
+      if (!groups.length) { courseRes.replaceChildren(noneYet()); return; }
+      courseRes.replaceChildren(...groups.map((g) => h('div', { class: 't-res-group' },
         h('h3', null, h('i', { class: 't-dot', vars: { '--c': courseColor(g.c.id) } }), h('a', { href: '#/course/' + g.c.id }, highlight(courseName(g.c), q))),
         h('div', { class: 't-list' },
           g.noteHit ? h('a', { class: 't-row', href: '#/course/' + g.c.id, onclick: () => sessionStorage.setItem('tsu-notes', '1') },
@@ -4763,6 +5075,18 @@
       }],
       ['ckCatalog', async () => found((await getCatTree(true)).length, '/course/index.php')],
       ['ckZip', async () => (typeof fflate !== 'undefined' && fflate.zipSync ? res('pass') : res('fail', 'fflate'))],
+      ['ckPdf', async () => {
+        if (!HAS_LIBS) return res('fail', 'GM_getResourceText');
+        // A one-line PDF made on the spot
+        const pdf = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+          + '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 50]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n'
+          + '4 0 obj<</Length 36>>stream\nBT /F1 12 Tf 10 20 Td (TSU check) Tj ET\nendstream endobj\n'
+          + '5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF';
+        try {
+          const pages = await pdfText(new TextEncoder().encode(pdf));
+          return /TSU check/.test(pages.join(' ')) ? res('pass') : res('fail', 'no text');
+        } catch (e) { return res('fail', String(e && e.message || e)); }
+      }],
       ['ckOffice', async () => {
         if (!HAS_LIBS) return res('fail', 'GM_getResourceText');
         const bad = [];
@@ -4886,7 +5210,7 @@
       row(t('courses'), check('tidyNames', t('tidyNames')), check('showUnavailable', t('showUnavailable'))),
 
       h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('features')),
-      row(t('features'), [['tasks', t('fTasks')], ['news', t('fNews')], ['preview', t('fPreview')], ['itemNotes', t('fItemNotes')], ['chat', t('fChat')], ['grades', t('fGrades')], ['study', t('fStudy')], ['exercises', t('fEx')]]
+      row(t('features'), [['tasks', t('fTasks')], ['news', t('fNews')], ['preview', t('fPreview')], ['itemNotes', t('fItemNotes')], ['chat', t('fChat')], ['grades', t('fGrades')], ['study', t('fStudy')], ['exercises', t('fEx')], ['fileSearch', t('fFiles')]]
         .map(([k, label]) => h('label', { class: 't-check' },
           h('input', { type: 'checkbox', checked: feat(k) ? true : null, onchange: (e) => { settings.features = Object.assign({}, settings.features, { [k]: e.target.checked }); saveSettings(); refreshChrome(); } }),
           h('span', null, label))), h('div', { class: 't-hint' }, t('featuresHint'))),
@@ -4927,7 +5251,8 @@
   function resetAll() {
     if (!confirm(t('resetConfirm'))) return;
     ['settings', 'pins', 'hiddenCourses', 'notes', 'courseMeta', 'seen', 'gone', 'recentSearches', 'coursesList', 'lastBgCheck',
-      'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone'].forEach(store.del);
+      'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast'].forEach(store.del);
+      if (typeof indexedDB !== 'undefined') fsClear().catch(() => {});
     store.get('cachedCourses', []).forEach((id) => store.del(cacheKey(id)));
     store.del('cachedCourses');
     location.reload();
