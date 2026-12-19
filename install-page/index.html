@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ka" data-l="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSU e-learning, renovated</title>
+<meta name="claude:search" content="A dark, bilingual Georgian and English installation guide for a free add-on that gives the TSU e-learning site a new dashboard. A student installs Firefox, the Violentmonkey extension and the script in four numbered steps, then browses screenshots of each feature in a tabbed gallery. Frosted-glass panels on a slate background, with a separate phone version.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="mark" href="#top"><span class="word">TSU Rework</span><span class="pilot"><span lang="ka">არაოფიციალური</span><span lang="en">Unofficial</span></span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#install"><span lang="ka">დაყენება</span><span lang="en">Install</span></a>
+    <a href="#tour"><span lang="ka">როგორ გამოიყურება</span><span lang="en">What it looks like</span></a>
+    <a href="#faq"><span lang="ka">კითხვები</span><span lang="en">Questions</span></a>
+    <a href="mobile.html"><span lang="ka">ტელეფონზე</span><span lang="en">On a phone</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-set="ka" aria-pressed="true">ქართ</button>
+    <button data-set="en" aria-pressed="false">EN</button>
+  </div>
+</div></header>
+
+<div class="banner"><div class="glass">
+  <span><span lang="ka">ტელეფონიდან შემოხვედი?</span><span lang="en">On a phone?</span></span>
+  <a class="btn pri" href="mobile.html"><span lang="ka">გახსენი ტელეფონის ვერსია</span><span lang="en">Open the phone version</span></a>
+</div></div>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="copy">
+      <h1><span lang="ka">e‑learning, ახლებურად</span><span lang="en">e‑learning, renovated</span></h1>
+      <p class="sub"><span lang="ka">თსუ-ს e-learning-ის ახალი იერსახე: ვადები, კურსები, ძიება ფაილებში და ფაილების გახსნა პირდაპირ Browser-ში.</span><span lang="en">A new look for TSU’s e-learning: deadlines, courses, search inside files, and files that open right in the browser.</span></p>
+      <div class="cta">
+        <a class="btn pri" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">დაყენება</span><span lang="en">Install</span></a>
+        <a class="btn" href="mobile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span lang="ka">ტელეფონზე დაყენება</span><span lang="en">Install on a phone</span></a>
+      </div>
+      <ul class="chips">
+        <li><span lang="ka">5 წუთი</span><span lang="en">5 minutes</span></li>
+        <li><span lang="ka">უფასო</span><span lang="en">Free</span></li>
+        <li><span lang="ka">პაროლს არ ინახავს</span><span lang="en">Never stores your password</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      <img class="screen zoom" src="img/lively.webp" width="2400" height="1500" alt="The new home screen in Georgian: next deadline with a countdown, the next two weeks, courses and tasks">
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="install" style="padding-top:clamp(24px,4vw,48px)">
+  <div class="wrap">
+    <h2><span lang="ka">დაყენება კომპიუტერზე</span><span lang="en">Install on a computer</span></h2>
+    <p class="sub"><span lang="ka">ოთხი ნაბიჯი, ამ თანმიმდევრობით.</span><span lang="en">Four steps, in this order.</span></p>
+
+    <div class="needs">
+      <div class="glass">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>Firefox</h3>
+        <p><span lang="ka">კომპიუტერზე ან Android-ზე. Chrome და iPhone ჯერ არ არის შემოწმებული.</span><span lang="en">On a computer or Android. Chrome and iPhone aren’t tested yet.</span></p>
+      </div>
+      <div class="glass">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h4v2.5a1.5 1.5 0 0 0 3 0V4h4v6h-2.5a1.5 1.5 0 0 0 0 3H20v7H4v-7h2.5a1.5 1.5 0 0 0 0-3H4V4h5z"/></svg></div>
+        <h3>Violentmonkey</h3>
+        <p><span lang="ka">უფასო Extension, რომელიც კოდს უშვებს. ერთჯერადი დაყენება.</span><span lang="en">A free extension that runs the script. Installed once.</span></p>
+      </div>
+      <div class="glass">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3><span lang="ka">უსაფრთხო</span><span lang="en">Safe</span></h3>
+        <p><span lang="ka">მუშაობს მხოლოდ e-learning.tsu.ge-ზე. პაროლი პირდაპირ უნივერსიტეტს მისდის.</span><span lang="en">Runs only on e-learning.tsu.ge. Your password goes straight to the university.</span></p>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li class="glass nopic">
+        <div class="txt">
+          <h3><span lang="ka">დააყენე Firefox</span><span lang="en">Get Firefox</span></h3>
+          <p><span lang="ka">თუ უკვე გაქვს, გამოტოვე. დაყენების შემდეგ ეს გვერდი Firefox-ში გახსენი.</span><span lang="en">Skip this if you have it. Then open this page in Firefox.</span></p>
+          <div class="act"><a class="btn" href="https://www.mozilla.org/firefox/new/"><span lang="ka">Firefox-ის გადმოწერა</span><span lang="en">Download Firefox</span></a></div>
+        </div>
+      </li>
+      <li class="glass">
+        <div class="txt">
+          <h3><span lang="ka">დაამატე Violentmonkey</span><span lang="en">Add Violentmonkey</span></h3>
+          <p><span lang="ka">დააჭირე <b>Add to Firefox</b>, შემდეგ <b>Add</b>.</span><span lang="en">Press <b>Add to Firefox</b>, then <b>Add</b>.</span></p>
+          <div class="act"><a class="btn" href="https://addons.mozilla.org/firefox/addon/violentmonkey/"><span lang="ka">Violentmonkey-ის გვერდი</span><span lang="en">Violentmonkey page</span></a></div>
+          <p class="hint"><span lang="ka">„not actively monitored“ შეტყობინება ნორმალურია და საფრთხეს არ წარმოადგენს.</span><span lang="en">The “not actively monitored” notice is normal.</span></p>
+        </div>
+        <img class="pic zoom" src="img/addon.webp" width="2400" height="1088" loading="lazy" alt="Violentmonkey on Firefox Add-ons, with the blue Add to Firefox button at the top right">
+      </li>
+      <li class="glass">
+        <div class="txt">
+          <h3><span lang="ka">დააყენე კოდი</span><span lang="en">Install the script</span></h3>
+          <p><span lang="ka">გაიხსნება Violentmonkey. ზემოთ, მარცხნივ დააჭირე მწვანე <b>Install</b>-ს.</span><span lang="en">Violentmonkey opens. Press the green <b>Install</b> at the top left.</span></p>
+          <div class="act"><a class="btn pri install-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">კოდის დაყენება</span><span lang="en">Install the script</span></a></div>
+          <p class="hint"><span lang="ka">მხოლოდ კოდის ტექსტი ჩანს? ჯერ მე-2 ნაბიჯი გააკეთე.</span><span lang="en">Only see a page of code? Do step 2 first.</span></p>
+        </div>
+        <img class="pic zoom" src="img/vm-install.webp" width="1865" height="989" loading="lazy" alt="Violentmonkey’s install page with the Install button circled at the top left">
+      </li>
+      <li class="glass nopic">
+        <div class="txt">
+          <h3><span lang="ka">შედი e-learning-ზე</span><span lang="en">Log in to e-learning</span></h3>
+          <p><span lang="ka">შედი ჩვეულებრივ. საიტი უკვე გახსნილი იყო? განაახლე (F5).</span><span lang="en">Log in as usual. Already open? Reload it (F5).</span></p>
+          <div class="act"><a class="btn" href="https://e-learning.tsu.ge/my/"><span lang="ka">e-learning-ის გახსნა</span><span lang="en">Open e-learning</span></a></div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="tour">
+  <div class="wrap">
+    <h2><span lang="ka">როგორ გამოიყურება</span><span lang="en">What it looks like</span></h2>
+    <div class="tabs" role="tablist" aria-label="Screens">
+      <button role="tab" id="t1" aria-controls="g1" aria-selected="true"><span lang="ka">მთავარი</span><span lang="en">Home</span></button>
+      <button role="tab" id="t2" aria-controls="g2" aria-selected="false" tabindex="-1"><span lang="ka">კურსი</span><span lang="en">Course</span></button>
+      <button role="tab" id="t3" aria-controls="g3" aria-selected="false" tabindex="-1"><span lang="ka">ძიება</span><span lang="en">Search</span></button>
+      <button role="tab" id="t4" aria-controls="g4" aria-selected="false" tabindex="-1"><span lang="ka">ფაილები</span><span lang="en">Files</span></button>
+      <button role="tab" id="t5" aria-controls="g5" aria-selected="false" tabindex="-1"><span lang="ka">სავარჯიშოები</span><span lang="en">Exercises</span></button>
+      <button role="tab" id="t6" aria-controls="g6" aria-selected="false" tabindex="-1"><span lang="ka">დავალებები</span><span lang="en">Tasks</span></button>
+      <button role="tab" id="t7" aria-controls="g7" aria-selected="false" tabindex="-1"><span lang="ka">ოფლაინ</span><span lang="en">Offline</span></button>
+      <button role="tab" id="t8" aria-controls="g8" aria-selected="false" tabindex="-1"><span lang="ka">პარამეტრები</span><span lang="en">Settings</span></button>
+    </div>
+    <div class="gal">
+      <figure id="g1" role="tabpanel" aria-labelledby="t1" class="on"><img class="zoom" src="img/home.webp" width="2400" height="1500" loading="lazy" alt="Home screen: the next two weeks, courses and tasks"><figcaption><span lang="ka">მომდევნო ორი კვირის ვადები, ვადაგასული დავალებები და ყველა კურსი ერთ ეკრანზე.</span><span lang="en">Two weeks of deadlines, anything overdue, and all your courses on one screen.</span></figcaption></figure>
+      <figure id="g2" role="tabpanel" aria-labelledby="t2"><img class="zoom" src="img/course.webp" width="2400" height="1500" loading="lazy" alt="A course page with weekly sections"><figcaption><span lang="ka">ფაილი გახსენი ჩამოტვირთვის გარეშე, ან ჩამოტვირთე ყველა ერთ ZIP-ად.</span><span lang="en">Open files without downloading, or get them all as one ZIP.</span></figcaption></figure>
+      <figure id="g3" role="tabpanel" aria-labelledby="t3"><img class="zoom" src="img/search.webp" width="2400" height="917" loading="lazy" alt="Search results found inside lecture PDFs"><figcaption><span lang="ka">იპოვე ნებისმიერი სიტყვა ლექციების PDF-ებსა და სლაიდებში, ქართულადაც.</span><span lang="en">Find any word inside lecture PDFs and slides, in Georgian too.</span></figcaption></figure>
+      <figure id="g4" role="tabpanel" aria-labelledby="t4"><img class="zoom" src="img/preview.webp" width="2400" height="1500" loading="lazy" alt="A lecture PDF open in a side panel with words highlighted"><figcaption><span lang="ka">PDF, Word, Excel და PowerPoint პირდაპირ Browser-ში იხსნება.</span><span lang="en">PDF, Word, Excel and PowerPoint open right in the browser.</span></figcaption></figure>
+      <figure id="g5" role="tabpanel" aria-labelledby="t5"><img class="zoom" src="img/exercises.webp" width="2400" height="1500" loading="lazy" alt="Exercise checklist with numbered buttons"><figcaption><span lang="ka">„გვ. 336 N 3–11“ ღილაკებად იქცევა. ამოხსნილი მონიშნე.</span><span lang="en">“p. 336 N 3–11” becomes buttons. Tick what you’ve solved.</span></figcaption></figure>
+      <figure id="g6" role="tabpanel" aria-labelledby="t6"><img class="zoom" src="img/tasks.webp" width="2400" height="1500" loading="lazy" alt="All tasks from every course in one list"><figcaption><span lang="ka">ყველა დავალება და ქვიზი ერთ სიაში, ვადით და სტატუსით.</span><span lang="en">Every assignment and quiz in one list, with due dates and status.</span></figcaption></figure>
+      <figure id="g7" role="tabpanel" aria-labelledby="t7"><img class="zoom" src="img/pack.webp" width="2400" height="1083" loading="lazy" alt="Offline copy window"><figcaption><span lang="ka">მთელი კურსი ერთ ფაილად, ინტერნეტის გარეშე.</span><span lang="en">A whole course in one file that works offline.</span></figcaption></figure>
+      <figure id="g8" role="tabpanel" aria-labelledby="t8"><img class="zoom" src="img/settings.webp" width="2400" height="1500" loading="lazy" alt="Settings: style, theme, colour, text size and language"><figcaption><span lang="ka">სტილი, თემა, ფერი, ტექსტის ზომა და ენა. არასაჭირო ფუნქციები გამორთე.</span><span lang="en">Style, theme, colour, text size and language. Turn off what you don’t need.</span></figcaption></figure>
+    </div>
+    <p class="note"><span lang="ka">სურათებზე კურსები ნიმუშებია. დააჭირე, რომ გაადიდო.</span><span lang="en">The courses shown are examples. Click a picture to enlarge it.</span></p>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap two">
+    <div>
+      <h2><span lang="ka">კითხვები</span><span lang="en">Questions</span></h2>
+    </div>
+    <div class="faq glass">
+      <details>
+        <summary><span lang="ka">საიტი ძველებურად გამოიყურება</span><span lang="en">The site looks the same as before</span></summary>
+        <div class="a"><div><span lang="ka">განაახლე გვერდი. თუ არ შეიცვალა, დააჭირე Violentmonkey-ის ხატულას და შეამოწმე, რომ ჩართულია.</span><span lang="en">Reload the page. If nothing changes, click the Violentmonkey icon and check it’s switched on.</span></div></div>
+      </details>
+      <details>
+        <summary><span lang="ka">რაღაც არ მუშაობს</span><span lang="en">Something isn’t working</span></summary>
+        <div class="a"><div><span lang="ka"><b>პარამეტრები</b> → <b>შემოწმების გაშვება</b>. გეტყვის, რა არ მუშაობს.</span><span lang="en"><b>Settings</b> → <b>Run self-check</b>. It tells you what’s broken.</span></div></div>
+      </details>
+      <details>
+        <summary><span lang="ka">ძველი Moodle მჭირდება</span><span lang="en">I need the old Moodle</span></summary>
+        <div class="a"><div><span lang="ka"><b>პარამეტრები</b> → <b>ორიგინალი Moodle</b>. დასაბრუნებლად განაახლე გვერდი.</span><span lang="en"><b>Settings</b> → <b>Original Moodle</b>. Reload to come back.</span></div></div>
+      </details>
+      <details>
+        <summary><span lang="ka">როგორ განვაახლო?</span><span lang="en">How do I update it?</span></summary>
+        <div class="a"><div><span lang="ka">თავისით ახლდება. ახლავე: Violentmonkey → <b>Check for updates</b>.</span><span lang="en">It updates by itself. To check now: Violentmonkey → <b>Check for updates</b>.</span></div></div>
+      </details>
+      <details>
+        <summary><span lang="ka">როგორ წავშალო?</span><span lang="en">How do I remove it?</span></summary>
+        <div class="a"><div><span lang="ka">Violentmonkey → <b>Dashboard</b> → ნაგვის ყუთი „TSU e-learning, renovated“-ის გვერდით.</span><span lang="en">Violentmonkey → <b>Dashboard</b> → the bin icon next to “TSU e-learning, renovated”.</span></div></div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span><span lang="ka">თსუ-სთან ოფიციალური კავშირი არ მაქვს (სამწუხაროდ).</span><span lang="en">An unofficial add-on for students. Not affiliated with TSU.</span></span>
+  <a href="mobile.html"><span lang="ka">ტელეფონის ვერსია</span><span lang="en">Phone version</span></a>
+</div></footer>
+
+<dialog class="lb" id="lb" aria-label="Picture">
+  <div class="in"><img id="lb-img" alt=""></div>
+  <button class="x" id="lb-x" aria-label="Close">×</button>
+</dialog>
+<script src="site.js"></script>
+</body>
+</html>

@@ -8,3 +8,5 @@ pages/
 .DS_Store
 __pycache__/
 dev/harness/.cache/
+install-page/index-before-redesign.html
+install-page/img/tsu-mark.webp

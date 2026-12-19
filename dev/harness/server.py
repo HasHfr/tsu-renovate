@@ -14,6 +14,7 @@ Useful extra addresses:
 
 Sample files: set SAMPLES to a folder of .pdf/.docx/.xlsx/.pptx files (kept outside the
 repository). They show up in an extra "Sample files" section of the course page.
+DEMO=<folder> swaps in invented courses, people and lecture files (see demo.py), for screenshots.
 SAVE_DIR=<folder> lets a test POST a file to /__save/<name> (used to check offline copies).
 @resource libraries are downloaded once into dev/harness/.cache (not committed).
 """
@@ -28,6 +29,15 @@ SAMPLES = os.environ.get('SAMPLES', '')
 SAMPLE_FILES = sorted(f for f in os.listdir(SAMPLES) if not f.endswith('.csv')) if SAMPLES else []
 SAMPLE_TYPE = {'pdf': 'pdf', 'docx': 'document', 'doc': 'document', 'xlsx': 'spreadsheet', 'xls': 'spreadsheet', 'pptx': 'powerpoint', 'ppt': 'powerpoint'}
 CACHE = os.path.join(HERE, '.cache')
+DEMO = os.environ.get('DEMO', '')
+if DEMO:
+    sys.path.insert(0, HERE)
+    import demo
+    demo.build_files(DEMO)
+# Real course names in the saved pages, replaced in demo mode
+REAL_COURSES = {'Basics of Programming_2026_Fall': 'Introduction to Programming_2026_Fall', 'Basics of Programming': 'Introduction to Programming',
+                'Calculus for Computer Science': 'Mathematical Analysis I', 'IСT Literacy_2026': 'Physics I_2026', 'Tables_Illustrations_2026': 'Lab handouts',
+                'English B2_2025_Spring': 'Academic Writing_2026_Fall', 'Georgian Literature_2026': 'საქართველოს ისტორია_2026'}
 
 
 def resource(name):
@@ -60,6 +70,10 @@ def page(name):
     html = re.sub(r'<script[^>]+src=[^>]*>\s*</script>', '', html)
     inj = ('<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>'
            '<script src="/__shim.js"></script><script src="/__user.js"></script>')
+    if DEMO:
+        html = demo.scrub(html)
+        for a, b in REAL_COURSES.items():
+            html = html.replace(a, b)
     return re.sub(r'<head[^>]*>', lambda m: m.group(0) + inj, html, count=1)
 
 
@@ -90,6 +104,9 @@ MOCK = {
     'core_message_mark_notification_read': {'notificationid': 11},
     'core_message_mark_all_notifications_as_read': True,
 }
+
+if DEMO:
+    MOCK.update(demo.mock())
 
 HITS = {'course': 0}
 SENT = []
@@ -219,6 +236,18 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(200, page('courses.html'))
         if p == '/course/view.php':
             HITS['course'] += 1
+            if DEMO:
+                cid = int(qs.get('id', ['7101'])[0])
+                html = page(COURSE)
+                html = html.replace('Introduction to Programming_2026_Fall', demo.course_name(cid)).replace('course-8222', f'course-{cid}')
+                a = html.find('<ul class="topics"')
+                b, depth = a, 0
+                for m in re.finditer(r'<(/?)ul\b', html[a:]):
+                    depth += -1 if m.group(1) else 1
+                    if depth == 0:
+                        b = a + m.end() + html[a + m.end():].find('>') + 1
+                        break
+                return self.send(200, html[:a] + demo.course_html(cid) + html[b:])
             if qs.get('id', [''])[0] == '6256':
                 return self.send(200, page('calculus.html'))
             html = page(COURSE)
@@ -240,6 +269,11 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(200, page('folder.html'))
         if p == '/mod/resource/view.php':
             rid = int(qs['id'][0])
+            if DEMO and rid in demo.FILES:
+                self.send_response(303)
+                self.send_header('Location', f'/pluginfile.php/{rid}/mod_resource/content/1/' + urllib.parse.quote(demo.FILES[rid][0]))
+                self.end_headers()
+                return
             fname = SAMPLE_FILES[rid - 990200] if 0 <= rid - 990200 < len(SAMPLE_FILES) else 'Lecture ' + str(rid) + '.pdf'
             self.send_response(303)
             self.send_header('Location', '/pluginfile.php/1/mod_resource/content/1/' + urllib.parse.quote(fname))
@@ -247,6 +281,10 @@ class H(http.server.BaseHTTPRequestHandler):
             return
         if p.startswith('/pluginfile.php'):
             fname = urllib.parse.unquote(p.rsplit('/', 1)[-1])
+            m = re.match(r'/pluginfile\.php/(\d+)/', p)
+            if DEMO and m and int(m.group(1)) in demo.FILES:
+                return self.send(200, open(os.path.join(DEMO, m.group(1) + '.pdf'), 'rb').read(), 'application/pdf',
+                                 {'Content-Disposition': "inline; filename*=UTF-8''" + urllib.parse.quote(fname)})
             if fname in SAMPLE_FILES:
                 return self.send(200, open(os.path.join(SAMPLES, fname), 'rb').read(), 'application/octet-stream',
                                  {'Content-Disposition': "inline; filename*=UTF-8''" + urllib.parse.quote(fname)})
