@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.13.1
+// @version      0.14.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -163,7 +163,7 @@
       courseSettings: 'Course options', nickname: 'Display name', color: 'Color', resetName: 'Use original',
       loading: 'Loading…', error: 'Couldn’t load this. Check that you’re still logged in, then try again.', retry: 'Try again',
       downloading: 'Downloading {a} of {b}', zipping: 'Packing zip…', downloadDone: 'Downloaded {n} files',
-      downloadFail: '{n} files couldn’t be downloaded', nothingToDownload: 'No downloadable files here.',
+      downloadFail: '{n} files couldn’t be downloaded', downloadFail1: '1 file couldn’t be downloaded', downloadDone1: 'Downloaded 1 file', errNet: 'No connection to e-learning. Check your internet, then try again.', errServer: 'e-learning isn’t responding right now. Try again in a few minutes.', failedFiles: 'Not downloaded: {f}', nothingToDownload: 'No downloadable files here.',
       link: 'Link', page: 'Page', forum: 'Forum', assign: 'Assignment', quiz: 'Quiz', workshop: 'Workshop', folder: 'Folder', file: 'File',
       checking: 'Checking courses for new materials…', justNow: 'just now', emptyCourse: 'This course has no materials yet.',
       logout: 'Log out', profile: 'Profile', due: 'Due {t}', noSections: 'Nothing in this section.',
@@ -201,7 +201,7 @@
       courseSettings: 'კურსის პარამეტრები', nickname: 'საჩვენებელი სახელი', color: 'ფერი', resetName: 'ორიგინალი',
       loading: 'იტვირთება…', error: 'ვერ ჩაიტვირთა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', retry: 'თავიდან ცდა',
       downloading: 'იტვირთება {a} / {b}', zipping: 'არქივის შექმნა…', downloadDone: 'ჩამოიტვირთა {n} ფაილი',
-      downloadFail: '{n} ფაილი ვერ ჩამოიტვირთა', nothingToDownload: 'აქ ჩამოსატვირთი ფაილები არ არის.',
+      downloadFail: '{n} ფაილი ვერ ჩამოიტვირთა', errNet: 'e-learning-თან კავშირი ვერ დამყარდა. შეამოწმე ინტერნეტი და სცადე თავიდან.', errServer: 'e-learning ახლა არ პასუხობს. სცადე რამდენიმე წუთში.', failedFiles: 'ვერ ჩამოიტვირთა: {f}', nothingToDownload: 'აქ ჩამოსატვირთი ფაილები არ არის.',
       link: 'ბმული', page: 'გვერდი', forum: 'ფორუმი', assign: 'დავალება', quiz: 'ქვიზი', workshop: 'ვორქშოპი', folder: 'საქაღალდე', file: 'ფაილი',
       checking: 'ახალი მასალების შემოწმება…', justNow: 'ახლახან', emptyCourse: 'ამ კურსში მასალები ჯერ არ არის.',
       logout: 'გასვლა', profile: 'პროფილი', due: 'ვადა: {t}', noSections: 'ამ განყოფილებაში არაფერია.',
@@ -239,7 +239,7 @@
       courseSettings: 'Options du cours', nickname: 'Nom affiché', color: 'Couleur', resetName: 'Nom d’origine',
       loading: 'Chargement…', error: 'Chargement impossible. Vérifiez que vous êtes connecté, puis réessayez.', retry: 'Réessayer',
       downloading: 'Téléchargement {a} sur {b}', zipping: 'Création du zip…', downloadDone: '{n} fichiers téléchargés',
-      downloadFail: '{n} fichiers n’ont pas pu être téléchargés', nothingToDownload: 'Aucun fichier téléchargeable ici.',
+      downloadFail: '{n} fichiers n’ont pas pu être téléchargés', downloadFail1: '1 fichier n’a pas pu être téléchargé', downloadDone1: '1 fichier téléchargé', errNet: 'Pas de connexion à e-learning. Vérifiez votre connexion internet, puis réessayez.', errServer: 'e-learning ne répond pas pour le moment. Réessayez dans quelques minutes.', failedFiles: 'Non téléchargés : {f}', nothingToDownload: 'Aucun fichier téléchargeable ici.',
       link: 'Lien', page: 'Page', forum: 'Forum', assign: 'Devoir', quiz: 'Test', workshop: 'Atelier', folder: 'Dossier', file: 'Fichier',
       checking: 'Recherche de nouveaux supports…', justNow: 'à l’instant', emptyCourse: 'Ce cours n’a pas encore de supports.',
       logout: 'Déconnexion', profile: 'Profil', due: 'À rendre {t}', noSections: 'Rien dans cette section.',
@@ -277,7 +277,7 @@
       courseSettings: 'Параметры курса', nickname: 'Отображаемое имя', color: 'Цвет', resetName: 'Исходное',
       loading: 'Загрузка…', error: 'Не удалось загрузить. Проверьте, что вы вошли в систему, и попробуйте снова.', retry: 'Повторить',
       downloading: 'Загрузка {a} из {b}', zipping: 'Упаковка в zip…', downloadDone: 'Скачано файлов: {n}',
-      downloadFail: 'Не удалось скачать файлов: {n}', nothingToDownload: 'Здесь нет файлов для скачивания.',
+      downloadFail: 'Не удалось скачать файлов: {n}', errNet: 'Нет связи с e-learning. Проверьте интернет и попробуйте снова.', errServer: 'e-learning сейчас не отвечает. Попробуйте через несколько минут.', failedFiles: 'Не скачаны: {f}', nothingToDownload: 'Здесь нет файлов для скачивания.',
       link: 'Ссылка', page: 'Страница', forum: 'Форум', assign: 'Задание', quiz: 'Тест', workshop: 'Семинар', folder: 'Папка', file: 'Файл',
       checking: 'Проверка новых материалов…', justNow: 'только что', emptyCourse: 'В этом курсе пока нет материалов.',
       logout: 'Выйти', profile: 'Профиль', due: 'Срок: {t}', noSections: 'В этом разделе ничего нет.',
@@ -296,7 +296,7 @@
       exTab: 'Exercises', exMaterials: 'Materials', exPage: 'p. {n}', exLeft: '{n} left', exMarkAll: 'Mark all done', exClear: 'Clear', exHideDone: 'Hide finished', exProgress: '{a} of {b} exercises done', exTextbook: 'Textbook exercises', exAllDone: 'Every exercise is ticked off.', exHint: 'Tap a number once you’ve solved it. Progress is saved in this browser.', exCurrent: 'This week', fEx: 'Exercises: tick off textbook exercises listed under course files',
       gLoginTitle: 'Log in', gLoginSub: 'Use your TSU e-learning account.', gUser: 'Username or email', gPass: 'Password', gShowPw: 'Show password', gHidePw: 'Hide password', gCaps: 'Caps Lock is on', gLogin: 'Log in', gForgot: 'Forgot your password?', gOr: 'or', gGuest: 'Continue as guest', gNoAcc: 'No account yet?', gSignup: 'Create one', gUni: 'Ivane Javakhishvili Tbilisi State University', gTag: 'Courses, deadlines and files in one place.', gHeroT: 'Your courses, deadlines and files', gHeroP: 'Log in to pick up where you left off. You can search the course catalog without an account.', gSearchPh: 'Search courses', gFaculties: 'Faculties', gContact: 'Questions about your account? Write to', gLoginFail: 'The login form didn’t load.', gOpenLogin: 'Open the login page', gLoggingIn: 'Logging in…',
       quizInfo: 'About this quiz', attemptN: 'Attempt {n}', startAttempt: 'Start attempt', continueAttempt: 'Continue attempt', finalGrade: 'Final grade', noAttempts: 'You haven’t attempted this quiz yet.',
-      review: 'Review', yourAnswer: 'Your answer', teacherComment: 'Teacher’s comment', questionN: 'Question {n}', closedL: 'Closed', correctAnswer: 'Correct answer', noReview: 'This review isn’t available. Open it in Moodle instead.',
+      review: 'Review', yourAnswer: 'Your answer', teacherComment: 'Teacher’s comment', questionN: 'Question {n}', closedL: 'Closed', notOpenL: 'Not open yet', correctAnswer: 'Correct answer', noReview: 'This review isn’t available. Open it in Moodle instead.',
       yesterday: 'Yesterday', allDone: 'Nothing to do right now.', nothingNew: 'Nothing new yet.', notifyEnd: 'Notify me when it ends',
       tasks: 'Tasks', news: 'What’s new', grades: 'Grades', study: 'Study', notesAll: 'Notes', more: 'More',
       tasksSub: 'Assignments, quizzes and workshops from all your courses.', todo: 'To do', submittedL: 'Submitted', gradedL: 'Graded', draftL: 'Draft',
@@ -327,7 +327,7 @@
       exTab: 'სავარჯიშოები', exMaterials: 'მასალები', exPage: 'გვ. {n}', exLeft: 'დარჩა {n}', exMarkAll: 'ყველას მონიშვნა', exClear: 'გასუფთავება', exHideDone: 'დასრულებულების დამალვა', exProgress: 'შესრულებულია {a} / {b}', exTextbook: 'სახელმძღვანელოს სავარჯიშოები', exAllDone: 'ყველა სავარჯიშო მონიშნულია.', exHint: 'დააჭირე ნომერს, როცა ამოხსნი. პროგრესი ამ ბრაუზერში ინახება.', exCurrent: 'ეს კვირა', fEx: 'სავარჯიშოები: მონიშნე ფაილების ქვეშ მითითებული სავარჯიშოები',
       gLoginTitle: 'შესვლა', gLoginSub: 'გამოიყენე შენი თსუ e-learning ანგარიში.', gUser: 'მომხმარებელი ან ელფოსტა', gPass: 'პაროლი', gShowPw: 'პაროლის ჩვენება', gHidePw: 'პაროლის დამალვა', gCaps: 'Caps Lock ჩართულია', gLogin: 'შესვლა', gForgot: 'დაგავიწყდა პაროლი?', gOr: 'ან', gGuest: 'სტუმრად შესვლა', gNoAcc: 'ჯერ არ გაქვს ანგარიში?', gSignup: 'შექმენი', gUni: 'ივანე ჯავახიშვილის სახელობის თბილისის სახელმწიფო უნივერსიტეტი', gTag: 'კურსები, ვადები და ფაილები ერთ ადგილას.', gHeroT: 'შენი კურსები, ვადები და ფაილები', gHeroP: 'შედი და გააგრძელე იქიდან, სადაც გაჩერდი. კურსების კატალოგში ძებნა ანგარიშის გარეშეც შეგიძლია.', gSearchPh: 'მოძებნე კურსები', gFaculties: 'ფაკულტეტები', gContact: 'ანგარიშთან დაკავშირებული კითხვებისთვის მოგვწერე:', gLoginFail: 'შესვლის ფორმა ვერ ჩაიტვირთა.', gOpenLogin: 'შესვლის გვერდის გახსნა', gLoggingIn: 'შესვლა…',
       quizInfo: 'ქვიზის შესახებ', attemptN: 'მცდელობა {n}', startAttempt: 'მცდელობის დაწყება', continueAttempt: 'მცდელობის გაგრძელება', finalGrade: 'საბოლოო შეფასება', noAttempts: 'ეს ქვიზი ჯერ არ გაგივლია.',
-      review: 'მიმოხილვა', yourAnswer: 'შენი პასუხი', teacherComment: 'ლექტორის კომენტარი', questionN: 'კითხვა {n}', closedL: 'დახურულია', correctAnswer: 'სწორი პასუხი', noReview: 'მიმოხილვა მიუწვდომელია. გახსენი Moodle-ში.',
+      review: 'მიმოხილვა', yourAnswer: 'შენი პასუხი', teacherComment: 'ლექტორის კომენტარი', questionN: 'კითხვა {n}', closedL: 'დახურულია', notOpenL: 'ჯერ არ გახსნილა', correctAnswer: 'სწორი პასუხი', noReview: 'მიმოხილვა მიუწვდომელია. გახსენი Moodle-ში.',
       yesterday: 'გუშინ', allDone: 'ახლა გასაკეთებელი არაფერია.', nothingNew: 'ჯერ ახალი არაფერია.', notifyEnd: 'შემატყობინე დასრულებისას',
       tasks: 'დავალებები', news: 'სიახლეები', grades: 'ქულები', study: 'სწავლა', notesAll: 'ჩანაწერები', more: 'მეტი',
       tasksSub: 'დავალებები, ქვიზები და ვორქშოპები ყველა კურსიდან.', todo: 'გასაკეთებელი', submittedL: 'გაგზავნილი', gradedL: 'შეფასებული', draftL: 'მონახაზი',
@@ -358,7 +358,7 @@
       exTab: 'Exercices', exMaterials: 'Supports', exPage: 'p. {n}', exLeft: '{n} restants', exMarkAll: 'Tout cocher', exClear: 'Effacer', exHideDone: 'Masquer les terminés', exProgress: '{a} exercices faits sur {b}', exTextbook: 'Exercices du manuel', exAllDone: 'Tous les exercices sont cochés.', exHint: 'Touchez un numéro une fois l’exercice résolu. La progression est enregistrée dans ce navigateur.', exCurrent: 'Cette semaine', fEx: 'Exercices : cocher les exercices indiqués sous les fichiers du cours',
       gLoginTitle: 'Connexion', gLoginSub: 'Utilisez votre compte TSU e-learning.', gUser: 'Nom d’utilisateur ou e-mail', gPass: 'Mot de passe', gShowPw: 'Afficher le mot de passe', gHidePw: 'Masquer le mot de passe', gCaps: 'Verr. Maj est activé', gLogin: 'Se connecter', gForgot: 'Mot de passe oublié ?', gOr: 'ou', gGuest: 'Continuer en invité', gNoAcc: 'Pas encore de compte ?', gSignup: 'Créer un compte', gUni: 'Université d’État de Tbilissi Ivane Javakhishvili', gTag: 'Cours, échéances et fichiers au même endroit.', gHeroT: 'Vos cours, échéances et fichiers', gHeroP: 'Connectez-vous pour reprendre là où vous en étiez. Le catalogue des cours est consultable sans compte.', gSearchPh: 'Rechercher des cours', gFaculties: 'Facultés', gContact: 'Une question sur votre compte ? Écrivez à', gLoginFail: 'Le formulaire de connexion n’a pas pu être chargé.', gOpenLogin: 'Ouvrir la page de connexion', gLoggingIn: 'Connexion…',
       quizInfo: 'À propos de ce test', attemptN: 'Tentative {n}', startAttempt: 'Commencer', continueAttempt: 'Continuer la tentative', finalGrade: 'Note finale', noAttempts: 'Vous n’avez pas encore fait ce test.',
-      review: 'Relecture', yourAnswer: 'Votre réponse', teacherComment: 'Commentaire de l’enseignant', questionN: 'Question {n}', closedL: 'Fermé', correctAnswer: 'Bonne réponse', noReview: 'Cette relecture n’est pas disponible. Ouvrez-la dans Moodle.',
+      review: 'Relecture', yourAnswer: 'Votre réponse', teacherComment: 'Commentaire de l’enseignant', questionN: 'Question {n}', closedL: 'Fermé', notOpenL: 'Pas encore ouvert', correctAnswer: 'Bonne réponse', noReview: 'Cette relecture n’est pas disponible. Ouvrez-la dans Moodle.',
       yesterday: 'Hier', allDone: 'Rien à faire pour le moment.', nothingNew: 'Rien de nouveau pour l’instant.', notifyEnd: 'Me prévenir à la fin',
       tasks: 'Tâches', news: 'Nouveautés', grades: 'Notes obtenues', study: 'Étude', notesAll: 'Notes', more: 'Plus',
       tasksSub: 'Devoirs, tests et ateliers de tous vos cours.', todo: 'À faire', submittedL: 'Remis', gradedL: 'Évalué', draftL: 'Brouillon',
@@ -389,7 +389,7 @@
       exTab: 'Упражнения', exMaterials: 'Материалы', exPage: 'стр. {n}', exLeft: 'осталось {n}', exMarkAll: 'Отметить все', exClear: 'Сбросить', exHideDone: 'Скрыть выполненные', exProgress: 'Выполнено {a} из {b}', exTextbook: 'Упражнения из учебника', exAllDone: 'Все упражнения отмечены.', exHint: 'Нажмите на номер, когда решите задачу. Прогресс сохраняется в этом браузере.', exCurrent: 'Эта неделя', fEx: 'Упражнения: отмечать задачи, указанные под файлами курса',
       gLoginTitle: 'Вход', gLoginSub: 'Используйте свою учётную запись TSU e-learning.', gUser: 'Логин или e-mail', gPass: 'Пароль', gShowPw: 'Показать пароль', gHidePw: 'Скрыть пароль', gCaps: 'Включён Caps Lock', gLogin: 'Войти', gForgot: 'Забыли пароль?', gOr: 'или', gGuest: 'Войти как гость', gNoAcc: 'Нет учётной записи?', gSignup: 'Создать', gUni: 'Тбилисский государственный университет имени Иване Джавахишвили', gTag: 'Курсы, сроки и файлы в одном месте.', gHeroT: 'Ваши курсы, сроки и файлы', gHeroP: 'Войдите, чтобы продолжить с того места, где остановились. Каталог курсов доступен и без учётной записи.', gSearchPh: 'Поиск курсов', gFaculties: 'Факультеты', gContact: 'Вопросы об учётной записи? Пишите на', gLoginFail: 'Не удалось загрузить форму входа.', gOpenLogin: 'Открыть страницу входа', gLoggingIn: 'Вход…',
       quizInfo: 'О тесте', attemptN: 'Попытка {n}', startAttempt: 'Начать попытку', continueAttempt: 'Продолжить попытку', finalGrade: 'Итоговая оценка', noAttempts: 'Вы ещё не проходили этот тест.',
-      review: 'Просмотр', yourAnswer: 'Ваш ответ', teacherComment: 'Комментарий преподавателя', questionN: 'Вопрос {n}', closedL: 'Закрыт', correctAnswer: 'Правильный ответ', noReview: 'Просмотр недоступен. Откройте его в Moodle.',
+      review: 'Просмотр', yourAnswer: 'Ваш ответ', teacherComment: 'Комментарий преподавателя', questionN: 'Вопрос {n}', closedL: 'Закрыт', notOpenL: 'Ещё не открыт', correctAnswer: 'Правильный ответ', noReview: 'Просмотр недоступен. Откройте его в Moodle.',
       yesterday: 'Вчера', allDone: 'Сейчас делать нечего.', nothingNew: 'Пока ничего нового.', notifyEnd: 'Уведомить по окончании',
       tasks: 'Задания', news: 'Новое', grades: 'Оценки', study: 'Учёба', notesAll: 'Заметки', more: 'Ещё',
       tasksSub: 'Задания, тесты и семинары из всех ваших курсов.', todo: 'Сделать', submittedL: 'Отправлено', gradedL: 'Оценено', draftL: 'Черновик',
@@ -467,6 +467,8 @@
   let LANG = 'en';
   const LOCALES = { en: 'en-GB', ka: 'ka-GE', fr: 'fr-FR', ru: 'ru-RU' };
   function t(key, vars) {
+    // "1 file", not "1 files": a key ending in 1 holds the singular where a language needs one
+    if (vars && +vars.n === 1 && STR[LANG] && STR[LANG][key + '1']) key += '1';
     let s = (STR[LANG] && STR[LANG][key]) || STR.en[key] || key;
     if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
     return s;
@@ -694,6 +696,13 @@
   .t-rich ul,.t-rich ol{margin:0 0 12px;padding-left:20px;}
   .t-rich li{margin:0 0 6px;}
   .t-rich li::marker{color:var(--faint);}
+  .t-rich img{max-width:100%;height:auto;border-radius:var(--r-sm);}
+  .t-rich pre{margin:0 0 12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-sm);overflow:auto;font:13px/1.5 ui-monospace,monospace;color:var(--text);white-space:pre;}
+  .t-rich code{font:.92em ui-monospace,monospace;color:var(--text);}
+  .t-rich table{border-collapse:collapse;margin:0 0 12px;display:block;overflow-x:auto;max-width:100%;}
+  .t-rich td,.t-rich th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;}
+  .t-label.t-rich{white-space:normal;max-width:none;}
+  .t-label.t-rich > :last-child{margin-bottom:0;}
   .t-rich img{display:block;max-width:min(100%,280px);height:auto;border-radius:var(--r-sm);margin:4px 0 16px;}
   .t-rich .t-vid{display:inline-flex;align-items:center;gap:8px;text-decoration:none;}
   .t-cats{display:flex;flex-wrap:wrap;gap:0;}
@@ -1288,6 +1297,9 @@
   .t-pack-pop{width:min(360px, calc(100vw - 24px));}
   .t-pack-pop p{margin:0 0 10px;line-height:1.5;font-size:14px;}
   .t-pack-pop .t-h3{margin:0 0 10px;font-size:16px;}
+  .t-q-typed{margin:0;color:var(--text);font-weight:500;}
+  .t-flash{animation:tFlash 1.8s ease;border-radius:var(--r);}
+  @keyframes tFlash{0%,40%{background:var(--acc-soft)}100%{background:transparent}}
   .t-wn-wrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;}
   .t-wn-back{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:wnFade .25s ease both;}
   .t-wn{position:relative;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--raise);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:wnIn .32s cubic-bezier(.2,.7,.2,1) both;}
@@ -1556,22 +1568,34 @@
   let USERID = 0;
   let USERNAME = '';
 
+  // What went wrong last ('net', 'server' or 'login'), so error messages can say something useful
+  let lastFail = '';
+  const failWith = (kind, msg) => { lastFail = kind; return new Error(msg); };
   function req(url, opt = {}) {
     return new Promise((resolve, reject) => {
-      GM_xmlhttpRequest({
+      // Files can be large and phones slow: instead of a fixed limit, give up only
+      // when nothing has arrived for a minute
+      const stall = opt.responseType === 'arraybuffer';
+      let watch = null, ctl = null;
+      const kick = () => { if (!stall) return; clearTimeout(watch); watch = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) { /* ignore */ } reject(failWith('net', 'Timeout')); }, 60000); };
+      const end = () => clearTimeout(watch);
+      ctl = GM_xmlhttpRequest({
         method: opt.method || 'GET',
         url: url.startsWith('http') ? url : ROOT + url,
         data: opt.data,
         headers: opt.headers || {},
         responseType: opt.responseType,
-        timeout: opt.timeout || 60000,
+        timeout: stall ? 0 : (opt.timeout || 60000),
+        onprogress: stall ? kick : undefined,
         onload: (r) => {
+          end();
           if (r.status >= 200 && r.status < 400) resolve(r);
-          else reject(new Error('HTTP ' + r.status));
+          else reject(failWith(r.status >= 500 ? 'server' : r.status === 401 || r.status === 403 ? 'login' : 'server', 'HTTP ' + r.status));
         },
-        onerror: () => reject(new Error('Network error')),
-        ontimeout: () => reject(new Error('Timeout')),
+        onerror: () => { end(); reject(failWith('net', 'Network error')); },
+        ontimeout: () => { end(); reject(failWith('net', 'Timeout')); },
       });
+      kick();
     });
   }
 
@@ -1591,7 +1615,7 @@
 
   async function fetchDoc(url) {
     const r = await req(url);
-    if (/\/login\/index\.php/.test(r.finalUrl || '')) throw new Error('Logged out');
+    if (/\/login\/index\.php/.test(r.finalUrl || '')) throw failWith('login', 'Logged out');
     return new DOMParser().parseFromString(r.responseText, 'text/html');
   }
 
@@ -1655,6 +1679,7 @@
             if (!parts.length) parts.push(alt.textContent.replace(/\s+/g, ' ').trim());
           }
           item.text = parts.join('\n').slice(0, 2000);
+          if (alt && alt.innerHTML.length < 20000) item.html = alt.innerHTML;
           item.name = item.name || (item.text || '').slice(0, 80);
         } else {
           const d = li.querySelector('.activity-description, .activity-altcontent');
@@ -1746,7 +1771,8 @@
     return (d.events || []).map((e) => ({
       id: e.id, name: e.activityname || e.name, time: e.timesort || e.timestart,
       courseId: e.course ? e.course.id : 0, course: e.course ? (e.course.fullnamedisplay || e.course.fullname) : '',
-      url: (e.action && e.action.url) || e.url || '', mod: e.modulename || '',
+      url: (e.action && e.action.url) || e.url || '', mod: e.modulename || '', kind: e.eventtype || '',
+      page: e.url || '',
       overdue: (e.timesort || e.timestart) < NOW(),
     }));
   }
@@ -1931,7 +1957,7 @@
     toastHost().appendChild(el);
     return {
       set(text, frac) { txt.textContent = text; if (frac != null) bar.style.width = Math.round(frac * 100) + '%'; },
-      done(text) { txt.textContent = text; bar.style.width = '100%'; setTimeout(() => el.remove(), 3500); },
+      done(text, ms) { txt.textContent = text; bar.style.width = '100%'; setTimeout(() => el.remove(), ms || 3500); },
     };
   }
 
@@ -2010,11 +2036,13 @@
     const entriesNested = await pool(dl, 3, (it) => resolveItem(it, it._prefix || ''));
     const entries = entriesNested.filter((e) => Array.isArray(e)).flat();
     let failed = entriesNested.filter((e) => e && e.error).length;
+    const failedNames = dl.filter((it, i) => entriesNested[i] && entriesNested[i].error).map((it) => it.name);
     if (!entries.length) { p.done(t('nothingToDownload')); return; }
     p.set(t('downloading', { a: 0, b: entries.length }), 0);
     const files = await pool(entries, 3, fetchFile, (d, n) => p.set(t('downloading', { a: d, b: n }), d / n));
     const ok = files.filter((f) => f && !f.error);
     failed += files.length - ok.length;
+    entries.forEach((e, i) => { if (!files[i] || files[i].error) failedNames.push(e.name || (e.item && e.item.name) || e.url.split('/').pop()); });
     if (ok.length === 1 && entries.length === 1) {
       saveBlob(new Blob([ok[0].data]), ok[0].path.split('/').pop());
     } else if (ok.length) {
@@ -2030,7 +2058,10 @@
       if (!zipped) { p.done(t('error')); return; }
       saveBlob(new Blob([zipped], { type: 'application/zip' }), safeName(zipName) + '.zip');
     }
-    p.done(failed ? t('downloadFail', { n: failed }) : t('downloadDone', { n: ok.length }));
+    if (failed) {
+      const list = failedNames.slice(0, 4).map((x) => tidy(String(x))).join(', ') + (failedNames.length > 4 ? '…' : '');
+      p.done(t('downloadFail', { n: failed }) + (list ? '. ' + t('failedFiles', { f: list }) : ''), 9000);
+    } else p.done(t('downloadDone', { n: ok.length }));
   }
 
   /* ------------------------------------------------------------------ *
@@ -2101,7 +2132,7 @@
   }
 
   function buildRail(r) {
-    const pinnedCourses = (mem.courses || []).filter((c) => pins.has(c.id));
+    const pinnedCourses = (mem.courses || []).filter((c) => pins.has(c.id) && !hiddenCourses.has(c.id));
     const act = activeKey(r);
     const n = navItems();
     const link = ([k, href, ic, label, ck]) => navLink(href, ic, label, ck, act === k);
@@ -2194,8 +2225,19 @@
     }
   }
 
+  // Moodle links into a course with #section-N, ?section=N or #module-N: turn them into our own
+  // course address and keep the jump
+  function courseHash(cid, section) {
+    const sec = (/^#section-(\d+)$/.exec(location.hash) || [])[1] || section;
+    const mod = (/^#module-(\d+)$/.exec(location.hash) || [])[1];
+    history.replaceState(null, '', location.pathname + location.search + '#/course/' + cid + (mod ? '?mod=' + mod : sec ? '?sec=' + sec : ''));
+  }
   let renderToken = 0;
   function render() {
+    if (location.hash && !/^#\//.test(location.hash) && location.pathname === '/course/view.php') {
+      const cid = +new URLSearchParams(location.search).get('id');
+      if (cid) courseHash(cid);
+    }
     const r = route();
     renderToken++;
     while (leaveHooks.length) { try { leaveHooks.pop()(); } catch (e) { /* ignore */ } }
@@ -2213,21 +2255,36 @@
     };
     // A page that throws while drawing shows an error with a way to Settings (where Reset lives)
     // instead of leaving an empty screen
-    try { (views[r.name] || viewHome)(r, renderToken); } catch (e) {
+    if (!views[r.name]) {
+      // Unknown page or a feature that is turned off: show Home and say so in the address
+      history.replaceState(null, '', location.pathname + location.search + '#/');
+      r.name = 'home';
+    }
+    pageTitle = '';
+    try { views[r.name](r, renderToken); } catch (e) {
       noteError(e && e.message); console.error('[tsu-renovate]', e);
       main.replaceChildren(h('div', { class: 't-err' }, h('span', null, t('error')),
         h('button', { class: 't-btn', onclick: () => render() }, icon('refresh'), t('retry')),
         r.name !== 'settings' ? h('a', { class: 't-btn', href: '#/settings' }, icon('settings'), t('settings')) : null));
     }
     if (isLively()) [...main.children].slice(0, 12).forEach((el, i) => el.style.setProperty('--i', i));
-    document.title = ({ home: t('home'), courses: t('courses'), search: t('search'), inbox: t('inbox'), settings: t('settings'), info: t('university'), catalog: t('catalog'),
+    document.title = pageTitle ? pageTitle + ' · e-learning' : ({ home: t('home'), courses: t('courses'), search: t('search'), inbox: t('inbox'), settings: t('settings'), info: t('university'), catalog: t('catalog'),
       tasks: t('tasks'), news: t('news'), grades: t('grades'), study: t('study'), notes: t('notesAll'), chat: t('messages'), thread: t('thread'), more: t('more'), review: t('review'), quiz: t('quiz'), check: t('ckTitle') }[r.name] || 'TSU') + ' · e-learning';
   }
   const stale = (tok) => tok !== renderToken;
+  // Redraw the same page without jumping back to the top
+  const redraw = () => { const y = window.scrollY; render(); requestAnimationFrame(() => window.scrollTo(0, y)); };
+  // A view can name its page (a course, a thread) for the browser tab
+  let pageTitle = '';
+  const setPageTitle = (txt) => { pageTitle = txt || ''; if (pageTitle) document.title = pageTitle + ' · e-learning'; };
 
   function skeleton(n = 4) { return h('div', { 'aria-busy': 'true', 'aria-label': t('loading') }, Array.from({ length: n }, (_, i) => h('div', { class: 't-skel', style: { width: (85 - i * 12) + '%' } }))); }
+  function errorText() {
+    const k = lastFail; lastFail = '';
+    return k === 'net' ? t('errNet') : k === 'server' ? t('errServer') : t('error');
+  }
   function errorBox(retry) {
-    return h('div', { class: 't-err' }, h('span', null, t('error')), retry ? h('button', { class: 't-btn', onclick: retry }, icon('refresh'), t('retry')) : null);
+    return h('div', { class: 't-err' }, h('span', null, errorText()), retry ? h('button', { class: 't-btn', onclick: retry }, icon('refresh'), t('retry')) : null);
   }
 
   /* ------------------------------------------------------------------ *
@@ -2433,11 +2490,11 @@
       h('div', { class: 't-course-act' },
         h('button', {
           class: 't-icon-btn', 'aria-pressed': pinned ? 'true' : 'false', title: pinned ? t('unpin') : t('pin'), 'aria-label': pinned ? t('unpin') : t('pin'),
-          onclick: () => { pinned ? pins.delete(c.id) : pins.add(c.id); persist.pins(); render(); },
+          onclick: () => { pinned ? pins.delete(c.id) : pins.add(c.id); persist.pins(); redraw(); },
         }, icon('pin')),
         opts.hideToggle ? h('button', {
           class: 't-icon-btn', title: hiddenCourses.has(c.id) ? t('unhide') : t('hide'), 'aria-label': hiddenCourses.has(c.id) ? t('unhide') : t('hide'),
-          onclick: () => { hiddenCourses.has(c.id) ? hiddenCourses.delete(c.id) : hiddenCourses.add(c.id); persist.hidden(); render(); },
+          onclick: () => { hiddenCourses.has(c.id) ? hiddenCourses.delete(c.id) : hiddenCourses.add(c.id); persist.hidden(); redraw(); },
         }, icon(hiddenCourses.has(c.id) ? 'eye' : 'eyeoff')) : null));
     return row;
   }
@@ -2509,6 +2566,7 @@
     const notesOpen = sessionStorage.getItem('tsu-notes') === '1' && window.innerWidth > 760;
 
     const titleEl = h('h1', { class: 't-h1' }, courseName(c) || t('loading'));
+    setPageTitle(courseName(c));
     const tools = h('div', { class: 't-course-tools' });
     main.append(topbar(courseName(c), '#/courses'),
       h('header', { class: 't-course-head', vars: { '--c': color } },
@@ -2535,20 +2593,20 @@
     if (notesOpen) toggleNotes();
 
     const pinned = pins.has(id);
-    tools.append(
+    tools.append(...[
       h('button', { class: 't-btn primary', 'data-act': 'dlall' }, icon('download'), t('downloadAll')),
       h('button', { class: 't-btn', onclick: toggleNotes }, icon('note'), t('notes')),
       HAS_LIBS ? h('button', { class: 't-btn', 'data-act': 'pack', disabled: true }, icon('download'), t('packBtn'), h('span', { class: 't-pack-n', hidden: true })) : null,
       h('button', { class: 't-btn', 'aria-pressed': pinned ? 'true' : 'false', onclick: (e) => {
         const b = e.currentTarget; const on = !pins.has(id);
         on ? pins.add(id) : pins.delete(id); persist.pins();
-        if (!isLively()) { render(); return; }
+        if (!isLively()) { redraw(); return; }
         b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = on ? t('unpin') : t('pin');
         popEl(b.firstChild); buzz(); refreshChrome();
       } }, icon('pin'), h('span', null, pinned ? t('unpin') : t('pin'))),
       h('button', { class: 't-icon-btn', title: t('courseSettings'), 'aria-label': t('courseSettings'), onclick: (e) => courseOptions(e.currentTarget, c) }, icon('dots')),
       h('a', { class: 't-btn ghost', href: ROOT + '/course/view.php?id=' + id + '&classic=1' }, icon('external'), t('openMoodle')),
-    );
+    ].filter(Boolean));
 
     if (r.q && r.q.get('ex')) sessionStorage.setItem('tsu-ex-' + id, '1');
     const load = (force) => {
@@ -2556,7 +2614,7 @@
       initialCourseDoc = null;
       return getCourseContent(id, { force, doc }).then((data) => {
         if (stale(tok)) return;
-        if (!c.fullname && data.title) { c.fullname = data.title; titleEl.textContent = courseName(c); }
+        if (!c.fullname && data.title) { c.fullname = data.title; titleEl.textContent = courseName(c); setPageTitle(courseName(c)); }
         content.replaceChildren(renderCourse(id, data, c));
         tools.querySelector('[data-act="dlall"]').onclick = () => {
           const items = data.sections.filter((s) => !s.unavailable).flatMap((s) => s.items.map((it) => Object.assign({ _prefix: safeName(tidy(s.name)) + '/' }, it)));
@@ -2571,12 +2629,33 @@
           nEl.textContent = fresh; nEl.hidden = !fresh;
           if (fresh) pb.title = t('packNew', { n: fresh });
         }
-      }).catch(() => { if (!stale(tok)) content.replaceChildren(errorBox(() => load(true))); });
+      }).catch(() => {
+        if (stale(tok)) return;
+        if (content.querySelector('.t-sec, .t-empty')) {
+          // Keep what we already showed from the cache, with a note that it may be out of date
+          content.querySelector(':scope > .t-err')?.remove();
+          content.prepend(errorBox(() => load(true)));
+        } else content.replaceChildren(errorBox(() => load(true)));
+        if (!c.fullname) titleEl.textContent = t('error');
+      });
     };
     // Show cache instantly, then refresh
     const cached = getCached(id);
     if (cached) content.replaceChildren(renderCourse(id, cached, c));
-    load(true);
+    // A link to one section or item: scroll there once it is on screen
+    const jumpTo = r.q && (r.q.get('mod') ? 'mod-' + r.q.get('mod') : r.q.get('sec') ? 'sec-' + r.q.get('sec') : '');
+    let jumped = false;
+    const jump = () => {
+      if (!jumpTo || stale(tok)) return;
+      const el = document.getElementById(jumpTo);
+      if (!el) return;
+      // Scroll once; the fresh copy drawn after the refresh keeps the highlight
+      if (!jumped) el.scrollIntoView({ block: 'start' });
+      jumped = true;
+      if (jumpTo.startsWith('mod-')) el.classList.add('t-flash');
+    };
+    jump();
+    load(true).then(jump);
   }
 
   function courseOptions(anchor, c) {
@@ -2588,21 +2667,25 @@
     const pop = h('div', { class: 't-pop', role: 'dialog', 'aria-label': t('courseSettings') },
       h('label', { class: 't-small t-muted' }, t('nickname')),
       h('div', { style: { display: 'flex', gap: '8px', margin: '6px 0 16px' } }, input,
-        h('button', { class: 't-btn', onclick: () => { input.value = ''; apply(); render(); } }, t('resetName'))),
+        h('button', { class: 't-btn', onclick: () => { input.value = ''; apply(); done(); } }, t('resetName'))),
       h('div', { class: 't-small t-muted', style: { marginBottom: '8px' } }, t('color')),
       h('div', { class: 't-swatches' }, COURSE_COLORS.map((col) => h('button', {
         class: 't-sw', vars: { '--s': col }, 'aria-label': col, 'aria-pressed': courseColor(c.id) === col ? 'true' : 'false',
-        onclick: () => { courseMeta[c.id] = Object.assign({}, courseMeta[c.id], { color: col }); persist.meta(); apply(); render(); },
+        onclick: () => { courseMeta[c.id] = Object.assign({}, courseMeta[c.id], { color: col }); persist.meta(); apply(); done(); },
       }))),
       h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } },
-        h('button', { class: 't-btn primary', onclick: () => { apply(); render(); } }, icon('check'), t('save'))));
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { apply(); render(); } if (e.key === 'Escape') pop.remove(); });
+        h('button', { class: 't-btn primary', onclick: () => { apply(); done(); } }, icon('check'), t('save'))));
+    pop.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === input) { apply(); done(); } if (e.key === 'Escape') { close(); anchor.focus(); } });
     const rect = anchor.getBoundingClientRect();
     pop.style.top = (rect.bottom + window.scrollY + 8) + 'px';
     pop.style.left = Math.max(12, rect.left + window.scrollX - 80) + 'px';
     document.getElementById('tsu').appendChild(pop);
     input.focus();
-    setTimeout(() => document.addEventListener('mousedown', function off(e) { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('mousedown', off); } }), 0);
+    const off = (e) => { if (!pop.contains(e.target)) close(); };
+    function close() { pop.remove(); document.removeEventListener('mousedown', off); }
+    // Saving redraws the page; keep the reader where they were
+    function done() { close(); redraw(); }
+    setTimeout(() => document.addEventListener('mousedown', off), 0);
   }
 
   function renderCourse(id, data, c) {
@@ -2705,12 +2788,15 @@
   }
 
   function itemRow(courseId, it, isNew) {
-    if (it.mod === 'label') return it.text ? h('div', { class: 't-label' }, it.text) : null;
+    if (it.mod === 'label') {
+      if (it.html) return richIn(new DOMParser().parseFromString(it.html, 'text/html').body, 't-label');
+      return it.text ? h('div', { class: 't-label' }, it.text) : null;
+    }
     const onOpen = () => {
       if (isNew) markSeen(courseId, [it.id]);
       const o = new Set(opened[courseId] || []); if (!o.has(it.id)) { o.add(it.id); opened[courseId] = [...o]; persist.opened(); }
     };
-    const wrap = h('div');
+    const wrap = h('div', { id: 'mod-' + it.id });
     const filesBox = h('div', { class: 't-files' });
     const preview = canPreviewMod(it.mod, it.ftype);
     const noteSlot = h('div');
@@ -2718,7 +2804,7 @@
     let noteOpen = false;
     const hasNote = () => !!(itemNotes[it.id] && (itemNotes[it.id].x || '').trim());
     const updPeek = () => {
-      const x = hasNote() ? itemNotes[it.id].x.trim().split('\n')[0].replace(/^[-*#\s[\]x]+/i, '') : '';
+      const x = hasNote() ? itemNotes[it.id].x.trim().split('\n')[0].replace(/^\s*(?:[-*]\s+)?(?:\[[ xX]\]\s*)?#*\s*/, '') : '';
       peek.hidden = !x || noteOpen;
       peek.replaceChildren(icon('note'), h('span', null, x));
       if (noteBtn) noteBtn.classList.toggle('has', hasNote());
@@ -2836,7 +2922,7 @@
     return new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
   }
   const plainClick = (e) => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
-  function cmidFromUrl(u) { const m = /\/mod\/(?:assign|workshop)\/view\.php\?(?:[^#]*&)?id=(\d+)/.exec(u || ''); return m ? +m[1] : 0; }
+  function cmidFromUrl(u) { const m = /\/mod\/(?:assign|workshop|quiz)\/view\.php\?(?:[^#]*&)?id=(\d+)/.exec(u || ''); return m ? +m[1] : 0; }
   function courseById(id) { return (mem.courses || []).find((c) => c.id === id) || { id, fullname: (getCached(id) || {}).title || '' }; }
   function courseLabel(id) { return id ? (courseName(courseById(id)) || '—') : t('general'); }
   function courseTag(id) {
@@ -3571,7 +3657,7 @@ button.title:hover{text-decoration:underline}
 .vbar button:hover{background:var(--raise)}
 .vbar .pgn{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vbody{flex:1;min-height:0;overflow:auto}
-.pages{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+.pages{display:flex;flex-direction:column;align-items:safe center;gap:12px;padding:12px}
 .slot{background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:none}
 .slot canvas{display:block;width:100%;height:100%}
 .vimg{display:grid;place-items:center;padding:16px}.vimg img{max-width:100%}
@@ -4012,7 +4098,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   function fsPanel(tok, onDone) {
     const box = h('div', { class: 't-fs' });
     const draw = async () => {
-      if (stale(tok)) { fsState.subs.delete(draw); return; }
+      if (stale(tok)) return;
       const recs = [...(await fsLoad()).values()];
       const ok = recs.filter((r) => r.st === 'ok').length;
       const skipped = recs.filter((r) => /^(notext|old|big|bad)$/.test(r.st)).length;
@@ -4034,11 +4120,13 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     };
     let wasRunning = fsState.running;
     const onChange = () => {
+      if (stale(tok)) { fsState.subs.delete(onChange); return; }
       draw();
       if (wasRunning && !fsState.running) onDone();
       wasRunning = fsState.running;
     };
     fsState.subs.add(onChange);
+    onLeave(() => fsState.subs.delete(onChange));
     draw();
     return box;
   }
@@ -4072,9 +4160,12 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       dlBtn.disabled = false;
       dlBtn.onclick = () => saveBlob(new Blob([f.data]), fname);
       if (f.url && !item) tabBtn.href = f.url.replace(/[?&]forcedownload=1/, '');
-      if (kind === 'pdf') {
+      // An empty or damaged PDF opened as a blank viewer with no message
+      const isPdf = kind === 'pdf' && new TextDecoder('latin1').decode(f.data.slice(0, 1024)).includes('%PDF');
+      if (isPdf) {
         blobUrl = URL.createObjectURL(new Blob([f.data], { type: 'application/pdf' }));
-        const at = page ? '#page=' + page + (find ? '&search=' + encodeURIComponent(find) : '') : '';
+        // pagemode=none keeps the thumbnail sidebar from covering a narrow preview
+        const at = '#pagemode=none' + (page ? '&page=' + page + (find ? '&search=' + encodeURIComponent(find) : '') : '');
         body.replaceChildren(h('iframe', { class: 't-drawer-frame', src: blobUrl + at, title }));
       } else if (kind === 'image') {
         const mime = ext === 'svg' ? 'image/svg+xml' : 'image/' + (ext === 'jpg' ? 'jpeg' : (ext || 'png'));
@@ -4196,7 +4287,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     ids.forEach((cid) => {
       lines.push('## ' + courseLabel(cid), '');
       if (notes[cid] && notes[cid].trim()) lines.push(notes[cid].trim(), '');
-      Object.values(itemNotes).filter((n) => n.c === cid && n.x.trim()).forEach((n) => lines.push('### ' + n.n, '', n.x.trim(), ''));
+      Object.values(itemNotes).filter((n) => n.c === cid && n.x.trim()).forEach((n) => lines.push('### ' + (n.n || t('itemNote')), '', n.x.trim(), ''));
     });
     saveBlob(new Blob([lines.join('\n')], { type: 'text/markdown' }), 'tsu-notes.md');
   }
@@ -4221,9 +4312,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
           h('div', { class: 't-ncards' },
             showCourse ? h('div', { class: 't-panel t-ncard' }, h('div', { class: 't-ncard-h' }, icon('courses'), h('span', null, t('courseNotes'))),
               noteBox({ get: () => notes[cid] || '', set: (v) => setCourseNote(cid, v) })) : null,
-            shownFiles.map(([fid, n]) => h('div', { class: 't-panel t-ncard' },
+            shownFiles.map(([fid, n]) => { const keepMeta = { c: n.c, n: n.n, u: n.u }; return h('div', { class: 't-panel t-ncard' },
               h('div', { class: 't-ncard-h' }, icon('note'), n.u ? h('a', { href: n.u, target: '_blank', rel: 'noopener' }, n.n) : h('span', null, n.n)),
-              noteBox({ get: () => (itemNotes[fid] || {}).x || '', set: (v) => { if (v.trim()) itemNotes[fid] = Object.assign({}, itemNotes[fid], { x: v, t: NOW() }); else delete itemNotes[fid]; persistItemNotes(); } })))));
+              noteBox({ get: () => (itemNotes[fid] || {}).x || '', set: (v) => { if (v.trim()) itemNotes[fid] = Object.assign({}, keepMeta, itemNotes[fid], { x: v, t: NOW() }); else delete itemNotes[fid]; persistItemNotes(); } })); })));
       }).filter(Boolean);
       body.replaceChildren(...(blocks.length ? blocks : [h('div', { class: 't-panel t-empty' }, t('notesEmpty'))]));
     };
@@ -4316,7 +4407,12 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       let evs = [];
       try { evs = await getDeadlines(); } catch (e) { /* optional */ }
       const due = {};
-      evs.forEach((e) => { const id = cmidFromUrl(e.url); if (id) due[id] = e.time; });
+      const opens = {};
+      evs.forEach((e) => {
+        const id = cmidFromUrl(e.page) || cmidFromUrl(e.url); if (!id) return;
+        // A quiz has an "opens" event and a "closes" event: only the closing one is a deadline
+        if (e.kind === 'open') opens[id] = e.time; else due[id] = e.time;
+      });
       const stale3h = (id) => !tasksStore.items[id] || NOW() - tasksStore.items[id].t > 3 * 3600;
       const todo = found.filter((f) => force || stale3h(f.it.id));
       await pool(todo, 3, async (f) => {
@@ -4329,7 +4425,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       }, onProgress);
       const keep = new Set(found.map((f) => f.it.id));
       Object.keys(tasksStore.items).forEach((k) => { const x = tasksStore.items[k]; if (loaded.has(x.c) && !keep.has(+k)) delete tasksStore.items[k]; });
-      Object.values(tasksStore.items).forEach((x) => { if (due[x.id]) x.due = due[x.id]; });
+      Object.values(tasksStore.items).forEach((x) => { if (due[x.id]) x.due = due[x.id]; if (opens[x.id]) x.opens = opens[x.id]; else delete x.opens; });
       tasksStore.t = NOW();
       persistTasks();
       return Object.values(tasksStore.items);
@@ -4340,7 +4436,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     if (x.st === 'graded') return [t('gradedL'), 'good'];
     if (x.st === 'submitted') return [t('submittedL'), 'ok'];
     if (x.st === 'draft') return [t('draftL'), 'warn'];
-    if (x.st === 'closed') return [t('closedL'), ''];
+    if (x.st === 'closed') return x.opens && x.opens > NOW() ? [t('notOpenL'), ''] : [t('closedL'), ''];
     return [t('todo'), x.overdue || (x.due && x.due < NOW()) ? 'bad' : 'warn'];
   }
   function taskRow(x, compact) {
@@ -4375,8 +4471,15 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       .map((tr) => [clean(tr.querySelector('th')), clean(tr.querySelector('td'))]).filter(([a, b]) => a && b);
     let total = null;
     summary.forEach(([, v]) => { if (!total && /%/.test(v)) total = twoNums(v); });
-    const qs = [...doc.querySelectorAll('.que')].map((q, i) => {
+    let qn = 0;
+    const qs = [...doc.querySelectorAll('.que')].map((q) => {
+      // "Description" items are text between questions, not questions to number
+      const isInfo = q.classList.contains('description') || q.classList.contains('informationitem');
+      if (!isInfo) qn++;
       const resp = q.querySelector('.qtype_essay_response');
+      // Short answer and numerical questions keep the answer in a text box
+      const typed = [...q.querySelectorAll('.answer input[type=text], .ablock input[type=text], input.form-control[type=text]')]
+        .map((x) => x.value || x.getAttribute('value') || '').filter((v) => v.trim());
       const pre = resp && resp.querySelector('pre');
       const options = [...q.querySelectorAll('.answer > div, .answer > .r0, .answer > .r1')].map((o) => {
         const inp = o.querySelector('input[type=radio], input[type=checkbox]');
@@ -4392,11 +4495,13 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         if (cl.textContent.trim()) comment = cl;
       }
       return {
-        no: clean(q.querySelector('.info .qno')) || String(i + 1),
+        info: isInfo,
+        no: clean(q.querySelector('.info .qno')) || String(qn),
         state: clean(q.querySelector('.info .state')),
         mark: twoNums(clean(q.querySelector('.info .grade'))),
         qtext: q.querySelector('.qtext'),
         answerPre: pre ? pre.textContent : null,
+        typed: typed.join(', '),
         answerRich: !pre && resp ? resp : null,
         options: resp ? [] : options,
         right: clean(q.querySelector('.rightanswer')),
@@ -4452,7 +4557,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
           h('button', { class: 't-btn primary t-sbtn', type: 'submit' }, icon('play'), /attempt\.php/.test(action) ? t('continueAttempt') : t('startAttempt')));
       }
       const quizNote = clean(doc.querySelector('.quizattempt p, .quizattempt'));
-      body.replaceChildren(
+      body.replaceChildren(...[
         h('section', { class: 't-panel t-quizhead' },
           info.grade ? ring(info.grade.s / info.grade.m, fmtNum(info.grade.s) + '/' + fmtNum(info.grade.m)) : null,
           h('div', { class: 't-quizhead-main' },
@@ -4466,7 +4571,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
           attempts.length ? h('div', { class: 't-attempts' }, attempts.map((a) => h('article', { class: 't-panel t-attempt' },
             h('div', { class: 't-attempt-h' }, h('b', null, a.head), a.review ? h('a', { class: 't-btn primary', href: a.review }, icon('eye'), t('review')) : null),
             h('dl', { class: 't-rvfacts' }, a.rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))))
-            : h('div', { class: 't-panel t-empty' }, quizNote || t('noAttempts'))));
+            : h('div', { class: 't-panel t-empty' }, quizNote || t('noAttempts')))].filter(Boolean));
       refreshChrome();
     }).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
     load();
@@ -4488,28 +4593,29 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       if (!task && rv.title) titleEl.textContent = rv.title;
       if (!rv.qs.length && !rv.summary.length) { body.replaceChildren(h('div', { class: 't-panel t-empty' }, t('noReview'))); return; }
       const tone = (m) => (!m ? '' : m.s >= m.m ? 'good' : m.s > 0 ? 'warn' : 'bad');
-      body.replaceChildren(
+      body.replaceChildren(...[
         h('div', { class: 't-panel t-rvsum' },
           rv.total ? ring(rv.total.s / rv.total.m, fmtNum(rv.total.s) + '/' + fmtNum(rv.total.m)) : null,
           h('dl', { class: 't-rvfacts' }, rv.summary.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))),
-        rv.qs.length > 1 ? h('nav', { class: 't-qjump', 'aria-label': t('jumpTo') }, rv.qs.map((q, i) => h('a', {
+        rv.qs.filter((q) => !q.info).length > 1 ? h('nav', { class: 't-qjump', 'aria-label': t('jumpTo') }, rv.qs.map((q, i) => q.info ? null : h('a', {
           class: 't-qchip ' + tone(q.mark), href: '#', onclick: (e) => { e.preventDefault(); document.getElementById('tsu-q' + i).scrollIntoView({ behavior: 'smooth', block: 'start' }); },
         }, q.no, q.mark ? h('small', null, fmtNum(q.mark.s) + '/' + fmtNum(q.mark.m)) : null))) : null,
-        ...rv.qs.map((q, i) => h('article', { class: 't-panel t-q', id: 'tsu-q' + i },
+        ...rv.qs.map((q, i) => q.info ? h('article', { class: 't-panel t-q', id: 'tsu-q' + i }, q.qtext ? richIn(q.qtext, 't-q-text') : null) : h('article', { class: 't-panel t-q', id: 'tsu-q' + i },
           h('header', { class: 't-q-h' },
             h('b', null, t('questionN', { n: q.no })),
             q.state ? h('span', { class: 't-faint t-small' }, q.state) : null,
             q.mark ? h('span', { class: 't-pill ' + tone(q.mark) }, fmtNum(q.mark.s) + ' / ' + fmtNum(q.mark.m)) : null),
           q.qtext ? richIn(q.qtext, 't-q-text') : null,
-          q.answerPre != null || q.answerRich || q.options.length ? h('div', { class: 't-q-ans' },
+          q.answerPre != null || q.answerRich || q.options.length || q.typed ? h('div', { class: 't-q-ans' },
             h('div', { class: 't-q-lab' }, t('yourAnswer')),
             q.answerPre != null ? h('pre', { class: 't-code' }, q.answerPre)
+              : q.typed && !q.options.length ? h('p', { class: 't-q-typed' }, q.typed)
               : q.answerRich ? richIn(q.answerRich)
                 : h('ul', { class: 't-q-opts' }, q.options.map((o) => h('li', { class: (o.on ? 'on ' : '') + (o.ok ? 'ok' : o.bad ? 'bad' : '') },
                   icon(o.on ? (o.bad ? 'x' : 'check') : 'chev'), h('span', null, o.text))))) : null,
           q.right ? h('div', { class: 't-q-right' }, q.right) : null,
           q.comment ? h('div', { class: 't-q-comment' }, h('div', { class: 't-q-lab' }, icon('msg'), t('teacherComment')), richIn(q.comment)) : null,
-          q.general ? richIn(q.general, 't-q-general') : null)));
+          q.general ? richIn(q.general, 't-q-general') : null))].filter(Boolean));
     }).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
     load();
   }
@@ -4520,25 +4626,48 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * e.g. "Exercises, page 256, N. 2, 4, 13, 23--28."
    * ------------------------------------------------------------------ */
   const exDone = cleanMap(store.get('exDone', {}), isArr); // cmid -> ["256:2", ...]
-  const EX_LIST = '((?:\\d+[a-z]?\\s*(?:(?:-{1,3}|–|—)\\s*\\d+)?\\s*[,;]?\\s*(?:(?:and|et|და|и)\\s+)?)+)';
-  const EX_PAGE = new RegExp('(?:pages?|pp?\\.|გვ(?:ერდი)?\\.?|стр(?:аница)?\\.?|с\\.)\\s*(\\d+)\\s*[,;:.]?\\s*(?:N|No|Nr|Nos|№|#)\\.?\\s*' + EX_LIST, 'gi');
-  const EX_ONLY = new RegExp('(?:\\bN|\\bNo|\\bNr|\\bNos|№|#)\\.?\\s*' + EX_LIST, 'i');
+  // One exercise number: 12, 12a, 1.2 — but not a year (2026) or a date (15 December)
+  const EX_MON = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|déc|янв|фев|мар|апр|мая|май|июн|июл|авг|сен|окт|ноя|дек|იან|თებ|მარ|აპრ|მაი|ივნ|ივლ|აგვ|სექ|ოქტ|ნოე|დეკ)';
+  const EX_NUM = '\\d{1,3}(?:\\.\\d{1,3})?[a-z]?(?!\\d|\\.\\d|\\s*' + EX_MON + ')';
+  const EX_DASH = '(?:-{1,3}|–|—)';
+  const EX_LIST = '((?:' + EX_NUM + '\\s*(?:' + EX_DASH + '\\s*' + EX_NUM + ')?\\s*[,;]?\\s*(?:(?:and|et|და|и)\\s+)?)+)';
+  const EX_MARK = '(?:\\bN|\\bNo|\\bNr|\\bNos|\\bn°|\\bn\\u00ba|№|#)';
+  const EX_PAGE = new RegExp('(?:\\bpages?|\\bpp?\\.|გვ(?:ერდი)?\\.?|(?<![а-яё])стр(?:аница)?\\.?|(?<![а-яё])с\\.)\\s*(\\d{1,4}(?:\\s*' + EX_DASH + '\\s*\\d{1,4})?)\\s*[,;:.]?\\s*' + EX_MARK + '\\.?\\s*' + EX_LIST, 'gi');
+  const EX_ONLY = new RegExp(EX_MARK + '\\.?\\s*' + EX_LIST, 'i');
   function expandNums(str) {
     const out = [];
     str.split(/[,;]|\s(?:and|et|და|и)\s/).forEach((tok) => {
       tok = tok.trim();
-      const r = /^(\d+)\s*(?:-{1,3}|–|—)\s*(\d+)$/.exec(tok);
-      if (r && +r[2] > +r[1] && +r[2] - +r[1] <= 80) { for (let i = +r[1]; i <= +r[2]; i++) out.push(String(i)); }
-      else if (/^\d+[a-z]?$/i.test(tok)) out.push(tok);
+      let r = /^(\d+)\s*(?:-{1,3}|–|—)\s*(\d+)$/.exec(tok);
+      if (r) {
+        let [lo, hi] = [+r[1], +r[2]];
+        if (lo > hi) [lo, hi] = [hi, lo];
+        // A very long range is more likely a page span than a list to tick: keep its two ends
+        if (hi - lo <= 80) { for (let i = lo; i <= hi; i++) out.push(String(i)); } else out.push(String(lo), String(hi));
+        return;
+      }
+      r = /^(\d+)([a-z])\s*(?:-{1,3}|–|—)\s*(\d+)?([a-z])$/i.exec(tok); // 5a-5c or 5a-c
+      if (r && (!r[3] || r[3] === r[1])) {
+        const a = r[2].toLowerCase().charCodeAt(0), z = r[4].toLowerCase().charCodeAt(0);
+        for (let c = Math.min(a, z); c <= Math.max(a, z); c++) out.push(r[1] + String.fromCharCode(c));
+        return;
+      }
+      if (/^\d+(?:\.\d+)?[a-z]?$/i.test(tok)) out.push(tok);
     });
     return [...new Set(out)];
   }
   function parseExercises(txt) {
     if (!txt) return null;
-    const out = [];
+    const byPage = new Map();
     let m;
     EX_PAGE.lastIndex = 0;
-    while ((m = EX_PAGE.exec(txt))) { const n = expandNums(m[2]); if (n.length) out.push({ p: m[1], n }); }
+    while ((m = EX_PAGE.exec(txt))) {
+      const n = expandNums(m[2]);
+      const p = m[1].replace(/\s*(?:-{1,3}|–|—)\s*/, '-');
+      // The same page named twice is one set, so one tap ticks one chip
+      if (n.length) byPage.set(p, [...new Set([...(byPage.get(p) || []), ...n])]);
+    }
+    const out = [...byPage].map(([p, n]) => ({ p, n }));
     if (!out.length && /exercis|problem|homework|სავარჯიშ|ამოცან|упражн|задач|exercice/i.test(txt)) {
       m = EX_ONLY.exec(txt);
       if (m) { const n = expandNums(m[1]); if (n.length > 1) out.push({ p: '', n }); }
@@ -4641,6 +4770,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const list = h('div');
     const ordered = [...sets].reverse();
     const firstCur = ordered.findIndex((x) => x.cur);
+    let scrolled = false;
     const draw = () => {
       list.replaceChildren(...ordered.map((x, i) => {
         const c = exCount(x.it);
@@ -4660,9 +4790,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
           h('div', { class: 't-exc-foot' },
             h('button', { class: 't-btn ghost', onclick: () => { exSet(x.it, exKeys(x.it), true); draw(); upd(); } }, icon('check'), t('exMarkAll')),
             c.done ? h('button', { class: 't-btn ghost', onclick: () => { exSet(x.it, exKeys(x.it), false); draw(); upd(); } }, t('exClear')) : null));
-        if (i === firstCur) requestAnimationFrame(() => { if (card.isConnected && !hide) card.scrollIntoView({ block: 'nearest' }); });
+        if (i === firstCur && !scrolled) { scrolled = true; requestAnimationFrame(() => { if (card.isConnected && !hide) card.scrollIntoView({ block: 'nearest' }); }); }
         return card;
-      }));
+      }).filter(Boolean));
       if (!list.childElementCount) list.append(h('div', { class: 't-panel t-empty t-done-line' }, icon('check'), t('exAllDone')));
     };
     upd(); draw();
@@ -4718,6 +4848,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         [t('todo'), list.filter((x) => x.st === 'todo' || x.st === 'draft').sort(byDue)],
         [t('submittedL'), list.filter((x) => x.st === 'submitted').sort(byDue)],
         [t('gradedL'), list.filter((x) => x.st === 'graded').sort(byDue)],
+        // Quizzes that are closed or not open yet used to disappear from the list
+        [t('closedL'), list.filter((x) => x.st === 'closed').sort(byDue)],
       ];
       const blocks = groups.filter(([, l]) => l.length).map(([title, l]) => h('section', { class: 't-block' },
         h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, title, h('span', { class: 't-h2-n' }, l.length))),
@@ -4857,7 +4989,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const toBottom = () => requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const bubble = (m) => h('div', { class: 't-bubble' + (m.from === USERID ? ' me' : '') },
       h('div', { class: 't-bubble-t' }, m.text), h('time', null, fmtDate(m.time, { hour: '2-digit', minute: '2-digit' })));
-    let lastKey = '';
+    let lastKey = null; // null, so an empty conversation still replaces the loading skeleton
     const draw = (d) => {
       const key = d.messages.map((m) => m.id).join(',');
       if (key === lastKey) return;
@@ -4961,11 +5093,23 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   /* ------------------------------------------------------------------ *
    * Study timer
    * ------------------------------------------------------------------ */
-  const study = store.get('study', { sessions: [], running: null });
-  study.sessions = isArr(study.sessions) ? study.sessions.filter((x) => isObj(x) && typeof x.s === 'number' && typeof x.d === 'number') : [];
-  if (!isObj(study.running) || typeof study.running.s !== 'number') study.running = null;
+  const study = { sessions: [], running: null };
+  // Re-read what other tabs saved, so two open tabs don't overwrite each other's sessions
+  function studySync() {
+    const raw = store.get('study', { sessions: [], running: null });
+    study.sessions = isArr(raw.sessions) ? raw.sessions.filter((x) => isObj(x) && typeof x.s === 'number' && typeof x.d === 'number') : [];
+    study.running = isObj(raw.running) && typeof raw.running.s === 'number' ? raw.running : null;
+    if (study.running && !studyIv) studyEnsureTick();
+  }
   const persistStudy = () => store.set('study', study);
   let studyIv = null;
+  studySync();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    const was = JSON.stringify(study.running);
+    studySync();
+    if (JSON.stringify(study.running) !== was) { if (route().name === 'study') render(); else refreshChrome(); }
+  });
   const studyWeekTotal = () => { const ws = weekStart(); return study.sessions.filter((s) => s.s >= ws).reduce((a, s) => a + s.d, 0); };
   function studyTick() {
     const r = study.running;
@@ -4978,12 +5122,15 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
   function studyEnsureTick() { if (study.running && !studyIv) { studyIv = setInterval(studyTick, 1000); studyTick(); } }
   function studyStart(c, lim) {
+    studySync();
+    if (study.running) studyStop(false);
     study.running = { c, s: NOW(), lim };
     persistStudy(); buzz(); studyEnsureTick(); refreshChrome();
   }
   function studyStop(finished) {
+    studySync();
     const r = study.running;
-    if (!r) return;
+    if (!r) { clearInterval(studyIv); studyIv = null; refreshChrome(); return; }
     const d = Math.min(NOW() - r.s, r.lim ? r.lim * 60 : 1e9);
     if (d >= 60) study.sessions.unshift({ c: r.c, s: r.s, d });
     if (study.sessions.length > 400) study.sessions.length = 400;
@@ -5111,7 +5258,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const fsOn = feat('fileSearch') && typeof indexedDB !== 'undefined';
     main.append(topbar(t('search')), h('h1', { class: 't-h1', style: { marginBottom: '20px' } }, t('search')),
       h('label', { class: 't-search' }, icon('search'), input), meta,
-      fsOn ? fsPanel(tok, () => run(input.value)) : null, results);
+      ...(fsOn ? [fsPanel(tok, () => run(input.value))] : []), results);
     // Once files have been read, catch up on new ones at most once a day
     if (fsOn && store.get('fsLast', 0) && NOW() - store.get('fsLast', 0) > 86400 && !fsState.running) fsIndex();
     let runN = 0;
@@ -5133,6 +5280,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     };
 
     const run = (q) => {
+      if (stale(tok)) return;
       q = q.trim();
       history.replaceState(null, '', '#/search' + (q ? '?q=' + encodeURIComponent(q) : ''));
       const my = ++runN;
@@ -5197,12 +5345,13 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
               hit.it.mod === 'resource' ? h('div', { class: 't-row-act' }, h('button', { class: 't-icon-btn', 'aria-label': t('download'), onclick: () => downloadItems([hit.it], hit.it.name) }, icon('download'))) : null))))));
     };
     let timer;
+    onLeave(() => clearTimeout(timer));
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => run(input.value), 120); });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && input.value.trim()) {
         const v = input.value.trim();
         const i = recentSearches.indexOf(v); if (i >= 0) recentSearches.splice(i, 1);
-        recentSearches.unshift(v); persist.recent();
+        recentSearches.unshift(v); recentSearches.length = Math.min(recentSearches.length, 8); persist.recent();
       }
     });
     updateMeta();
@@ -5416,7 +5565,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     }
 
     let searchTimer, searchSeq = 0;
+    onLeave(() => clearTimeout(searchTimer));
     function runSearch(q, full) {
+      if (stale(tok)) return;
       q = q.trim();
       history.replaceState(null, '', '#/catalog' + (q ? '?q=' + encodeURIComponent(q) : ''));
       if (!q) { results.replaceChildren(); treeBox.hidden = false; savedBox.hidden = false; return; }
@@ -5477,16 +5628,17 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const out = document.createDocumentFragment();
     const BLOCK = new Set(['P', 'DIV', 'UL', 'OL', 'LI', 'TABLE', 'TBODY', 'THEAD', 'TR', 'TD', 'TH', 'BLOCKQUOTE', 'SECTION']);
     const okUrl = (u) => /^(https?:|mailto:)/i.test(u || '');
-    function walk(node, parent) {
+    function walk(node, parent, pre) {
       node.childNodes.forEach((n) => {
         if (n.nodeType === 3) {
+          if (pre) { parent.append(n.textContent); return; }
           const tx = n.textContent.replace(/\s+/g, ' ');
           if (tx.trim() || (parent.lastChild && parent.lastChild.nodeType === 3)) parent.append(tx);
           return;
         }
         if (n.nodeType !== 1) return;
         const tag = n.tagName;
-        if (/^(SCRIPT|STYLE|HR|BUTTON|INPUT|FORM|NOSCRIPT)$/.test(tag)) return;
+        if (/^(SCRIPT|STYLE|HR|BUTTON|INPUT|FORM|NOSCRIPT|SVG|MATH|TEMPLATE|SELECT|TEXTAREA|OBJECT|EMBED)$/i.test(tag)) return;
         // Text the original page hides as white-on-white
         if (/(^|;)\s*color\s*:\s*(#fff\b|#ffffff\b|white\b|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))/i.test(n.getAttribute('style') || '')) return;
         if (tag === 'BR') { parent.append(h('br')); return; }
@@ -5504,20 +5656,21 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         if (tag === 'A') {
           const href = n.getAttribute('href') || '';
           const a = okUrl(href) ? h('a', { href: href.replace(/^http:\/\/e-learning/, 'https://e-learning'), target: /e-learning\.tsu\.ge/.test(href) ? null : '_blank', rel: 'noopener' }) : h('span');
-          walk(n, a);
+          walk(n, a, pre);
           if (a.textContent.trim() || a.querySelector('img')) parent.append(a);
           return;
         }
         let el;
-        if (tag === 'UL' || tag === 'OL' || tag === 'LI') el = h(tag.toLowerCase());
+        if (tag === 'PRE') { el = h('pre'); walk(n, el, true); if (el.textContent.trim()) parent.append(el); return; }
+        if (/^(UL|OL|LI|SUB|SUP|CODE|TABLE|THEAD|TBODY|TR|TD|TH)$/.test(tag)) el = h(tag.toLowerCase());
         else if (tag === 'STRONG' || tag === 'B' || /^H[1-6]$/.test(tag)) el = h('strong');
         else if (tag === 'EM' || tag === 'I') el = h('em');
         else if (tag === 'P') el = h('p');
         else if (BLOCK.has(tag)) el = h('div');
         else el = document.createDocumentFragment();
-        walk(n, el);
+        walk(n, el, pre);
         if (el.nodeType === 11) { parent.append(el); return; }
-        if (!el.textContent.trim() && !el.querySelector('img,a')) return;
+        if (!el.textContent.trim() && !el.querySelector('img,a') && !/^(TD|TH)$/.test(el.tagName || '')) return;
         // Flatten paragraphs nested in paragraphs
         if ((el.tagName === 'P' && parent.tagName === 'P') || (el.tagName === 'DIV' && el.childNodes.length === 1 && el.firstChild.nodeType === 1)) { parent.append(...el.childNodes); return; }
         parent.append(el);
@@ -5762,6 +5915,19 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.14.0', items: [{
+      en: 'Links to a course section or item from Moodle, notifications or posts now open the course at that spot. Unknown pages open Home, and course pages show their name in the browser tab.',
+      ka: 'Moodle-ის, შეტყობინებების ან პოსტების ბმული კურსის ნაწილზე ან მასალაზე ახლა ზუსტად იმ ადგილას ხსნის კურსს. უცნობი გვერდი მთავარს ხსნის, კურსის გვერდებს კი ბრაუზერის ჩანართში სახელი უჩანს.',
+      fr: 'Les liens vers une section ou un élément de cours (depuis Moodle, les notifications ou les messages) ouvrent maintenant le cours au bon endroit. Les pages inconnues ouvrent l’accueil, et les pages de cours affichent leur nom dans l’onglet.',
+      ru: 'Ссылки на раздел или материал курса из Moodle, уведомлений или сообщений теперь открывают курс в нужном месте. Неизвестные страницы открывают главную, а страницы курсов показывают название во вкладке.' }, {
+      en: 'Labels in courses keep their links, images and tables. Quiz reviews show code, formulas, tables and typed answers. Closed quizzes stay in Tasks, and quiz deadlines are shown.',
+      ka: 'კურსებში წარწერები ინარჩუნებს ბმულებს, სურათებს და ცხრილებს. ქვიზის მიმოხილვა აჩვენებს კოდს, ფორმულებს, ცხრილებს და ჩაწერილ პასუხებს. დახურული ქვიზები დავალებებში რჩება და ქვიზის ვადებიც ჩანს.',
+      fr: 'Les étiquettes des cours gardent leurs liens, images et tableaux. Les relectures de quiz affichent le code, les formules, les tableaux et les réponses saisies. Les quiz fermés restent dans Tâches, avec leurs échéances.',
+      ru: 'Надписи в курсах сохраняют ссылки, изображения и таблицы. Просмотр теста показывает код, формулы, таблицы и введённые ответы. Закрытые тесты остаются в «Заданиях», сроки тестов видны.' }, {
+      en: 'Large files no longer stop downloading after a minute on slow connections, and errors say whether the site or your connection is the problem. The study timer works with two tabs open, and textbook exercises are read more accurately.',
+      ka: 'დიდი ფაილები ნელ ინტერნეტზე ერთ წუთში აღარ წყვეტს ჩამოტვირთვას, შეცდომები კი გეუბნება, პრობლემა საიტშია თუ კავშირში. სწავლის ტაიმერი ორ ღია ჩანართშიც სწორად მუშაობს, სახელმძღვანელოს სავარჯიშოები კი უფრო ზუსტად იკითხება.',
+      fr: 'Les gros fichiers ne s’arrêtent plus après une minute sur une connexion lente, et les erreurs indiquent si le problème vient du site ou de votre connexion. Le minuteur d’étude fonctionne avec deux onglets ouverts, et les exercices du manuel sont mieux reconnus.',
+      ru: 'Большие файлы больше не обрываются через минуту на медленном интернете, а ошибки сообщают, в чём проблема: в сайте или в подключении. Таймер учёбы работает при двух открытых вкладках, а упражнения из учебника распознаются точнее.' }] },
     { v: '0.13.1', items: [{
       en: 'Safety fixes: links in Word files and in site data can no longer run code, and damaged saved data or a bad backup no longer stops the dashboard from opening.',
       ka: 'უსაფრთხოების გასწორებები: Word-ის ფაილებსა და საიტის მონაცემებში არსებული ბმულები ვეღარ გაუშვებს კოდს, ხოლო დაზიანებული შენახული მონაცემები ან ცუდი ასლი აღარ შეუშლის ხელს მთავარი გვერდის გახსნას.',
@@ -6371,7 +6537,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       const cid = +params.get('id');
       if (cid) {
         initialCourseDoc = { id: cid, doc: new DOMParser().parseFromString(html, 'text/html') };
-        if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/course/' + cid);
+        if (!/^#\//.test(location.hash)) courseHash(cid, params.get('section'));
       }
     } else if ((path === '/' || path === '/index.php')) {
       initialHomeDoc = new DOMParser().parseFromString(html, 'text/html');
