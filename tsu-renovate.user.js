@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.12.0
+// @version      0.13.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -45,6 +45,7 @@
     tidyNames: true,
     bgCheckHours: 6,         // 0 = off
     restyleOther: true,
+    keepAlive: false,        // ping Moodle so the session doesn't time out
     features: { tasks: true, news: true, preview: true, itemNotes: true, chat: true, grades: true, study: true, exercises: true, fileSearch: true },
   };
   const store = {
@@ -52,6 +53,8 @@
     set(k, v) { try { GM_setValue(k, v); } catch (e) { /* ignore */ } },
     del(k) { try { GM_deleteValue(k); } catch (e) { /* ignore */ } },
   };
+  // A brand-new install: nothing stored yet. Decided before anything is written.
+  const FIRST_RUN = ['settings', 'seenVersion', 'cachedCourses', 'tourDone'].every((k) => store.get(k) === undefined);
   const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
   settings.features = Object.assign({}, DEFAULTS.features, settings.features || {});
   const saveSettings = () => store.set('settings', settings);
@@ -117,7 +120,7 @@
       otherPages: 'Other Moodle pages', restyle: 'Use the dark style on assignment, forum, and other pages',
       data: 'Your data', exportData: 'Export', importData: 'Import', reset: 'Reset everything',
       resetConfirm: 'Reset all settings, notes, pins, and course colors?', importDone: 'Imported. Reloading…', importFail: 'That file isn’t a valid export.',
-      classic: 'Original Moodle', classicHint: 'Opens Moodle’s own dashboard for this tab. Reload to come back.',
+      classic: 'Original Moodle', classicHint: 'Opens Moodle’s own pages in this tab. The “Back to the new look” button in the corner brings you back.', backToNew: 'Back to the new look',
       courseSettings: 'Course options', nickname: 'Display name', color: 'Color', resetName: 'Use original',
       loading: 'Loading…', error: 'Couldn’t load this. Check that you’re still logged in, then try again.', retry: 'Try again',
       downloading: 'Downloading {a} of {b}', zipping: 'Packing zip…', downloadDone: 'Downloaded {n} files',
@@ -155,7 +158,7 @@
       otherPages: 'Moodle-ის სხვა გვერდები', restyle: 'მუქი სტილი დავალების, ფორუმის და სხვა გვერდებზე',
       data: 'შენი მონაცემები', exportData: 'ექსპორტი', importData: 'იმპორტი', reset: 'ყველაფრის განულება',
       resetConfirm: 'წაიშალოს ყველა პარამეტრი, ჩანაწერი, მიმაგრება და კურსის ფერი?', importDone: 'იმპორტირდა. იტვირთება…', importFail: 'ეს ფაილი სწორი ექსპორტი არ არის.',
-      classic: 'ორიგინალი Moodle', classicHint: 'ამ ჩანართში Moodle-ის ძველ პანელს გახსნის. დასაბრუნებლად განაახლე გვერდი.',
+      classic: 'ორიგინალი Moodle', classicHint: 'ამ ჩანართში Moodle-ის ძველ გვერდებს გახსნის. კუთხეში ღილაკი „ახალ იერსახეზე დაბრუნება“ დაგაბრუნებს.', backToNew: 'ახალ იერსახეზე დაბრუნება',
       courseSettings: 'კურსის პარამეტრები', nickname: 'საჩვენებელი სახელი', color: 'ფერი', resetName: 'ორიგინალი',
       loading: 'იტვირთება…', error: 'ვერ ჩაიტვირთა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', retry: 'თავიდან ცდა',
       downloading: 'იტვირთება {a} / {b}', zipping: 'არქივის შექმნა…', downloadDone: 'ჩამოიტვირთა {n} ფაილი',
@@ -193,7 +196,7 @@
       otherPages: 'Autres pages Moodle', restyle: 'Style sombre sur les devoirs, forums et autres pages',
       data: 'Vos données', exportData: 'Exporter', importData: 'Importer', reset: 'Tout réinitialiser',
       resetConfirm: 'Réinitialiser réglages, notes, épingles et couleurs ?', importDone: 'Importé. Rechargement…', importFail: 'Ce fichier n’est pas un export valide.',
-      classic: 'Moodle d’origine', classicHint: 'Ouvre le tableau de bord d’origine dans cet onglet. Rechargez pour revenir.',
+      classic: 'Moodle d’origine', classicHint: 'Ouvre les pages d’origine de Moodle dans cet onglet. Le bouton « Revenir au nouveau look » dans le coin vous ramène.', backToNew: 'Revenir au nouveau look',
       courseSettings: 'Options du cours', nickname: 'Nom affiché', color: 'Couleur', resetName: 'Nom d’origine',
       loading: 'Chargement…', error: 'Chargement impossible. Vérifiez que vous êtes connecté, puis réessayez.', retry: 'Réessayer',
       downloading: 'Téléchargement {a} sur {b}', zipping: 'Création du zip…', downloadDone: '{n} fichiers téléchargés',
@@ -231,7 +234,7 @@
       otherPages: 'Другие страницы Moodle', restyle: 'Тёмный стиль на страницах заданий, форумов и других',
       data: 'Ваши данные', exportData: 'Экспорт', importData: 'Импорт', reset: 'Сбросить всё',
       resetConfirm: 'Сбросить все настройки, заметки, закрепления и цвета курсов?', importDone: 'Импортировано. Перезагрузка…', importFail: 'Этот файл не является экспортом.',
-      classic: 'Исходный Moodle', classicHint: 'Открывает исходную панель Moodle в этой вкладке. Перезагрузите, чтобы вернуться.',
+      classic: 'Исходный Moodle', classicHint: 'Открывает исходные страницы Moodle в этой вкладке. Кнопка «Вернуться к новому виду» в углу вернёт обратно.', backToNew: 'Вернуться к новому виду',
       courseSettings: 'Параметры курса', nickname: 'Отображаемое имя', color: 'Цвет', resetName: 'Исходное',
       loading: 'Загрузка…', error: 'Не удалось загрузить. Проверьте, что вы вошли в систему, и попробуйте снова.', retry: 'Повторить',
       downloading: 'Загрузка {a} из {b}', zipping: 'Упаковка в zip…', downloadDone: 'Скачано файлов: {n}',
@@ -276,7 +279,7 @@
       newMaterials: '{n} new materials', unreadN: '{n} unread', continueWith: 'Continue where you left off', seeAll: 'See all', pickCourse: 'Course', length: 'Length',
     },
     ka: {
-      version: 'ვერსია', wnOpen: 'რა არის ახალი', wnTitle: 'რა არის ახალი: {v}', wnThanks: 'მადლობა, რომ ჩემს სკრიპტს იყენებ! იმედია, e-learning-ს ცოტათი გაგიმარტივებს.', wnOk: 'გასაგებია', wnEarlier: 'წინა განახლებები',
+      version: 'ვერსია', wnOpen: 'რა არის ახალი', wnTitle: 'რა არის ახალი: {v}', wnThanks: 'მადლობა, რომ ჩემს კოდს იყენებ! იმედია, e-learning-ს ცოტათი გაგიმარტივებს.', wnOk: 'გასაგებია', wnEarlier: 'წინა განახლებები',
       packBtn: 'ოფლაინ ასლი', packTitle: 'ამ კურსის ოფლაინ ასლის შენახვა', packWhat: 'ერთი ფაილი ამ კურსის განყოფილებებით, შენი ჩანაწერებით, სავარჯიშოების სიებით და ყველა ფაილით. იხსნება Firefox-ში ინტერნეტის გარეშე, ლეპტოპზეც და ტელეფონზეც.', packSize: 'დაახლოებით იმხელაა, რამხელაც კურსის ფაილები ერთად. ტელეფონზე Wi-Fi გამოიყენე.', packGo: 'ოფლაინ ასლის შენახვა', packListing: 'ვაგროვებ კურსის ფაილებს…', packReading: 'ფაილების შენახვა: {a} / {b}', packBuilding: 'ვაწყობ ოფლაინ ასლს…', packDone: 'ოფლაინ ასლი შენახულია. გახსენი ჩამოტვირთვებიდან, ინტერნეტი არ დაგჭირდება.', packSome: 'ოფლაინ ასლი შენახულია {n} ფაილის გარეშე, რომლებიც ვერ ჩამოიტვირთა.', packFail: 'ოფლაინ ასლი ვერ შეიქმნა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', packLast: 'ბოლოს შენახულია {t}.', packNew: 'მას შემდეგ {n} ახალი ფაილი', packAndroid: 'Android-ზე გახსენი Firefox-ის ჩამოტვირთვების სიიდან.', offTitle: 'ოფლაინ ასლი', offSaved: 'შენახულია {d}', offFilter: 'მასალების გაფილტვრა', offNotes: 'შენი ჩანაწერები', offOnline: 'საჭიროებს ინტერნეტს', offOpen: 'გახსნა', offSave: 'მოწყობილობაზე შენახვა', offBack: 'უკან', offNoView: 'ეს ფაილი აქ ვერ გამოჩნდება. შეინახე მოწყობილობაზე და გახსენი სხვა აპით.', offTooBig: 'ძალიან დიდია ჩასართავად. გახსენი ონლაინ.', offMissing: 'ასლის შექმნისას ვერ ჩამოიტვირთა.', offPage: '{a} / {b}', offLoading: 'იხსნება…', offTicks: 'აქ მონიშნული მხოლოდ ამ ასლში რჩება.', offEmpty: 'ვერაფერი მოიძებნა.', offFiles: '{n} ფაილი',
       fFiles: 'ფაილებში ძიება', fsPartial: 'ჯერჯერობით საძიებოა {n} ფაილი', fsContinue: 'კითხვის გაგრძელება', fsTitle: 'ფაილებში', fsIntro: 'მოძებნე ტექსტი შენი კურსების PDF-ებში, სლაიდებსა და Word ფაილებში. თითოეული ფაილი ერთხელ ჩამოიტვირთება და მისი ტექსტი ამ მოწყობილობაზე რჩება.', fsStart: 'კურსის ფაილების წაკითხვა', fsUpdate: 'ახალი ფაილების შემოწმება', fsStatus: 'საძიებოა {n} ფაილი, განახლდა {t}', fsSkipped: '{n} ფაილში წასაკითხი ტექსტი არ არის (დასკანერებული ან ძველი ფორმატი)', fsListing: 'ვეძებ ფაილებს შენს კურსებში…', fsRunning: 'ფაილების კითხვა: {a} / {b}', fsStop: 'შეჩერება', fsStopped: 'შეჩერდა. რაც უკვე წავიკითხე, საძიებოა.', fsSlide: 'სლაიდი {n}', fsMorePages: '+{n} სხვა', fsOpenAt: 'გახსნა {n} გვერდზე', ckPdf: 'PDF-დან ტექსტის წაკითხვა',
       oldFormat: 'ძველი .{ext} ფაილები ბრაუზერში ვერ გამოჩნდება. გასახსნელად ჩამოტვირთე.', pptNote: 'გამარტივებული ხედი: ტექსტი, სურათები და ცხრილები თავის ადგილას, ანიმაციებისა და ზუსტი შრიფტების გარეშე.', sheetMore: 'ნაჩვენებია პირველი {n} სტრიქონი. დანარჩენის სანახავად ჩამოტვირთე ფაილი.', sheetEmpty: 'ეს ფურცელი ცარიელია.', slideN: 'სლაიდი {n}',
@@ -369,7 +372,58 @@
       newMaterials: 'новых материалов: {n}', unreadN: 'непрочитанных: {n}', continueWith: 'Продолжить с того же места', seeAll: 'Все', pickCourse: 'Курс', length: 'Длительность',
     },
   };
+  const STR3 = {
+    en: {
+      tourT1: 'Your new home', tourB1: 'The next deadline sits at the top with a countdown. Below it: the next two weeks, your courses and your tasks.',
+      tourT2: 'Find anything', tourB2: 'Press / or open Search to look through courses, materials and even the text inside files.',
+      tourT3: 'Make it yours', tourB3: 'Settings has the style, colours, text size and language. The old Moodle is always one click away there too.',
+      tourNext: 'Next', tourBack: 'Back', tourDone: 'Get started', tourSkip: 'Skip', tourStep: '{a} of {b}', tourRow: 'Tour', tourAgain: 'Show the tour again',
+      keepAlive: 'Stay logged in', keepAliveOn: 'Keep me logged in while e-learning is open',
+      keepAliveHint: 'Moodle logs you out after a while without activity. This checks in with the site every 10 minutes while a tab is open. Leave it off on shared computers.',
+      repBtn: 'Report a problem', repWhat: 'What went wrong?', repPh: 'For example: the Tasks page is empty, but I have an assignment due on Friday.',
+      repIncl: 'Added automatically', repPrivacy: 'No names, messages, grades or course contents. Only what is listed here.',
+      repCopy: 'Copy report', repCopied: 'Report copied. Paste it wherever you report problems.', repGitHub: 'Open on GitHub', repClose: 'Close',
+      repErrors: 'Recent errors', repNone: 'none',
+    },
+    ka: {
+      tourT1: 'შენი ახალი მთავარი გვერდი', tourB1: 'ზემოთ შემდეგი ვადაა, ათვლით. ქვემოთ: მომდევნო ორი კვირა, შენი კურსები და დავალებები.',
+      tourT2: 'ყველაფრის პოვნა', tourB2: 'დააჭირე / ღილაკს ან გახსენი ძიება: მოძებნი კურსებს, მასალებს და ტექსტსაც კი ფაილების შიგნით.',
+      tourT3: 'მოირგე', tourB3: 'პარამეტრებში შეცვლი სტილს, ფერებს, ტექსტის ზომას და ენას. ძველი Moodle-იც იქ ყოველთვის ერთ დაჭერაშია.',
+      tourNext: 'შემდეგი', tourBack: 'უკან', tourDone: 'დაწყება', tourSkip: 'გამოტოვება', tourStep: '{a} / {b}', tourRow: 'გაცნობა', tourAgain: 'გაცნობის თავიდან ნახვა',
+      keepAlive: 'სისტემაში დარჩენა', keepAliveOn: 'არ გამომიყვანო სისტემიდან, სანამ e-learning ღიაა',
+      keepAliveHint: 'Moodle უმოქმედობის შემდეგ სისტემიდან გამოგიყვანს. ეს ყოველ 10 წუთში ეხმიანება საიტს, სანამ ჩანართი ღიაა. საერთო კომპიუტერზე ნუ ჩართავ.',
+      repBtn: 'პრობლემის შეტყობინება', repWhat: 'რა მოხდა?', repPh: 'მაგალითად: დავალებების გვერდი ცარიელია, თუმცა პარასკევს ჩასაბარებელი მაქვს.',
+      repIncl: 'ავტომატურად დაემატება', repPrivacy: 'სახელები, შეტყობინებები, ქულები და კურსების შიგთავსი არ ემატება. მხოლოდ ის, რაც აქ ჩანს.',
+      repCopy: 'ანგარიშის კოპირება', repCopied: 'ანგარიში დაკოპირდა. ჩასვი იქ, სადაც პრობლემებს აგზავნი.', repGitHub: 'GitHub-ზე გახსნა', repClose: 'დახურვა',
+      repErrors: 'ბოლო შეცდომები', repNone: 'არ არის',
+    },
+    fr: {
+      tourT1: 'Votre nouvel accueil', tourB1: 'La prochaine échéance est en haut, avec un compte à rebours. En dessous : les deux prochaines semaines, vos cours et vos tâches.',
+      tourT2: 'Tout retrouver', tourB2: 'Appuyez sur / ou ouvrez Recherche pour chercher dans les cours, les supports et même le texte des fichiers.',
+      tourT3: 'À votre goût', tourB3: 'Les Réglages règlent le style, les couleurs, la taille du texte et la langue. L’ancien Moodle y reste à un clic.',
+      tourNext: 'Suivant', tourBack: 'Retour', tourDone: 'Commencer', tourSkip: 'Passer', tourStep: '{a} sur {b}', tourRow: 'Visite', tourAgain: 'Revoir la visite',
+      keepAlive: 'Rester connecté', keepAliveOn: 'Me garder connecté tant qu’e-learning est ouvert',
+      keepAliveHint: 'Moodle vous déconnecte après un moment d’inactivité. Ceci contacte le site toutes les 10 minutes tant qu’un onglet est ouvert. Laissez désactivé sur un ordinateur partagé.',
+      repBtn: 'Signaler un problème', repWhat: 'Qu’est-ce qui ne va pas ?', repPh: 'Par exemple : la page Tâches est vide, alors que j’ai un devoir pour vendredi.',
+      repIncl: 'Ajouté automatiquement', repPrivacy: 'Aucun nom, message, note ni contenu de cours. Seulement ce qui est listé ici.',
+      repCopy: 'Copier le rapport', repCopied: 'Rapport copié. Collez-le là où vous signalez les problèmes.', repGitHub: 'Ouvrir sur GitHub', repClose: 'Fermer',
+      repErrors: 'Erreurs récentes', repNone: 'aucune',
+    },
+    ru: {
+      tourT1: 'Новая главная', tourB1: 'Вверху ближайший срок с обратным отсчётом. Ниже: две ближайшие недели, ваши курсы и задания.',
+      tourT2: 'Найти что угодно', tourB2: 'Нажмите / или откройте Поиск: курсы, материалы и даже текст внутри файлов.',
+      tourT3: 'Под себя', tourB3: 'В Настройках стиль, цвета, размер текста и язык. Старый Moodle там тоже в одном нажатии.',
+      tourNext: 'Далее', tourBack: 'Назад', tourDone: 'Начать', tourSkip: 'Пропустить', tourStep: '{a} из {b}', tourRow: 'Знакомство', tourAgain: 'Показать знакомство снова',
+      keepAlive: 'Не выходить', keepAliveOn: 'Не выходить из системы, пока e-learning открыт',
+      keepAliveHint: 'Moodle выходит из системы после бездействия. Это обращается к сайту каждые 10 минут, пока вкладка открыта. На общем компьютере не включайте.',
+      repBtn: 'Сообщить о проблеме', repWhat: 'Что пошло не так?', repPh: 'Например: страница заданий пустая, хотя у меня задание на пятницу.',
+      repIncl: 'Добавится автоматически', repPrivacy: 'Без имён, сообщений, оценок и содержимого курсов. Только то, что указано здесь.',
+      repCopy: 'Скопировать отчёт', repCopied: 'Отчёт скопирован. Вставьте его туда, куда сообщаете о проблемах.', repGitHub: 'Открыть на GitHub', repClose: 'Закрыть',
+      repErrors: 'Недавние ошибки', repNone: 'нет',
+    },
+  };
   for (const l in STR2) Object.assign(STR[l], STR2[l]);
+  for (const l in STR3) Object.assign(STR[l], STR3[l]);
 
   let LANG = 'en';
   const LOCALES = { en: 'en-GB', ka: 'ka-GE', fr: 'fr-FR', ru: 'ru-RU' };
@@ -1211,6 +1265,21 @@
   .t-wn-thanks svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--acc);}
   .t-wn-f{display:flex;justify-content:flex-end;margin-top:18px;}
   .t-wn-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .t-tour-in{animation:wnIn .32s cubic-bezier(.2,.7,.2,1) both;}
+  .t-tour-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);}
+  .t-tour-ic svg{width:24px;height:24px;}
+  .t-tour-b{margin:0;line-height:1.55;color:var(--muted);}
+  .t-tour-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap;}
+  .t-tour-dots{display:flex;gap:6px;}
+  .t-tour-dots i{width:7px;height:7px;border-radius:999px;background:var(--faint);transition:width .25s,background .25s;}
+  .t-tour-dots i.on{width:20px;background:var(--acc);}
+  .t-tour-btns{display:flex;gap:8px;margin-left:auto;}
+  .t-rep-l{display:block;font-weight:600;margin-bottom:6px;}
+  .t-rep-what{height:auto;padding:10px 12px;resize:vertical;min-height:96px;font:inherit;color:inherit;}
+  .t-rep-d dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:10px 0 0;font-size:13px;}
+  .t-rep-d dt{color:var(--muted);}
+  .t-rep-d dd{margin:0;overflow-wrap:anywhere;}
+  .t-rep-f{flex-wrap:wrap;gap:8px;}
   @keyframes wnIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
   @keyframes wnFade{from{opacity:0}to{opacity:1}}
   .t-pack-new{color:var(--acc);font-weight:600;}
@@ -1363,6 +1432,8 @@
    * Icons (static markup, safe to inject)
    * ------------------------------------------------------------------ */
   const ICONS = {
+    flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     courses: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -1434,6 +1505,7 @@
    * Network
    * ------------------------------------------------------------------ */
   let SESSKEY = '';
+  const recentErrors = [];   // last few failures, shown in Report a problem
   let USERID = 0;
   let USERNAME = '';
 
@@ -1466,7 +1538,7 @@
     try { j = JSON.parse(r.responseText); } catch (e) { throw new Error('Bad response'); }
     if (j && j.error) throw new Error(j.error);
     if (!Array.isArray(j) || !j[0]) throw new Error('Bad response');
-    if (j[0].error) throw new Error((j[0].exception && j[0].exception.message) || 'Request failed');
+    if (j[0].error) { noteError(methodname + ': ' + ((j[0].exception && j[0].exception.errorcode) || 'failed')); throw new Error((j[0].exception && j[0].exception.message) || 'Request failed'); }
     return j[0].data;
   }
 
@@ -1975,6 +2047,7 @@
       h('div', { class: 't-rail-foot' },
         r.name !== 'study' ? studyChip() : null,
         USERNAME ? h('a', { href: ROOT + '/user/profile.php' }, USERNAME) : null,
+        h('a', { href: classicHref() }, t('classic')),
         h('a', { href: ROOT + '/login/logout.php?sesskey=' + encodeURIComponent(SESSKEY) }, t('logout')),
       ),
     );
@@ -4907,6 +4980,13 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     return w;
   }
 
+  // The original Moodle page for the current view (a course stays a course)
+  function classicHref() {
+    const r = route();
+    if (r.name === 'course' && r.arg) return ROOT + '/course/view.php?id=' + encodeURIComponent(r.arg) + '&classic=1';
+    return ROOT + '/my/?classic=1';
+  }
+
   /* ------------------------------------------------------------------ *
    * More (mobile menu)
    * ------------------------------------------------------------------ */
@@ -4916,7 +4996,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const items = [...n.main, ...n.tools].filter(([k]) => !inTab.has(k));
     main.append(topbar(t('more')), h('h1', { class: 't-h1', style: { marginBottom: '20px' } }, t('more')),
       h('div', { class: 't-moregrid' }, items.map(([, href, ic, label, ck]) => h('a', { class: 't-moretile', href },
-        icon(ic), h('span', null, label), ck && countOf(ck) ? h('span', { class: 't-count' }, countOf(ck)) : null))));
+        icon(ic), h('span', null, label), ck && countOf(ck) ? h('span', { class: 't-count' }, countOf(ck)) : null)),
+        h('a', { class: 't-moretile', href: classicHref() }, icon('external'), h('span', null, t('classic')))));
   }
 
   /* ------------------------------------------------------------------ *
@@ -5582,6 +5663,23 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.13.0', items: [{
+      en: 'Stay logged in: an option in Settings that keeps Moodle from logging you out while e-learning is open.',
+      ka: 'სისტემაში დარჩენა: პარამეტრებში ჩართვადი ფუნქცია, რომ Moodle-მა არ გამოგიყვანოს, სანამ e-learning ღიაა.',
+      fr: 'Rester connecté : une option dans les Réglages pour que Moodle ne vous déconnecte pas tant qu’e-learning est ouvert.',
+      ru: 'Не выходить: настройка, чтобы Moodle не выходил из системы, пока e-learning открыт.' }, {
+      en: 'Original Moodle is one click away (sidebar or More), and a “Back to the new look” button brings you back.',
+      ka: 'ორიგინალი Moodle ერთ დაჭერაშია (გვერდითა მენიუ ან „მეტი“), ხოლო ღილაკი „ახალ იერსახეზე დაბრუნება“ უკან დაგაბრუნებს.',
+      fr: 'Le Moodle d’origine est à un clic (barre latérale ou Plus), et un bouton « Revenir au nouveau look » vous ramène.',
+      ru: 'Исходный Moodle в одном нажатии (боковое меню или «Ещё»), а кнопка «Вернуться к новому виду» вернёт обратно.' }, {
+      en: 'Report a problem: Settings → Report a problem copies a short report with no personal data.',
+      ka: 'პრობლემის შეტყობინება: პარამეტრები → პრობლემის შეტყობინება აკოპირებს მოკლე ანგარიშს, პირადი მონაცემების გარეშე.',
+      fr: 'Signaler un problème : Réglages → Signaler un problème copie un court rapport sans données personnelles.',
+      ru: 'Сообщить о проблеме: Настройки → Сообщить о проблеме копирует короткий отчёт без личных данных.' }, {
+      en: 'New installs start with a three-step tour. See it again: Settings → Tour.',
+      ka: 'ახალ მომხმარებლებს სამნაბიჯიანი გაცნობა ხვდებათ. თავიდან სანახავად: პარამეტრები → გაცნობა.',
+      fr: 'Les nouvelles installations commencent par une visite en trois étapes. Pour la revoir : Réglages → Visite.',
+      ru: 'Новые установки начинаются со знакомства из трёх шагов. Показать снова: Настройки → Знакомство.' }] },
     { v: '0.12.0', items: [{
       en: 'After each update, this window shows what changed. To see it again: Settings → Version.',
       ka: 'ყოველი განახლების შემდეგ ეს ფანჯარა გაჩვენებს, რა შეიცვალა. თავიდან სანახავად: პარამეტრები → ვერსია.',
@@ -5619,6 +5717,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
 
   function maybeWhatsNew() {
     const cur = scriptVersion();
+    // A new install gets the tour instead of a list of changes it never saw
+    if (FIRST_RUN) { store.set('seenVersion', cur); setTimeout(tour, 700); return; }
     const seen = store.get('seenVersion', FIRST_NOTED);
     if (cmpVer(seen, cur) >= 0) return;
     if (!CHANGES.some((c) => cmpVer(c.v, seen) > 0 && cmpVer(c.v, cur) <= 0)) { store.set('seenVersion', cur); return; }
@@ -5656,6 +5756,118 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     document.getElementById('tsu').appendChild(wrap);
     document.addEventListener('keydown', onKey);
     ok.focus();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Small dialog shell shared by the tour and the problem report
+   * ------------------------------------------------------------------ */
+  function dialogShell(labelId, onClose) {
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); if (onClose) onClose(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const box = h('div', { class: 't-wn', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': labelId });
+    const wrap = h('div', { class: 't-wn-wrap' }, h('div', { class: 't-wn-back', onclick: close }), box);
+    document.getElementById('tsu').appendChild(wrap);
+    document.addEventListener('keydown', onKey);
+    return { box, close };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * First-run tour: three short cards, once per install (Settings → Tour)
+   * ------------------------------------------------------------------ */
+  function tour() {
+    if (document.querySelector('.t-wn-wrap')) return;
+    const steps = [['home', 'tourT1', 'tourB1'], ['search', 'tourT2', 'tourB2'], ['settings', 'tourT3', 'tourB3']];
+    let i = 0;
+    const { box, close } = dialogShell('t-tour-h', () => store.set('tourDone', true));
+    const draw = () => {
+      const [ic, title, body] = steps[i];
+      const last = i === steps.length - 1;
+      const next = h('button', { class: 't-btn primary', onclick: () => { if (last) close(); else { i++; draw(); } } }, last ? t('tourDone') : t('tourNext'));
+      box.replaceChildren(
+        h('div', { class: 't-tour-ic' }, icon(ic)),
+        h('h2', { id: 't-tour-h' }, t(title)),
+        h('p', { class: 't-tour-b' }, t(body)),
+        h('div', { class: 't-tour-f' },
+          h('div', { class: 't-tour-dots', 'aria-label': t('tourStep', { a: i + 1, b: steps.length }) },
+            steps.map((_, k) => h('i', { class: k === i ? 'on' : null }))),
+          h('div', { class: 't-tour-btns' },
+            i ? h('button', { class: 't-btn ghost', onclick: () => { i--; draw(); } }, t('tourBack'))
+              : h('button', { class: 't-btn ghost', onclick: close }, t('tourSkip')),
+            next)));
+      box.classList.remove('t-tour-in'); void box.offsetWidth; box.classList.add('t-tour-in');
+      next.focus();
+    };
+    draw();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Report a problem: a copyable summary with no personal data
+   * ------------------------------------------------------------------ */
+  const REPO = 'HasHfr/tsu-renovate';
+  function noteError(msg) {
+    // Long numbers are ids (users, courses, files): drop them, and any query strings
+    const m = String(msg || '').replace(/\?[^\s)]*/g, '').replace(/\d{4,}/g, '#').slice(0, 200);
+    if (m && recentErrors[recentErrors.length - 1] !== m) recentErrors.push(m);
+    if (recentErrors.length > 5) recentErrors.shift();
+  }
+  // Only errors from this script's own file: Moodle's leftover page scripts fail once the page is replaced
+  window.addEventListener('error', (e) => { if (/user\.js|-extension:\/\//.test(e.filename || '')) noteError(e.message); });
+  window.addEventListener('unhandledrejection', (e) => noteError(e.reason && (e.reason.message || e.reason)));
+
+  function reportDetails() {
+    const gm = typeof GM_info !== 'undefined' ? GM_info : null;
+    const off = Object.keys(DEFAULTS.features).filter((f) => !feat(f));
+    return [
+      ['Script', scriptVersion()],
+      ['Extension', gm ? (gm.scriptHandler || '?') + ' ' + (gm.version || '') : '?'],
+      ['Browser', navigator.userAgent],
+      ['Screen', innerWidth + '×' + innerHeight],
+      ['Page', (isTakeover ? (location.hash || '#/') : path).replace(/\d+/g, '#')],
+      ['Language', LANG + (settings.lang === 'auto' ? ' (auto)' : '')],
+      ['Look', [settings.variant, settings.theme, settings.textSize, settings.density].join(', ')],
+      ['Features off', off.length ? off.join(', ') : '-'],
+      ['Stay logged in', settings.keepAlive ? 'on' : 'off'],
+      [t('repErrors'), recentErrors.length ? recentErrors.join(' | ') : t('repNone')],
+    ];
+  }
+
+  function reportProblem() {
+    if (document.querySelector('.t-wn-wrap')) return;
+    const { box, close } = dialogShell('t-rep-h');
+    const what = h('textarea', { class: 't-input t-rep-what', rows: 4, placeholder: t('repPh'), 'aria-label': t('repWhat') });
+    const details = reportDetails();
+    const text = () => ['TSU e-learning, renovated: problem report', '', what.value.trim() || '-', '',
+      ...details.map(([k, v]) => k + ': ' + v)].join('\n');
+    box.append(
+      h('h2', { id: 't-rep-h' }, t('repBtn')),
+      h('label', { class: 't-rep-l' }, t('repWhat')), what,
+      h('details', { class: 't-wn-old t-rep-d' }, h('summary', null, t('repIncl')),
+        h('dl', null, details.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))),
+      h('p', { class: 't-hint' }, t('repPrivacy')),
+      h('div', { class: 't-wn-f t-rep-f' },
+        h('button', { class: 't-btn ghost', onclick: close }, t('repClose')),
+        h('a', { class: 't-btn', target: '_blank', rel: 'noopener', onclick: (e) => {
+          e.currentTarget.href = 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent((what.value.trim().split('\n')[0] || t('repBtn')).slice(0, 80))
+            + '&body=' + encodeURIComponent(text());
+        } }, icon('external'), t('repGitHub')),
+        h('button', { class: 't-btn primary', onclick: () => navigator.clipboard.writeText(text()).then(() => { toast(t('repCopied')); close(); }, () => toast(t('error'))) },
+          icon('note'), t('repCopy'))));
+    what.focus();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Stay logged in: touch the Moodle session every 10 minutes (opt-in)
+   * ------------------------------------------------------------------ */
+  let keepAliveIv = 0;
+  function keepAliveSync() {
+    clearInterval(keepAliveIv); keepAliveIv = 0;
+    if (!settings.keepAlive || !SESSKEY) return;
+    keepAliveIv = setInterval(() => {
+      ajax('core_session_touch', {}).catch((e) => {
+        // Logged out or the session is gone: nothing left to keep alive
+        if (/log|session|sesskey/i.test(String(e && e.message))) { clearInterval(keepAliveIv); keepAliveIv = 0; }
+      });
+    }, 10 * 60 * 1000);
   }
 
   function viewSettings() {
@@ -5710,8 +5922,13 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         h('button', { class: 't-btn', onclick: exportData }, icon('download'), t('exportData')),
         h('label', { class: 't-btn', style: { cursor: 'pointer' } }, t('importData'), h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: importData })),
         h('button', { class: 't-btn ghost', style: { color: '#F08C8C' }, onclick: resetAll }, t('reset')))),
+      row(t('keepAlive'), h('label', { class: 't-check' },
+        h('input', { type: 'checkbox', checked: settings.keepAlive ? true : null, onchange: (e) => { settings.keepAlive = e.target.checked; saveSettings(); keepAliveSync(); } }),
+        h('span', null, t('keepAliveOn'))), h('div', { class: 't-hint' }, t('keepAliveHint'))),
       row(t('ckTitle'), h('a', { class: 't-btn', href: '#/check' }, icon('check'), t('ckOpen')), h('div', { class: 't-hint' }, t('ckHint'))),
-      row(t('classic'), h('a', { class: 't-btn', href: ROOT + '/my/?classic=1' }, icon('external'), t('classic')), h('div', { class: 't-hint' }, t('classicHint'))),
+      row(t('repBtn'), h('button', { class: 't-btn', onclick: reportProblem }, icon('flag'), t('repBtn'))),
+      row(t('tourRow'), h('button', { class: 't-btn', onclick: tour }, icon('compass'), t('tourAgain'))),
+      row(t('classic'), h('a', { class: 't-btn', href: classicHref() }, icon('external'), t('classic')), h('div', { class: 't-hint' }, t('classicHint'))),
       row(t('version'), h('div', { class: 't-wn-row' }, h('b', null, scriptVersion()),
         h('button', { class: 't-btn', onclick: () => whatsNew(null) }, icon('sparkle'), t('wnOpen')))),
     );
@@ -6080,6 +6297,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     });
     render();
     maybeWhatsNew();
+    keepAliveSync();
     getUnreadMessages().then((n) => { counts.msgs = n; refreshChrome(); });
     getNotifications().then((n) => { counts.notif = n.unread; refreshChrome(); }).catch(() => {});
     getCourses().then(() => refreshChrome()).catch(() => {});
@@ -6087,6 +6305,12 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
 
   function restyleOtherPage() {
+    // Other Moodle pages (forum editor, quiz) can keep the session alive too
+    if (settings.keepAlive && !SESSKEY) {
+      const lo = document.querySelector('a[href*="logout.php?sesskey="]');
+      const m = lo && /sesskey=([^&]+)/.exec(lo.getAttribute('href'));
+      if (m) { SESSKEY = decodeURIComponent(m[1]); keepAliveSync(); }
+    }
     if (!settings.restyleOther) return;
     if (!document.body || document.getElementById('tsu-back')) return;
     applyTheme();
@@ -6101,7 +6325,32 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     document.body.appendChild(back);
   }
 
-  if (classicMode) return;
+  if (classicMode) {
+    // Original Moodle for this tab: one button, bottom-left, to come back
+    const showReturn = () => {
+      if (!document.body || document.getElementById('tsu-new')) return;
+      const docLang = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2);
+      LANG = settings.lang === 'auto' ? (STR[docLang] ? docLang : 'en') : settings.lang;
+      const a = document.createElement('a');
+      a.id = 'tsu-new';
+      const u = new URL(location.href); u.searchParams.delete('classic');
+      a.href = u.href;
+      a.addEventListener('click', () => sessionStorage.removeItem('tsu-classic'));
+      a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.sparkle + '</svg>';
+      a.appendChild(document.createTextNode(t('backToNew')));
+      // Readable text on any accent colour
+      const c = settings.accent.replace('#', ''), rgb = [0, 2, 4].map((i) => parseInt(c.substr(i, 2), 16) || 0);
+      const dark = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 > 140;
+      a.setAttribute('style', 'position:fixed;left:16px;bottom:16px;z-index:99999;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;'
+        + 'border-radius:21px;background:' + settings.accent + ';color:' + (dark ? '#141838' : '#fff') + ';font:600 14px system-ui,"Noto Sans Georgian",sans-serif;'
+        + 'text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.3);');
+      a.querySelector('svg').setAttribute('style', 'width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;');
+      document.body.appendChild(a);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showReturn, { once: true });
+    else showReturn();
+    return;
+  }
 
   if (isTakeover) {
     // Hide Moodle immediately to avoid a flash of the old page
