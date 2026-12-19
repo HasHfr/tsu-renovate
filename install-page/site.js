@@ -64,8 +64,8 @@
     for (const a of document.querySelectorAll('[data-dev=ph]')) a.addEventListener('click', () => pickDev(devs[1], true));
   }
 
-  // Feature gallery: one screen at a time
-  const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+  // Feature list beside one big screenshot (computer layout)
+  const tabs = [...document.querySelectorAll('.tour-list [role=tab]')];
   const pick = (t) => {
     for (const x of tabs) {
       const on = x === t;
@@ -76,18 +76,35 @@
   for (const t of tabs) {
     t.addEventListener('click', () => pick(t));
     t.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const n = tabs[(tabs.indexOf(t) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-      pick(n); n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = tabs[(tabs.indexOf(t) + d + tabs.length) % tabs.length];
+      pick(n); n.focus();
     });
   }
 
-  // Swipeable phone screenshots
+  // Swipeable phone screenshots with dots (phone layout)
   const sw = document.querySelector('.swipe');
-  const step = (d) => sw && sw.scrollBy({ left: d * (sw.firstElementChild.getBoundingClientRect().width + 14), behavior: 'smooth' });
-  document.getElementById('sw-prev')?.addEventListener('click', () => step(-1));
-  document.getElementById('sw-next')?.addEventListener('click', () => step(1));
-  sw?.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  if (sw) {
+    const cards = [...sw.children], dots = [...document.querySelectorAll('.dots button')];
+    const goTo = (i) => cards[i] && sw.scrollTo({ left: cards[i].offsetLeft - (sw.clientWidth - cards[i].offsetWidth) / 2, behavior: 'smooth' });
+    const mark = () => {
+      const mid = sw.scrollLeft + sw.clientWidth / 2;
+      let best = 0;
+      cards.forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[best].offsetLeft + cards[best].offsetWidth / 2 - mid)) best = i; });
+      cards.forEach((c, i) => c.classList.toggle('on', i === best));
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === best)));
+      return best;
+    };
+    let raf = 0;
+    sw.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(mark); }, { passive: true });
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+    sw.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') goTo(mark() + 1); if (e.key === 'ArrowLeft') goTo(mark() - 1); });
+    // A picture beside the middle one scrolls to it instead of opening big
+    cards.forEach((c, i) => c.addEventListener('click', (e) => { if (!c.classList.contains('on')) { e.stopPropagation(); e.preventDefault(); goTo(i); } }, true));
+    mark();
+  }
 
   // Full-size pictures
   const lb = document.getElementById('lb'), big = document.getElementById('lb-img');

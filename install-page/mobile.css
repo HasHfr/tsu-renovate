@@ -17,13 +17,17 @@
 .faq{margin-top:18px}
 
 /* Swipeable phone screenshots */
-.tour-head{display:flex;justify-content:space-between;align-items:end;gap:12px}
-.swipe{display:grid;grid-auto-flow:column;grid-auto-columns:min(220px,62%);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;margin-top:22px;scrollbar-width:none}
-.swipe figure{margin:0;scroll-snap-align:start}
-.swipe img{border-radius:22px;border:1px solid var(--edge-2);cursor:zoom-in}
-.swipe figcaption{margin-top:10px;color:var(--soft);font-size:14.5px}
-.swipe-nav{display:flex;gap:8px;justify-content:flex-end}
-.swipe-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--ink);cursor:pointer;font-size:18px}
+.swipe{display:grid;grid-auto-flow:column;grid-auto-columns:68%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 16% 6px;margin:22px calc(-1 * max(20px,4vw)) 0;scrollbar-width:none;overscroll-behavior-x:contain}
+.swipe::-webkit-scrollbar{display:none}
+.swipe figure{margin:0;scroll-snap-align:center;transition:opacity .3s,transform .3s var(--ease);opacity:.45;transform:scale(.94)}
+.swipe figure.on{opacity:1;transform:none}
+.swipe img{border-radius:24px;border:1px solid var(--edge-2);cursor:zoom-in;box-shadow:0 24px 50px -24px rgba(0,0,0,.9)}
+.swipe figcaption{margin-top:12px;color:var(--ink);font-size:15px;font-weight:600;text-align:center}
+.dots{display:flex;justify-content:center;gap:4px;margin-top:6px}
+.dots button{width:28px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.dots button::after{content:"";width:7px;height:7px;border-radius:999px;background:var(--edge-2);transition:width .3s var(--ease),background .3s}
+.dots button[aria-current=true]::after{width:22px;background:var(--acc)}
+#tour .note{text-align:center}
 @media(max-width:420px){.pilot{display:none}}
 .ff-a{width:100%}.ff-a .btn{flex:1 1 100%}
 .log{padding:4px 16px}.log li{grid-template-columns:46px minmax(0,1fr);gap:10px}

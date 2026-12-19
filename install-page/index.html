@@ -22,9 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="desktop.css" media="(min-width: 761px)">
-<link rel="stylesheet" href="mobile.css" media="(max-width: 760px)">
+<link rel="stylesheet" href="base.css?v=13">
+<link rel="stylesheet" href="desktop.css?v=13" media="(min-width: 761px)">
+<link rel="stylesheet" href="mobile.css?v=13" media="(max-width: 760px)">
 </head>
 <body>
 
@@ -180,37 +180,38 @@
 
 <section class="sec" id="tour">
   <div class="wrap">
-    <h2 class="d-only"><span lang="ka">როგორ გამოიყურება</span><span lang="en">What it looks like</span></h2>
-    <div class="tabs d-only" role="tablist" aria-label="Screens">
-      <button role="tab" id="t1" aria-controls="g1" aria-selected="true"><span lang="ka">მთავარი</span><span lang="en">Home</span></button>
-      <button role="tab" id="t2" aria-controls="g2" aria-selected="false" tabindex="-1"><span lang="ka">კურსი</span><span lang="en">Course</span></button>
-      <button role="tab" id="t3" aria-controls="g3" aria-selected="false" tabindex="-1"><span lang="ka">ძიება</span><span lang="en">Search</span></button>
-      <button role="tab" id="t4" aria-controls="g4" aria-selected="false" tabindex="-1"><span lang="ka">ფაილები</span><span lang="en">Files</span></button>
-      <button role="tab" id="t5" aria-controls="g5" aria-selected="false" tabindex="-1"><span lang="ka">სავარჯიშოები</span><span lang="en">Exercises</span></button>
-      <button role="tab" id="t6" aria-controls="g6" aria-selected="false" tabindex="-1"><span lang="ka">დავალებები</span><span lang="en">Tasks</span></button>
-      <button role="tab" id="t7" aria-controls="g7" aria-selected="false" tabindex="-1"><span lang="ka">ოფლაინ</span><span lang="en">Offline</span></button>
-      <button role="tab" id="t8" aria-controls="g8" aria-selected="false" tabindex="-1"><span lang="ka">პარამეტრები</span><span lang="en">Settings</span></button>
+    <h2><span lang="ka">როგორ გამოიყურება</span><span lang="en">What it looks like</span></h2>
+    <div class="tour d-only">
+      <div class="tour-list" role="tablist" aria-label="Screens" aria-orientation="vertical">
+        <button role="tab" id="t1" aria-controls="g1" aria-selected="true"><b><span lang="ka">მთავარი</span><span lang="en">Home</span></b><span class="cap"><span><span lang="ka">მომდევნო ორი კვირის ვადები, ვადაგასული დავალებები და ყველა კურსი ერთ ეკრანზე.</span><span lang="en">Two weeks of deadlines, anything overdue, and all your courses on one screen.</span></span></span></button>
+        <button role="tab" id="t2" aria-controls="g2" aria-selected="false" tabindex="-1"><b><span lang="ka">კურსი</span><span lang="en">Course</span></b><span class="cap"><span><span lang="ka">ფაილი გახსენი ჩამოტვირთვის გარეშე, ან ჩამოტვირთე ყველა ერთ ZIP-ად.</span><span lang="en">Open files without downloading, or get them all as one ZIP.</span></span></span></button>
+        <button role="tab" id="t3" aria-controls="g3" aria-selected="false" tabindex="-1"><b><span lang="ka">ძიება</span><span lang="en">Search</span></b><span class="cap"><span><span lang="ka">იპოვე ნებისმიერი სიტყვა ლექციების PDF-ებსა და სლაიდებში, ქართულადაც.</span><span lang="en">Find any word inside lecture PDFs and slides, in Georgian too.</span></span></span></button>
+        <button role="tab" id="t4" aria-controls="g4" aria-selected="false" tabindex="-1"><b><span lang="ka">ფაილები</span><span lang="en">Files</span></b><span class="cap"><span><span lang="ka">PDF, Word, Excel და PowerPoint პირდაპირ Browser-ში იხსნება.</span><span lang="en">PDF, Word, Excel and PowerPoint open right in the browser.</span></span></span></button>
+        <button role="tab" id="t5" aria-controls="g5" aria-selected="false" tabindex="-1"><b><span lang="ka">სავარჯიშოები</span><span lang="en">Exercises</span></b><span class="cap"><span><span lang="ka">„გვ. 336 N 3–11“ ღილაკებად იქცევა. ამოხსნილი მონიშნე.</span><span lang="en">“p. 336 N 3–11” becomes buttons. Tick what you’ve solved.</span></span></span></button>
+        <button role="tab" id="t6" aria-controls="g6" aria-selected="false" tabindex="-1"><b><span lang="ka">დავალებები</span><span lang="en">Tasks</span></b><span class="cap"><span><span lang="ka">ყველა დავალება და ქვიზი ერთ სიაში, ვადით და სტატუსით.</span><span lang="en">Every assignment and quiz in one list, with due dates and status.</span></span></span></button>
+        <button role="tab" id="t7" aria-controls="g7" aria-selected="false" tabindex="-1"><b><span lang="ka">ოფლაინ</span><span lang="en">Offline</span></b><span class="cap"><span><span lang="ka">მთელი კურსი ერთ ფაილად, ინტერნეტის გარეშე.</span><span lang="en">A whole course in one file that works offline.</span></span></span></button>
+        <button role="tab" id="t8" aria-controls="g8" aria-selected="false" tabindex="-1"><b><span lang="ka">პარამეტრები</span><span lang="en">Settings</span></b><span class="cap"><span><span lang="ka">სტილი, თემა, ფერი, ტექსტის ზომა და ენა. არასაჭირო ფუნქციები გამორთე.</span><span lang="en">Style, theme, colour, text size and language. Turn off what you don’t need.</span></span></span></button>
+      </div>
+      <div class="gal">
+        <figure id="g1" role="tabpanel" aria-labelledby="t1" class="on"><img class="zoom" src="img/home.webp" width="2400" height="1500" loading="lazy" alt="Home screen: the next two weeks, courses and tasks"></figure>
+        <figure id="g2" role="tabpanel" aria-labelledby="t2"><img class="zoom" src="img/course.webp" width="2400" height="1500" loading="lazy" alt="A course page with weekly sections"></figure>
+        <figure id="g3" role="tabpanel" aria-labelledby="t3"><img class="zoom" src="img/search.webp" width="2400" height="917" loading="lazy" alt="Search results found inside lecture PDFs"></figure>
+        <figure id="g4" role="tabpanel" aria-labelledby="t4"><img class="zoom" src="img/preview.webp" width="2400" height="1500" loading="lazy" alt="A lecture PDF open in a side panel with words highlighted"></figure>
+        <figure id="g5" role="tabpanel" aria-labelledby="t5"><img class="zoom" src="img/exercises.webp" width="2400" height="1500" loading="lazy" alt="Exercise checklist with numbered buttons"></figure>
+        <figure id="g6" role="tabpanel" aria-labelledby="t6"><img class="zoom" src="img/tasks.webp" width="2400" height="1500" loading="lazy" alt="All tasks from every course in one list"></figure>
+        <figure id="g7" role="tabpanel" aria-labelledby="t7"><img class="zoom" src="img/pack.webp" width="2400" height="1083" loading="lazy" alt="Offline copy window"></figure>
+        <figure id="g8" role="tabpanel" aria-labelledby="t8"><img class="zoom" src="img/settings.webp" width="2400" height="1500" loading="lazy" alt="Settings: style, theme, colour, text size and language"></figure>
+      </div>
     </div>
-    <div class="gal d-only">
-      <figure id="g1" role="tabpanel" aria-labelledby="t1" class="on"><img class="zoom" src="img/home.webp" width="2400" height="1500" loading="lazy" alt="Home screen: the next two weeks, courses and tasks"><figcaption><span lang="ka">მომდევნო ორი კვირის ვადები, ვადაგასული დავალებები და ყველა კურსი ერთ ეკრანზე.</span><span lang="en">Two weeks of deadlines, anything overdue, and all your courses on one screen.</span></figcaption></figure>
-      <figure id="g2" role="tabpanel" aria-labelledby="t2"><img class="zoom" src="img/course.webp" width="2400" height="1500" loading="lazy" alt="A course page with weekly sections"><figcaption><span lang="ka">ფაილი გახსენი ჩამოტვირთვის გარეშე, ან ჩამოტვირთე ყველა ერთ ZIP-ად.</span><span lang="en">Open files without downloading, or get them all as one ZIP.</span></figcaption></figure>
-      <figure id="g3" role="tabpanel" aria-labelledby="t3"><img class="zoom" src="img/search.webp" width="2400" height="917" loading="lazy" alt="Search results found inside lecture PDFs"><figcaption><span lang="ka">იპოვე ნებისმიერი სიტყვა ლექციების PDF-ებსა და სლაიდებში, ქართულადაც.</span><span lang="en">Find any word inside lecture PDFs and slides, in Georgian too.</span></figcaption></figure>
-      <figure id="g4" role="tabpanel" aria-labelledby="t4"><img class="zoom" src="img/preview.webp" width="2400" height="1500" loading="lazy" alt="A lecture PDF open in a side panel with words highlighted"><figcaption><span lang="ka">PDF, Word, Excel და PowerPoint პირდაპირ Browser-ში იხსნება.</span><span lang="en">PDF, Word, Excel and PowerPoint open right in the browser.</span></figcaption></figure>
-      <figure id="g5" role="tabpanel" aria-labelledby="t5"><img class="zoom" src="img/exercises.webp" width="2400" height="1500" loading="lazy" alt="Exercise checklist with numbered buttons"><figcaption><span lang="ka">„გვ. 336 N 3–11“ ღილაკებად იქცევა. ამოხსნილი მონიშნე.</span><span lang="en">“p. 336 N 3–11” becomes buttons. Tick what you’ve solved.</span></figcaption></figure>
-      <figure id="g6" role="tabpanel" aria-labelledby="t6"><img class="zoom" src="img/tasks.webp" width="2400" height="1500" loading="lazy" alt="All tasks from every course in one list"><figcaption><span lang="ka">ყველა დავალება და ქვიზი ერთ სიაში, ვადით და სტატუსით.</span><span lang="en">Every assignment and quiz in one list, with due dates and status.</span></figcaption></figure>
-      <figure id="g7" role="tabpanel" aria-labelledby="t7"><img class="zoom" src="img/pack.webp" width="2400" height="1083" loading="lazy" alt="Offline copy window"><figcaption><span lang="ka">მთელი კურსი ერთ ფაილად, ინტერნეტის გარეშე.</span><span lang="en">A whole course in one file that works offline.</span></figcaption></figure>
-      <figure id="g8" role="tabpanel" aria-labelledby="t8"><img class="zoom" src="img/settings.webp" width="2400" height="1500" loading="lazy" alt="Settings: style, theme, colour, text size and language"><figcaption><span lang="ka">სტილი, თემა, ფერი, ტექსტის ზომა და ენა. არასაჭირო ფუნქციები გამორთე.</span><span lang="en">Style, theme, colour, text size and language. Turn off what you don’t need.</span></figcaption></figure>
-    </div>
-    <div class="tour-head m-only">
-      <h2><span lang="ka">როგორ გამოიყურება</span><span lang="en">What it looks like</span></h2>
-      <div class="swipe-nav"><button id="sw-prev" aria-label="Previous">‹</button><button id="sw-next" aria-label="Next">›</button></div>
-    </div>
-    <div class="swipe m-only" tabindex="0" aria-label="Phone screenshots">
+    <div class="m-only">
+      <div class="swipe" tabindex="0" aria-label="Phone screenshots">
       <figure><img class="zoom" src="img/phone-home.webp" width="780" height="1688" loading="lazy" alt="Home with the next deadline"><figcaption><span lang="ka">შემდეგი ვადა და ათვლა</span><span lang="en">Next deadline and countdown</span></figcaption></figure>
       <figure><img class="zoom" src="img/phone-exercises.webp" width="780" height="1688" loading="lazy" alt="Exercise checklist"><figcaption><span lang="ka">სავარჯიშოების სია</span><span lang="en">Exercise checklist</span></figcaption></figure>
       <figure><img class="zoom" src="img/phone-course.webp" width="780" height="1688" loading="lazy" alt="A course page"><figcaption><span lang="ka">კურსის გვერდი</span><span lang="en">A course page</span></figcaption></figure>
     </div>
-    <p class="note"><span lang="ka">სურათებზე კურსები ნიმუშებია. დააჭირე, რომ გაადიდო.</span><span lang="en">The courses shown are examples. Click a picture to enlarge it.</span></p>
+      <div class="dots" role="group" aria-label="Screens"><button aria-label="1 / 3" aria-current="true"></button><button aria-label="2 / 3"></button><button aria-label="3 / 3"></button></div>
+    </div>
+    <p class="note"><span lang="ka">სურათებზე კურსები ნიმუშებია. დააჭირე სურათს, რომ გაადიდო.</span><span lang="en">The courses shown are examples. Tap or click a picture to enlarge it.</span></p>
   </div>
 </section>
 
@@ -274,6 +275,6 @@
   <div class="in"><img id="lb-img" alt=""></div>
   <button class="x" id="lb-x" aria-label="Close">×</button>
 </dialog>
-<script src="site.js"></script>
+<script src="site.js?v=13"></script>
 </body>
 </html>
