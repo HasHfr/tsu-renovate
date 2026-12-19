@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.11.1
+// @version      0.12.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -245,6 +245,7 @@
   // Strings for the study, tasks, notes, chat, and grades features
   const STR2 = {
     en: {
+      version: 'Version', wnOpen: 'What’s new', wnTitle: 'What’s new in {v}', wnThanks: 'Thank you for using my script! I hope it makes e-learning a little easier.', wnOk: 'Got it', wnEarlier: 'Earlier updates',
       packBtn: 'Offline copy', packTitle: 'Save an offline copy of this course', packWhat: 'One file with this course’s sections, your notes, exercise checklists and every file. It opens in Firefox with no internet, on a laptop or a phone.', packSize: 'It is about as big as the course files together. Use Wi-Fi on a phone.', packGo: 'Save offline copy', packListing: 'Collecting course files…', packReading: 'Saving files: {a} of {b}', packBuilding: 'Putting the offline copy together…', packDone: 'Offline copy saved. Open it from your downloads, no internet needed.', packSome: 'Offline copy saved without {n} files that couldn’t be downloaded.', packFail: 'Couldn’t make the offline copy. Check that you’re still logged in, then try again.', packLast: 'Last saved {t}.', packNew: '{n} new files since then', packAndroid: 'On Android, open it from Firefox’s Downloads list.', offTitle: 'Offline copy', offSaved: 'Saved {d}', offFilter: 'Filter materials', offNotes: 'Your notes', offOnline: 'Needs internet', offOpen: 'Open', offSave: 'Save to device', offBack: 'Back', offNoView: 'This file can’t be shown here. Save it to your device to open it with another app.', offTooBig: 'Too large to include. Open it online.', offMissing: 'Couldn’t be downloaded when this copy was made.', offPage: '{a} / {b}', offLoading: 'Opening…', offTicks: 'Ticks you make here stay in this copy only.', offEmpty: 'Nothing matches.', offFiles: '{n} files',
       fFiles: 'Search inside files', fsPartial: '{n} files searchable so far', fsContinue: 'Continue reading', fsTitle: 'Inside files', fsIntro: 'Search the text of the PDFs, slides and Word files in your courses. Each file is downloaded once and its text stays on this device.', fsStart: 'Read course files', fsUpdate: 'Check for new files', fsStatus: '{n} files searchable, updated {t}', fsSkipped: '{n} have no text to read (scanned or old formats)', fsListing: 'Looking for files in your courses…', fsRunning: 'Reading files: {a} of {b}', fsStop: 'Stop', fsStopped: 'Stopped. Everything read so far is searchable.', fsSlide: 'slide {n}', fsMorePages: '+{n} more', fsOpenAt: 'Open at page {n}', ckPdf: 'Reading text from PDFs',
       oldFormat: 'Older .{ext} files can’t be shown in the browser. Download it to open it.', pptNote: 'A simplified view: text, pictures and tables in place, without animations or exact fonts.', sheetMore: 'Showing the first {n} rows. Download the file to see the rest.', sheetEmpty: 'This sheet is empty.', slideN: 'Slide {n}',
@@ -275,6 +276,7 @@
       newMaterials: '{n} new materials', unreadN: '{n} unread', continueWith: 'Continue where you left off', seeAll: 'See all', pickCourse: 'Course', length: 'Length',
     },
     ka: {
+      version: 'ვერსია', wnOpen: 'რა არის ახალი', wnTitle: 'რა არის ახალი: {v}', wnThanks: 'მადლობა, რომ ჩემს სკრიპტს იყენებ! იმედია, e-learning-ს ცოტათი გაგიმარტივებს.', wnOk: 'გასაგებია', wnEarlier: 'წინა განახლებები',
       packBtn: 'ოფლაინ ასლი', packTitle: 'ამ კურსის ოფლაინ ასლის შენახვა', packWhat: 'ერთი ფაილი ამ კურსის განყოფილებებით, შენი ჩანაწერებით, სავარჯიშოების სიებით და ყველა ფაილით. იხსნება Firefox-ში ინტერნეტის გარეშე, ლეპტოპზეც და ტელეფონზეც.', packSize: 'დაახლოებით იმხელაა, რამხელაც კურსის ფაილები ერთად. ტელეფონზე Wi-Fi გამოიყენე.', packGo: 'ოფლაინ ასლის შენახვა', packListing: 'ვაგროვებ კურსის ფაილებს…', packReading: 'ფაილების შენახვა: {a} / {b}', packBuilding: 'ვაწყობ ოფლაინ ასლს…', packDone: 'ოფლაინ ასლი შენახულია. გახსენი ჩამოტვირთვებიდან, ინტერნეტი არ დაგჭირდება.', packSome: 'ოფლაინ ასლი შენახულია {n} ფაილის გარეშე, რომლებიც ვერ ჩამოიტვირთა.', packFail: 'ოფლაინ ასლი ვერ შეიქმნა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', packLast: 'ბოლოს შენახულია {t}.', packNew: 'მას შემდეგ {n} ახალი ფაილი', packAndroid: 'Android-ზე გახსენი Firefox-ის ჩამოტვირთვების სიიდან.', offTitle: 'ოფლაინ ასლი', offSaved: 'შენახულია {d}', offFilter: 'მასალების გაფილტვრა', offNotes: 'შენი ჩანაწერები', offOnline: 'საჭიროებს ინტერნეტს', offOpen: 'გახსნა', offSave: 'მოწყობილობაზე შენახვა', offBack: 'უკან', offNoView: 'ეს ფაილი აქ ვერ გამოჩნდება. შეინახე მოწყობილობაზე და გახსენი სხვა აპით.', offTooBig: 'ძალიან დიდია ჩასართავად. გახსენი ონლაინ.', offMissing: 'ასლის შექმნისას ვერ ჩამოიტვირთა.', offPage: '{a} / {b}', offLoading: 'იხსნება…', offTicks: 'აქ მონიშნული მხოლოდ ამ ასლში რჩება.', offEmpty: 'ვერაფერი მოიძებნა.', offFiles: '{n} ფაილი',
       fFiles: 'ფაილებში ძიება', fsPartial: 'ჯერჯერობით საძიებოა {n} ფაილი', fsContinue: 'კითხვის გაგრძელება', fsTitle: 'ფაილებში', fsIntro: 'მოძებნე ტექსტი შენი კურსების PDF-ებში, სლაიდებსა და Word ფაილებში. თითოეული ფაილი ერთხელ ჩამოიტვირთება და მისი ტექსტი ამ მოწყობილობაზე რჩება.', fsStart: 'კურსის ფაილების წაკითხვა', fsUpdate: 'ახალი ფაილების შემოწმება', fsStatus: 'საძიებოა {n} ფაილი, განახლდა {t}', fsSkipped: '{n} ფაილში წასაკითხი ტექსტი არ არის (დასკანერებული ან ძველი ფორმატი)', fsListing: 'ვეძებ ფაილებს შენს კურსებში…', fsRunning: 'ფაილების კითხვა: {a} / {b}', fsStop: 'შეჩერება', fsStopped: 'შეჩერდა. რაც უკვე წავიკითხე, საძიებოა.', fsSlide: 'სლაიდი {n}', fsMorePages: '+{n} სხვა', fsOpenAt: 'გახსნა {n} გვერდზე', ckPdf: 'PDF-დან ტექსტის წაკითხვა',
       oldFormat: 'ძველი .{ext} ფაილები ბრაუზერში ვერ გამოჩნდება. გასახსნელად ჩამოტვირთე.', pptNote: 'გამარტივებული ხედი: ტექსტი, სურათები და ცხრილები თავის ადგილას, ანიმაციებისა და ზუსტი შრიფტების გარეშე.', sheetMore: 'ნაჩვენებია პირველი {n} სტრიქონი. დანარჩენის სანახავად ჩამოტვირთე ფაილი.', sheetEmpty: 'ეს ფურცელი ცარიელია.', slideN: 'სლაიდი {n}',
@@ -305,6 +307,7 @@
       newMaterials: '{n} ახალი მასალა', unreadN: '{n} წაუკითხავი', continueWith: 'განაგრძე იქიდან, სადაც გაჩერდი', seeAll: 'ყველა', pickCourse: 'კურსი', length: 'ხანგრძლივობა',
     },
     fr: {
+      version: 'Version', wnOpen: 'Nouveautés', wnTitle: 'Nouveautés de la {v}', wnThanks: 'Merci d’utiliser mon script ! J’espère qu’il vous simplifie un peu e-learning.', wnOk: 'Compris', wnEarlier: 'Mises à jour précédentes',
       packBtn: 'Copie hors ligne', packTitle: 'Enregistrer une copie hors ligne de ce cours', packWhat: 'Un seul fichier avec les sections du cours, vos notes, les listes d’exercices et tous les fichiers. Il s’ouvre dans Firefox sans internet, sur ordinateur ou téléphone.', packSize: 'Il pèse à peu près autant que les fichiers du cours réunis. Utilisez le Wi-Fi sur un téléphone.', packGo: 'Enregistrer la copie hors ligne', packListing: 'Récupération des fichiers du cours…', packReading: 'Enregistrement des fichiers : {a} sur {b}', packBuilding: 'Assemblage de la copie hors ligne…', packDone: 'Copie hors ligne enregistrée. Ouvrez-la depuis vos téléchargements, sans internet.', packSome: 'Copie hors ligne enregistrée sans {n} fichiers qui n’ont pas pu être téléchargés.', packFail: 'Impossible de créer la copie hors ligne. Vérifiez que vous êtes toujours connecté, puis réessayez.', packLast: 'Dernier enregistrement {t}.', packNew: '{n} nouveaux fichiers depuis', packAndroid: 'Sur Android, ouvrez-la depuis la liste des téléchargements de Firefox.', offTitle: 'Copie hors ligne', offSaved: 'Enregistrée le {d}', offFilter: 'Filtrer les supports', offNotes: 'Vos notes', offOnline: 'Nécessite internet', offOpen: 'Ouvrir', offSave: 'Enregistrer sur l’appareil', offBack: 'Retour', offNoView: 'Ce fichier ne peut pas s’afficher ici. Enregistrez-le sur l’appareil pour l’ouvrir avec une autre application.', offTooBig: 'Trop volumineux pour être inclus. Ouvrez-le en ligne.', offMissing: 'N’a pas pu être téléchargé lors de la création de cette copie.', offPage: '{a} / {b}', offLoading: 'Ouverture…', offTicks: 'Les cases cochées ici restent dans cette copie seulement.', offEmpty: 'Aucun résultat.', offFiles: '{n} fichiers',
       fFiles: 'Recherche dans les fichiers', fsPartial: '{n} fichiers consultables pour l’instant', fsContinue: 'Continuer la lecture', fsTitle: 'Dans les fichiers', fsIntro: 'Cherchez dans le texte des PDF, diapositives et fichiers Word de vos cours. Chaque fichier est téléchargé une fois et son texte reste sur cet appareil.', fsStart: 'Lire les fichiers des cours', fsUpdate: 'Chercher de nouveaux fichiers', fsStatus: '{n} fichiers consultables, mis à jour {t}', fsSkipped: '{n} sans texte lisible (numérisés ou anciens formats)', fsListing: 'Recherche des fichiers dans vos cours…', fsRunning: 'Lecture des fichiers : {a} sur {b}', fsStop: 'Arrêter', fsStopped: 'Arrêté. Tout ce qui a été lu est consultable.', fsSlide: 'diapo {n}', fsMorePages: '+{n} autres', fsOpenAt: 'Ouvrir à la page {n}', ckPdf: 'Lecture du texte des PDF',
       oldFormat: 'Les anciens fichiers .{ext} ne peuvent pas s’afficher dans le navigateur. Téléchargez-le pour l’ouvrir.', pptNote: 'Vue simplifiée : texte, images et tableaux à leur place, sans animations ni polices exactes.', sheetMore: 'Affichage des {n} premières lignes. Téléchargez le fichier pour voir la suite.', sheetEmpty: 'Cette feuille est vide.', slideN: 'Diapositive {n}',
@@ -335,6 +338,7 @@
       newMaterials: '{n} nouveaux supports', unreadN: '{n} non lus', continueWith: 'Reprendre là où vous en étiez', seeAll: 'Tout voir', pickCourse: 'Cours', length: 'Durée',
     },
     ru: {
+      version: 'Версия', wnOpen: 'Что нового', wnTitle: 'Что нового в {v}', wnThanks: 'Спасибо, что пользуетесь моим скриптом! Надеюсь, с ним e-learning станет немного удобнее.', wnOk: 'Понятно', wnEarlier: 'Прошлые обновления',
       packBtn: 'Офлайн-копия', packTitle: 'Сохранить офлайн-копию курса', packWhat: 'Один файл с разделами курса, вашими заметками, списками упражнений и всеми файлами. Открывается в Firefox без интернета, на ноутбуке или телефоне.', packSize: 'Он весит примерно как все файлы курса вместе. На телефоне используйте Wi-Fi.', packGo: 'Сохранить офлайн-копию', packListing: 'Собираю файлы курса…', packReading: 'Сохранение файлов: {a} из {b}', packBuilding: 'Собираю офлайн-копию…', packDone: 'Офлайн-копия сохранена. Откройте её из загрузок, интернет не нужен.', packSome: 'Офлайн-копия сохранена без {n} файлов, которые не удалось скачать.', packFail: 'Не удалось создать офлайн-копию. Проверьте, что вы всё ещё вошли, и попробуйте снова.', packLast: 'Последнее сохранение {t}.', packNew: 'с тех пор новых файлов: {n}', packAndroid: 'На Android откройте её из списка загрузок Firefox.', offTitle: 'Офлайн-копия', offSaved: 'Сохранено {d}', offFilter: 'Фильтр материалов', offNotes: 'Ваши заметки', offOnline: 'Нужен интернет', offOpen: 'Открыть', offSave: 'Сохранить на устройство', offBack: 'Назад', offNoView: 'Этот файл нельзя показать здесь. Сохраните его на устройство, чтобы открыть в другом приложении.', offTooBig: 'Слишком большой, чтобы включить. Откройте онлайн.', offMissing: 'Не удалось скачать при создании этой копии.', offPage: '{a} / {b}', offLoading: 'Открываю…', offTicks: 'Отметки, сделанные здесь, остаются только в этой копии.', offEmpty: 'Ничего не найдено.', offFiles: 'файлов: {n}',
       fFiles: 'Поиск внутри файлов', fsPartial: 'Пока доступно для поиска файлов: {n}', fsContinue: 'Продолжить чтение', fsTitle: 'Внутри файлов', fsIntro: 'Ищите по тексту PDF, слайдов и файлов Word в ваших курсах. Каждый файл скачивается один раз, а его текст хранится на этом устройстве.', fsStart: 'Прочитать файлы курсов', fsUpdate: 'Проверить новые файлы', fsStatus: 'Доступно для поиска файлов: {n}, обновлено {t}', fsSkipped: 'Без текста для чтения: {n} (сканы или старые форматы)', fsListing: 'Ищу файлы в ваших курсах…', fsRunning: 'Чтение файлов: {a} из {b}', fsStop: 'Остановить', fsStopped: 'Остановлено. Всё прочитанное доступно для поиска.', fsSlide: 'слайд {n}', fsMorePages: 'ещё {n}', fsOpenAt: 'Открыть на странице {n}', ckPdf: 'Чтение текста из PDF',
       oldFormat: 'Старые файлы .{ext} нельзя показать в браузере. Скачайте файл, чтобы открыть его.', pptNote: 'Упрощённый вид: текст, картинки и таблицы на своих местах, без анимаций и точных шрифтов.', sheetMore: 'Показаны первые {n} строк. Скачайте файл, чтобы увидеть остальное.', sheetEmpty: 'Этот лист пуст.', slideN: 'Слайд {n}',
@@ -1191,6 +1195,24 @@
   .t-pack-pop{width:min(360px, calc(100vw - 24px));}
   .t-pack-pop p{margin:0 0 10px;line-height:1.5;font-size:14px;}
   .t-pack-pop .t-h3{margin:0 0 10px;font-size:16px;}
+  .t-wn-wrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;}
+  .t-wn-back{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:wnFade .25s ease both;}
+  .t-wn{position:relative;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--raise);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:wnIn .32s cubic-bezier(.2,.7,.2,1) both;}
+  .t-wn-v{display:inline-block;font-size:12.5px;font-weight:600;color:var(--acc);background:var(--acc-soft);padding:3px 10px;border-radius:999px;}
+  .t-wn h2{margin:12px 0 14px;font-size:20px;line-height:1.25;}
+  .t-wn-g h4{margin:14px 0 6px;font-size:13px;color:var(--muted);font-weight:600;}
+  .t-wn ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;}
+  .t-wn li{position:relative;padding-left:18px;line-height:1.5;}
+  .t-wn li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--acc);}
+  .t-wn-old{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;}
+  .t-wn-old summary{cursor:pointer;color:var(--muted);font-size:14px;}
+  .t-wn-old li::before{background:var(--faint);}
+  .t-wn-thanks{display:flex;gap:10px;align-items:flex-start;margin:20px 0 0;padding:12px 14px;border-radius:var(--r);background:var(--acc-soft);line-height:1.45;}
+  .t-wn-thanks svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--acc);}
+  .t-wn-f{display:flex;justify-content:flex-end;margin-top:18px;}
+  .t-wn-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  @keyframes wnIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes wnFade{from{opacity:0}to{opacity:1}}
   .t-pack-new{color:var(--acc);font-weight:600;}
 
   /* Search inside files */
@@ -1362,6 +1384,8 @@
     refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
     msg: '<path d="M4 5h16v11H9l-5 4z"/>',
     grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/>',
     star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     building: '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/><path d="M3 10h18"/>',
     play: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
@@ -5553,6 +5577,87 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   /* ------------------------------------------------------------------ *
    * View: Settings
    * ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------ *
+   * What's new: shown once after each update, and from Settings
+   * Newest first. Add an entry here with every version bump.
+   * ------------------------------------------------------------------ */
+  const CHANGES = [
+    { v: '0.12.0', items: [{
+      en: 'After each update, this window shows what changed. To see it again: Settings → Version.',
+      ka: 'ყოველი განახლების შემდეგ ეს ფანჯარა გაჩვენებს, რა შეიცვალა. თავიდან სანახავად: პარამეტრები → ვერსია.',
+      fr: 'Après chaque mise à jour, cette fenêtre montre ce qui a changé. Pour la revoir : Réglages → Version.',
+      ru: 'После каждого обновления это окно показывает, что изменилось. Открыть снова: Настройки → Версия.' }] },
+    { v: '0.11.1', items: [{
+      en: 'Day headings in the two-week strip no longer overlap.',
+      ka: 'ორკვირიან ზოლში დღეების სათაურები აღარ ედება ერთმანეთს.',
+      fr: 'Les titres des jours de la bande de deux semaines ne se chevauchent plus.',
+      ru: 'Заголовки дней в двухнедельной полосе больше не наезжают друг на друга.' }] },
+    { v: '0.11.0', items: [{
+      en: 'Offline copy of a course: one file with its sections, your notes, exercise checklists and every file. It opens without internet.',
+      ka: 'კურსის ოფლაინ ასლი: ერთი ფაილი განყოფილებებით, შენი ჩანაწერებით, სავარჯიშოების სიებით და ყველა ფაილით. იხსნება ინტერნეტის გარეშე.',
+      fr: 'Copie hors ligne d’un cours : un seul fichier avec ses sections, vos notes, les listes d’exercices et tous les fichiers. Elle s’ouvre sans internet.',
+      ru: 'Офлайн-копия курса: один файл с разделами, вашими заметками, списками упражнений и всеми файлами. Открывается без интернета.' }] },
+    { v: '0.10.0', items: [{
+      en: 'Search inside the text of your course PDFs, slides and Word files.',
+      ka: 'ძიება კურსების PDF-ების, სლაიდებისა და Word-ის ფაილების ტექსტში.',
+      fr: 'Recherche dans le texte des PDF, diapositives et fichiers Word de vos cours.',
+      ru: 'Поиск по тексту PDF, слайдов и файлов Word в ваших курсах.' }] },
+    { v: '0.9.0', items: [{
+      en: 'Word, Excel and PowerPoint files open right in the site.',
+      ka: 'Word, Excel და PowerPoint ფაილები პირდაპირ საიტზე იხსნება.',
+      fr: 'Les fichiers Word, Excel et PowerPoint s’ouvrent directement dans le site.',
+      ru: 'Файлы Word, Excel и PowerPoint открываются прямо на сайте.' }] },
+  ];
+  // The first version that had this note: anyone on an older one sees what came after it
+  const FIRST_NOTED = '0.11.1';
+  const scriptVersion = () => (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || CHANGES[0].v;
+  const cmpVer = (a, b) => {
+    const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+    return 0;
+  };
+
+  function maybeWhatsNew() {
+    const cur = scriptVersion();
+    const seen = store.get('seenVersion', FIRST_NOTED);
+    if (cmpVer(seen, cur) >= 0) return;
+    if (!CHANGES.some((c) => cmpVer(c.v, seen) > 0 && cmpVer(c.v, cur) <= 0)) { store.set('seenVersion', cur); return; }
+    setTimeout(() => whatsNew(seen), 700);
+  }
+
+  // since: show versions after this one (an update); none: the whole list (from Settings)
+  function whatsNew(since) {
+    if (document.querySelector('.t-wn-wrap')) return;
+    const cur = scriptVersion();
+    const list = CHANGES.filter((c) => cmpVer(c.v, cur) <= 0 && (!since || cmpVer(c.v, since) > 0));
+    const fresh = since ? list : list.slice(0, 1);
+    const older = since ? [] : list.slice(1);
+    const say = (it) => it[LANG] || it.en;
+    const group = (c, head) => h('section', { class: 't-wn-g' },
+      head ? h('h4', null, c.v) : null,
+      h('ul', null, c.items.map((it) => h('li', null, say(it)))));
+    const close = () => {
+      store.set('seenVersion', cur);
+      wrap.remove();
+      document.removeEventListener('keydown', onKey);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const ok = h('button', { class: 't-btn primary', onclick: close }, t('wnOk'));
+    const wrap = h('div', { class: 't-wn-wrap' },
+      h('div', { class: 't-wn-back', onclick: close }),
+      h('div', { class: 't-wn', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 't-wn-h' },
+        h('span', { class: 't-wn-v' }, t('version') + ' ' + cur),
+        h('h2', { id: 't-wn-h' }, t('wnTitle', { v: cur })),
+        h('div', { class: 't-wn-body' },
+          fresh.map((c) => group(c, fresh.length > 1)),
+          older.length ? h('details', { class: 't-wn-old' }, h('summary', null, t('wnEarlier')), older.map((c) => group(c, true))) : null),
+        h('p', { class: 't-wn-thanks' }, icon('heart'), h('span', null, t('wnThanks'))),
+        h('div', { class: 't-wn-f' }, ok)));
+    document.getElementById('tsu').appendChild(wrap);
+    document.addEventListener('keydown', onKey);
+    ok.focus();
+  }
+
   function viewSettings() {
     const apply = () => { saveSettings(); applyTheme(); render(); };
     const seg = (key, options) => h('div', { class: 't-seg', role: 'group' }, options.map(([v, label]) =>
@@ -5607,6 +5712,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         h('button', { class: 't-btn ghost', style: { color: '#F08C8C' }, onclick: resetAll }, t('reset')))),
       row(t('ckTitle'), h('a', { class: 't-btn', href: '#/check' }, icon('check'), t('ckOpen')), h('div', { class: 't-hint' }, t('ckHint'))),
       row(t('classic'), h('a', { class: 't-btn', href: ROOT + '/my/?classic=1' }, icon('external'), t('classic')), h('div', { class: 't-hint' }, t('classicHint'))),
+      row(t('version'), h('div', { class: 't-wn-row' }, h('b', null, scriptVersion()),
+        h('button', { class: 't-btn', onclick: () => whatsNew(null) }, icon('sparkle'), t('wnOpen')))),
     );
   }
 
@@ -5972,6 +6079,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       if (e.key === '/' && !/input|textarea|select/i.test((e.target.tagName || '')) && !e.target.isContentEditable) { e.preventDefault(); go('#/search'); }
     });
     render();
+    maybeWhatsNew();
     getUnreadMessages().then((n) => { counts.msgs = n; refreshChrome(); });
     getNotifications().then((n) => { counts.notif = n.unread; refreshChrome(); }).catch(() => {});
     getCourses().then(() => refreshChrome()).catch(() => {});
