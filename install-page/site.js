@@ -19,10 +19,10 @@
   const ua = navigator.userAgent;
   if (/iPhone|iPad|iPod/i.test(ua)) document.querySelector('.ios')?.classList.add('show');
 
-  // Outside Firefox, say so up front: steps 2 and 3 only work there.
-  // iPhones get the .ios note instead, since Firefox there can't run add-ons.
+  // On an Android phone outside Firefox, say so up front: the add-on needs Firefox there.
+  // Computers don't need it (Chrome and Edge have their own steps); iPhones get the .ios note.
   const ff = document.querySelector('.ff');
-  if (ff && !/Firefox\//.test(ua) && !/iPhone|iPad|iPod|FxiOS/i.test(ua)) {
+  if (ff && /Android/i.test(ua) && !/Firefox\//.test(ua)) {
     ff.hidden = false;
     const page = location.href.split('#')[0];
     if (/Android/i.test(ua)) {
@@ -40,7 +40,7 @@
     });
   }
 
-  // Computer / Android steps: phones start on Android
+  // Firefox / Chrome-Edge / Android steps: start on the one this visitor is using
   const devs = [...document.querySelectorAll('.dev [role=tab]')];
   const pickDev = (t, animate) => {
     for (const x of devs) {
@@ -51,8 +51,9 @@
     }
   };
   if (devs.length) {
+    const byId = (id) => devs.find((d) => d.id === id);
     const phone = /Android/i.test(ua) || matchMedia('(max-width: 760px)').matches;
-    pickDev(devs[phone ? 1 : 0], false);
+    pickDev(byId(phone ? 'dev-ph' : /Firefox\//.test(ua) ? 'dev-pc' : 'dev-cr'), false);
     for (const t of devs) {
       t.addEventListener('click', () => pickDev(t, true));
       t.addEventListener('keydown', (e) => {
@@ -61,7 +62,7 @@
       });
     }
     // Links marked data-dev="ph" open the Android steps
-    for (const a of document.querySelectorAll('[data-dev=ph]')) a.addEventListener('click', () => pickDev(devs[1], true));
+    for (const a of document.querySelectorAll('[data-dev=ph]')) a.addEventListener('click', () => pickDev(byId('dev-ph'), true));
   }
 
   // Feature list beside one big screenshot (computer layout)

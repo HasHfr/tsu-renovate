@@ -85,12 +85,12 @@
     <div class="needs">
       <div class="glass">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
-        <h3>Firefox</h3>
-        <p><span lang="ka">კომპიუტერზე ან Android-ზე. Chrome და iPhone ჯერ არ არის შემოწმებული.</span><span lang="en">On a computer or Android. Chrome and iPhone aren’t tested yet.</span></p>
+        <h3>Firefox, Chrome <span lang="ka">ან</span><span lang="en">or</span> Edge</h3>
+        <p><span lang="ka">კომპიუტერზე სამივე მუშაობს. ტელეფონზე მხოლოდ Firefox (Android).</span><span lang="en">All three work on a computer. On a phone, only Firefox (Android).</span></p>
       </div>
       <div class="glass">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h4v2.5a1.5 1.5 0 0 0 3 0V4h4v6h-2.5a1.5 1.5 0 0 0 0 3H20v7H4v-7h2.5a1.5 1.5 0 0 0 0-3H4V4h5z"/></svg></div>
-        <h3>Violentmonkey</h3>
+        <h3>Violentmonkey <span lang="ka">ან</span><span lang="en">or</span> Tampermonkey</h3>
         <p><span lang="ka">უფასო Extension, რომელიც კოდს უშვებს. ერთჯერადი დაყენება.</span><span lang="en">A free extension that runs the script. Installed once.</span></p>
       </div>
       <div class="glass">
@@ -101,7 +101,8 @@
     </div>
 
     <div class="dev" role="tablist" aria-label="Device">
-      <button role="tab" id="dev-pc" aria-controls="steps-pc" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span lang="ka">კომპიუტერი</span><span lang="en">Computer</span></button>
+      <button role="tab" id="dev-pc" aria-controls="steps-pc" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Firefox</button>
+      <button role="tab" id="dev-cr" aria-controls="steps-cr" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Chrome / Edge</button>
       <button role="tab" id="dev-ph" aria-controls="steps-ph" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Android</button>
     </div>
     <div role="tabpanel" id="steps-pc" aria-labelledby="dev-pc">
@@ -130,6 +131,39 @@
           <p class="hint"><span lang="ka">მხოლოდ კოდის ტექსტი ჩანს? ჯერ მე-2 ნაბიჯი გააკეთე.</span><span lang="en">Only see a page of code? Do step 2 first.</span></p>
         </div>
         <img class="pic zoom" src="img/vm-install.webp" width="1865" height="989" loading="lazy" alt="Violentmonkey’s install page with the Install button circled at the top left">
+      </li>
+      <li class="glass nopic">
+        <div class="txt">
+          <h3><span lang="ka">შედი e-learning-ზე</span><span lang="en">Log in to e-learning</span></h3>
+          <p><span lang="ka">შედი ჩვეულებრივ. საიტი უკვე გახსნილი იყო? განაახლე (F5).</span><span lang="en">Log in as usual. Already open? Reload it (F5).</span></p>
+          <div class="act"><a class="btn" href="https://e-learning.tsu.ge/my/"><span lang="ka">e-learning-ის გახსნა</span><span lang="en">Open e-learning</span></a></div>
+        </div>
+      </li>
+    </ol>
+    </div>
+    <div role="tabpanel" id="steps-cr" aria-labelledby="dev-cr" hidden>
+    <ol class="steps">
+      <li class="glass nopic">
+        <div class="txt">
+          <h3><span lang="ka">დაამატე Tampermonkey</span><span lang="en">Add Tampermonkey</span></h3>
+          <p><span lang="ka">გახსენი შენი Browser-ის მაღაზია და დააჭირე <b>Add to Chrome</b> (Edge-ში <b>Get</b>).</span><span lang="en">Open your browser’s store and press <b>Add to Chrome</b> (in Edge, <b>Get</b>).</span></p>
+          <div class="act"><a class="btn" href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Chrome Web Store</a><a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd">Edge Add-ons</a></div>
+        </div>
+      </li>
+      <li class="glass nopic">
+        <div class="txt">
+          <h3><span lang="ka">ჩართე „Allow User Scripts“</span><span lang="en">Turn on “Allow User Scripts”</span></h3>
+          <p><span lang="ka">დააჭირე მარჯვენა ღილაკით Tampermonkey-ის ხატულას → <b>Manage extension</b> → ჩართე <b>Allow User Scripts</b>.</span><span lang="en">Right-click the Tampermonkey icon → <b>Manage extension</b> → turn on <b>Allow User Scripts</b>.</span></p>
+          <p class="hint"><span lang="ka">ეს გადამრთველი არ ჩანს? ჩართე <b>Developer mode</b> Extensions-ის გვერდზე, ზემოთ, მარჯვნივ.</span><span lang="en">No such switch? Turn on <b>Developer mode</b> at the top right of the Extensions page instead.</span></p>
+        </div>
+      </li>
+      <li class="glass nopic">
+        <div class="txt">
+          <h3><span lang="ka">დააყენე კოდი</span><span lang="en">Install the script</span></h3>
+          <p><span lang="ka">გაიხსნება Tampermonkey. დააჭირე <b>Install</b>-ს.</span><span lang="en">Tampermonkey opens. Press <b>Install</b>.</span></p>
+          <div class="act"><a class="btn pri install-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">კოდის დაყენება</span><span lang="en">Install the script</span></a></div>
+          <p class="hint"><span lang="ka">მხოლოდ კოდის ტექსტი ჩანს? ჯერ 1-ლი და მე-2 ნაბიჯი გააკეთე.</span><span lang="en">Only see a page of code? Do steps 1 and 2 first.</span></p>
+        </div>
       </li>
       <li class="glass nopic">
         <div class="txt">
