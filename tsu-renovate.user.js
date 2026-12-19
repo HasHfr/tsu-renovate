@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.11.0
+// @version      0.11.1
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -130,7 +130,7 @@
     ka: {
       home: 'მთავარი', courses: 'კურსები', search: 'ძიება', inbox: 'შემოსული', settings: 'პარამეტრები',
       greetMorning: 'დილა მშვიდობისა, {n}', greetDay: 'გამარჯობა, {n}', greetEvening: 'საღამო მშვიდობისა, {n}',
-      dueSoon: 'მომდევნო ორი კვირა', nothingDue: 'მომდევნო ორ კვირაში ჩასაბარებელი არაფერი გაქვს.', overdue: 'ვადაგადაცილებული',
+      dueSoon: 'მომდევნო ორი კვირა', nothingDue: 'მომდევნო ორ კვირაში ჩასაბარებელი არაფერი გაქვს.', overdue: 'ვადაგასული',
       today: 'დღეს', tomorrow: 'ხვალ',
       yourCourses: 'შენი კურსები', allCourses: 'ყველა', pinned: 'მიმაგრებული', hiddenByYou: 'დამალული',
       newCount: '{n} ახალი', noCourses: 'აქ კურსები არ არის.', noHidden: 'მოძველებულად მონიშნული კურსები აქ გამოჩნდება.',
@@ -492,8 +492,9 @@
   .t-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;scrollbar-width:thin;}
   .t-day{border-right:1px solid var(--line);padding:12px 10px 14px;min-height:120px;display:flex;flex-direction:column;gap:6px;}
   .t-day:last-child{border-right:0;}
-  .t-day-h{font-size:13px;color:var(--faint);display:flex;justify-content:space-between;}
-  .t-day-h b{font-weight:600;color:var(--muted);}
+  .t-day-h{font-size:13px;color:var(--faint);display:flex;justify-content:space-between;gap:6px;}
+  .t-day-h b{font-weight:600;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .t-day-h span{flex:none;}
   .t-day.today .t-day-h b{color:var(--acc);}
   .t-day.over .t-day-h b{color:#F08C8C;}
   .t-ev{display:block;font-size:13px;line-height:1.35;padding:6px 8px;border-radius:var(--r-sm);background:var(--raise);border-left:3px solid var(--c,var(--acc));}
@@ -2133,7 +2134,7 @@
       e.name, h('small', null, fmtDate(e.time, { hour: '2-digit', minute: '2-digit' }) + '  ' + tidy(courseMeta[e.courseId] && courseMeta[e.courseId].nick || e.course)));
 
     const cols = [];
-    if (overdue.length) cols.push(h('div', { class: 't-day over' }, h('div', { class: 't-day-h' }, h('b', null, t('overdue'))), overdue.map(evEl)));
+    if (overdue.length) cols.push(h('div', { class: 't-day over' }, h('div', { class: 't-day-h' }, h('b', { title: t('overdue') }, t('overdue'))), overdue.map(evEl)));
     for (let i = 0; i < 14; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
       const list = byDay[dayKey(d)] || [];
