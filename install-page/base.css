@@ -110,6 +110,17 @@ body::after{content:"";position:fixed;inset:auto auto -25vh -15vw;width:60vw;hei
 
 .note{color:var(--faint);font-size:14px;margin-top:10px}
 
+/* What's new */
+.log{list-style:none;margin:0;padding:8px 22px}
+.log li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--edge)}
+.log li:last-child{border-bottom:0}
+.log .v{font-weight:700;font-size:14px;color:var(--faint);padding-top:2px;font-variant-numeric:tabular-nums}
+.log p{color:var(--soft)}
+.log li.now .v{color:var(--acc)}
+.log li.now p{color:var(--ink)}
+.thanks{display:flex;gap:10px;align-items:center;margin-top:22px;padding:14px 16px;border-radius:var(--r);font-weight:600}
+.thanks svg{width:20px;height:20px;flex:none;color:var(--acc)}
+
 /* Questions */
 .faq{padding:6px 22px}
 .faq details{border-bottom:1px solid var(--edge)}
