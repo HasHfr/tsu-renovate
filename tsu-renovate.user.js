@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.13.0
+// @version      0.13.1
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -48,27 +48,64 @@
     keepAlive: false,        // ping Moodle so the session doesn't time out
     features: { tasks: true, news: true, preview: true, itemNotes: true, chat: true, grades: true, study: true, exercises: true, fileSearch: true },
   };
+  // What a stored value is, so a value of the wrong kind (from a bad import, an old version or
+  // damaged storage) falls back to the default instead of crashing the whole app
+  const kindOf = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
+  const isObj = (v) => kindOf(v) === 'object';
   const store = {
-    get(k, d) { try { const v = GM_getValue(k); return v === undefined ? d : v; } catch (e) { return d; } },
+    get(k, d) {
+      try {
+        const v = GM_getValue(k);
+        if (v === undefined) return d;
+        if (d !== undefined && d !== null && kindOf(v) !== kindOf(d)) return d;
+        return v;
+      } catch (e) { return d; }
+    },
     set(k, v) { try { GM_setValue(k, v); } catch (e) { /* ignore */ } },
     del(k) { try { GM_deleteValue(k); } catch (e) { /* ignore */ } },
   };
   // A brand-new install: nothing stored yet. Decided before anything is written.
   const FIRST_RUN = ['settings', 'seenVersion', 'cachedCourses', 'tourDone'].every((k) => store.get(k) === undefined);
-  const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
-  settings.features = Object.assign({}, DEFAULTS.features, settings.features || {});
+  // Settings: unknown values go back to their default. The accent ends up inside CSS, so only
+  // a plain #RRGGBB colour is ever accepted.
+  const ENUMS = { variant: ['minimal', 'lively'], theme: ['slate', 'midnight', 'paper'], textSize: ['small', 'medium', 'large'],
+    density: ['comfortable', 'compact'], corners: ['soft', 'square'], lang: ['auto', 'ka', 'en', 'fr', 'ru'], bgCheckHours: [0, 3, 6, 12] };
+  const isColor = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+  function cleanSettings(raw) {
+    const s = Object.assign({}, DEFAULTS);
+    s.features = Object.assign({}, DEFAULTS.features);
+    if (!isObj(raw)) return s;
+    for (const k in DEFAULTS) {
+      if (!(k in raw) || k === 'features') continue;
+      const v = raw[k];
+      if (ENUMS[k] ? ENUMS[k].includes(v) : k === 'accent' ? isColor(v) : typeof v === typeof DEFAULTS[k]) s[k] = v;
+    }
+    if (isObj(raw.features)) for (const f in DEFAULTS.features) if (typeof raw.features[f] === 'boolean') s.features[f] = raw.features[f];
+    return s;
+  }
+  // Keep only map entries whose value passes the test
+  function cleanMap(m, test) {
+    if (!isObj(m)) return {};
+    for (const k of Object.keys(m)) if (!test(m[k])) delete m[k];
+    return m;
+  }
+  const isStr = (v) => typeof v === 'string';
+  const isArr = Array.isArray;
+  const isNumOrStr = (v) => typeof v === 'number' || typeof v === 'string';
+  const settings = cleanSettings(store.get('settings', {}));
   const saveSettings = () => store.set('settings', settings);
   const feat = (f) => settings.features[f] !== false;
 
   // Small persistent maps
-  const pins = new Set(store.get('pins', []));
-  const hiddenCourses = new Set(store.get('hiddenCourses', []));
-  const notes = store.get('notes', {});            // courseId -> text
-  const courseMeta = store.get('courseMeta', {});  // courseId -> {color, nick}
-  const seen = store.get('seen', {});              // courseId -> [cmid]
-  const gone = store.get('gone', {});              // courseId -> [{id,name,section,when}]
-  const recentSearches = store.get('recentSearches', []);
-  const opened = store.get('opened', {});         // courseId -> [cmid] the user actually opened
+  const pins = new Set(store.get('pins', []).filter(isNumOrStr));
+  const hiddenCourses = new Set(store.get('hiddenCourses', []).filter(isNumOrStr));
+  const notes = cleanMap(store.get('notes', {}), isStr);            // courseId -> text
+  const courseMeta = cleanMap(store.get('courseMeta', {}), isObj);  // courseId -> {color, nick}
+  for (const m of Object.values(courseMeta)) { if (m.color !== undefined && !isColor(m.color)) delete m.color; if (m.nick !== undefined && !isStr(m.nick)) delete m.nick; }
+  const seen = cleanMap(store.get('seen', {}), isArr);              // courseId -> [cmid]
+  const gone = cleanMap(store.get('gone', {}), isArr);              // courseId -> [{id,name,section,when}]
+  const recentSearches = store.get('recentSearches', []).filter(isStr).slice(0, 8);
+  const opened = cleanMap(store.get('opened', {}), isArr);         // courseId -> [cmid] the user actually opened
   const persist = {
     pins: () => store.set('pins', [...pins]),
     hidden: () => store.set('hiddenCourses', [...hiddenCourses]),
@@ -81,10 +118,12 @@
   };
   // Course content cache: one key per course so writes stay small
   const cacheKey = (id) => 'course:' + id;
-  const getCached = (id) => store.get(cacheKey(id), null);
+  const getCached = (id) => { const v = store.get(cacheKey(id), null); return isObj(v) && isArr(v.sections) ? v : null; };
+  // The saved course list, or null if it is missing or damaged
+  const storedCourses = () => { const c = store.get('coursesList', null); return isObj(c) && isArr(c.list) ? c : null; };
   const setCached = (id, data) => {
     store.set(cacheKey(id), data);
-    const idx = new Set(store.get('cachedCourses', []));
+    const idx = new Set(store.get('cachedCourses', []).filter(isNumOrStr));
     idx.add(id); store.set('cachedCourses', [...idx]);
   };
 
@@ -981,7 +1020,7 @@
   #tsu .t-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
   .t-ring circle{fill:none;stroke-width:8;}
   .t-ring .bg{stroke:var(--raise);}
-  .t-ring .fg{stroke:var(--c,var(--acc));stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0));transition:stroke-dashoffset .6s;}
+  .t-ring .fg{stroke:var(--c,var(--acc));stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc((1 - var(--p,0)) * 1px);transition:stroke-dashoffset .6s;}
   .t-ring-l{position:relative;font-size:22px;font-variant-numeric:tabular-nums;}
 
   /* Grades */
@@ -1481,6 +1520,13 @@
   /* ------------------------------------------------------------------ *
    * DOM helper (never uses innerHTML for remote text)
    * ------------------------------------------------------------------ */
+  // Links built from site data must never run code: only web, mail, local blob and
+  // relative addresses pass. Browsers ignore tabs and newlines inside a scheme, so drop them first.
+  function safeHref(u) {
+    const s = String(u);
+    const m = /^([a-z][a-z0-9+.-]*):/i.exec(s.replace(/[\u0000-\u0020\u007f]/g, ''));
+    return !m || /^(https?|mailto|tel|blob)$/i.test(m[1]) ? s : '#';
+  }
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     if (attrs) {
@@ -1491,6 +1537,7 @@
         else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
         else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
         else if (k === 'vars') for (const vk in v) el.style.setProperty(vk, v[vk]);
+        else if (k === 'href' || k === 'action' || k === 'formaction') el.setAttribute(k, safeHref(v));
         else el.setAttribute(k, v === true ? '' : v);
       }
     }
@@ -1674,7 +1721,7 @@
 
   async function getCourses(force) {
     if (mem.courses && !force) return mem.courses;
-    const cached = store.get('coursesList', null);
+    const cached = storedCourses();
     const fresh = async () => {
       const d = await ajax('core_course_get_enrolled_courses_by_timeline_classification', {
         offset: 0, limit: 0, classification: 'all', sort: 'fullname', customfieldname: '', customfieldvalue: '',
@@ -1744,6 +1791,12 @@
     const prev = getCached(id);
     if (!force && !doc && prev && NOW() - prev.t < 600) return prev;
     const d = doc || await fetchDoc('/course/view.php?id=' + id);
+    // Every real course page has at least its General section. Anything else (an enrolment or
+    // maintenance page, an error page) must not be read as "the course is now empty".
+    if (!d.querySelector('li[data-for="section"]')) {
+      const bid = (d.body && d.body.id) || '';
+      throw new Error(/page-login|page-enrol/.test(bid) ? 'Logged out' : 'Not a course page');
+    }
     const data = parseCourseDoc(d, id);
     trackChanges(id, prev, data);
     setCached(id, data);
@@ -1889,9 +1942,29 @@
     a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 30000);
   }
-  function safeName(s) { return (s || 'file').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, 120) || 'file'; }
+  function safeName(s) {
+    let n = String(s || 'file').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
+    if (!n || /^\.+$/.test(n)) n = 'file';
+    if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(n)) n = '_' + n;
+    if (n.length > 120) { const ext = (/\.[a-z0-9]{1,8}$/i.exec(n) || [''])[0]; n = n.slice(0, 120 - ext.length).trim() + ext; }
+    return n;
+  }
+  // File name from a Content-Disposition header. filename*= is percent-encoded UTF-8. A plain
+  // filename="…" arrives as raw UTF-8 bytes that the request API hands over one byte per
+  // character, so those are decoded again. A stray % must not throw.
+  function nameFromHeader(cd) {
+    const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd || '');
+    if (star) { try { return decodeURIComponent(star[1].trim()); } catch (e) { return star[1].trim(); } }
+    const plain = /filename\s*=\s*"([^"]*)"|filename\s*=\s*([^;]+)/i.exec(cd || '');
+    let n = plain ? (plain[1] !== undefined ? plain[1] : plain[2]).trim() : '';
+    if (n && /^[\u0000-\u00ff]*$/.test(n) && /[\u0080-\u00ff]/.test(n)) {
+      try { n = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(n, (c) => c.charCodeAt(0))); } catch (e) { /* not UTF-8: keep as is */ }
+    }
+    if (/%[0-9a-f]{2}/i.test(n)) { try { n = decodeURIComponent(n); } catch (e) { /* keep */ } }
+    return n;
+  }
   function nameFromUrl(u) {
-    try { const p = new URL(u).pathname; return decodeURIComponent(p.split('/').pop() || ''); } catch (e) { return ''; }
+    try { const p = new URL(u).pathname.split('/').pop() || ''; try { return decodeURIComponent(p); } catch (e) { return p; } } catch (e) { return ''; }
   }
   function headerVal(raw, name) {
     const m = new RegExp('^' + name + ':\\s*(.*)$', 'im').exec(raw || '');
@@ -1924,8 +1997,7 @@
     }
     let name = entry.name || '';
     const cd = headerVal(r.responseHeaders, 'content-disposition');
-    const cdm = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(cd);
-    if (!name && cdm) name = decodeURIComponent(cdm[1] || cdm[2]);
+    if (!name) name = nameFromHeader(cd);
     if (!name) name = nameFromUrl(finalUrl);
     if (!name && entry.item) name = entry.item.name;
     return { path: entry.path + name.split('/').map(safeName).join('/'), data: new Uint8Array(r.response), url: finalUrl };
@@ -1953,7 +2025,9 @@
         while (tree[pth]) { pth = f.path.replace(/(\.[^./]+)?$/, ' (' + (n++) + ')$1'); }
         tree[pth] = [f.data, { level: 0 }];
       }
-      const zipped = fflate.zipSync(tree);
+      let zipped = null;
+      try { zipped = typeof fflate !== 'undefined' ? fflate.zipSync(tree) : null; } catch (e) { zipped = null; }
+      if (!zipped) { p.done(t('error')); return; }
       saveBlob(new Blob([zipped], { type: 'application/zip' }), safeName(zipName) + '.zip');
     }
     p.done(failed ? t('downloadFail', { n: failed }) : t('downloadDone', { n: ok.length }));
@@ -2079,6 +2153,9 @@
   }
 
   function refreshChrome() {
+    try { refreshChromeNow(); } catch (e) { noteError(e && e.message); console.error('[tsu-renovate]', e); }
+  }
+  function refreshChromeNow() {
     const r = route();
     recount();
     const newRail = buildRail(r); rail.replaceWith(newRail); rail = newRail;
@@ -2124,6 +2201,7 @@
     while (leaveHooks.length) { try { leaveHooks.pop()(); } catch (e) { /* ignore */ } }
     closePreview();
     refreshChrome();
+    document.querySelectorAll('#tsu > .t-pop, #tsu > .t-sheet-back').forEach((el) => el.remove());
     main.replaceChildren();
     main.className = 't-main';
     window.scrollTo(0, 0);
@@ -2133,7 +2211,14 @@
       tasks: feat('tasks') ? viewTasks : null, news: feat('news') ? viewNews : null, grades: feat('grades') ? viewGrades : null,
       study: feat('study') ? viewStudy : null, chat: feat('chat') ? viewChat : null, thread: feat('chat') ? viewThread : null, review: viewReview, quiz: viewQuiz, check: viewCheck,
     };
-    (views[r.name] || viewHome)(r, renderToken);
+    // A page that throws while drawing shows an error with a way to Settings (where Reset lives)
+    // instead of leaving an empty screen
+    try { (views[r.name] || viewHome)(r, renderToken); } catch (e) {
+      noteError(e && e.message); console.error('[tsu-renovate]', e);
+      main.replaceChildren(h('div', { class: 't-err' }, h('span', null, t('error')),
+        h('button', { class: 't-btn', onclick: () => render() }, icon('refresh'), t('retry')),
+        r.name !== 'settings' ? h('a', { class: 't-btn', href: '#/settings' }, icon('settings'), t('settings')) : null));
+    }
     if (isLively()) [...main.children].slice(0, 12).forEach((el, i) => el.style.setProperty('--i', i));
     document.title = ({ home: t('home'), courses: t('courses'), search: t('search'), inbox: t('inbox'), settings: t('settings'), info: t('university'), catalog: t('catalog'),
       tasks: t('tasks'), news: t('news'), grades: t('grades'), study: t('study'), notes: t('notesAll'), chat: t('messages'), thread: t('thread'), more: t('more'), review: t('review'), quiz: t('quiz'), check: t('ckTitle') }[r.name] || 'TSU') + ' · e-learning';
@@ -2775,14 +2860,14 @@
   }
   function courseData(id) { const c = getCached(id); return c ? Promise.resolve(c) : getCourseContent(id); }
   function visibleCourseIds() {
-    const list = mem.courses || (store.get('coursesList', null) || {}).list || [];
+    const list = mem.courses || (storedCourses() || { list: [] }).list;
     return list.filter((c) => !hiddenCourses.has(c.id)).map((c) => c.id);
   }
 
   /* ------------------------------------------------------------------ *
    * What's new: feed of added and removed materials
    * ------------------------------------------------------------------ */
-  const feed = store.get('feed', []);
+  const feed = store.get('feed', []).filter(isObj);
   const persistFeed = () => { if (feed.length > 300) feed.length = 300; store.set('feed', feed); };
   function unseenAll() {
     const out = [];
@@ -2936,6 +3021,14 @@
       className: 'docx', inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true,
       renderHeaders: true, renderFooters: true, renderFootnotes: true, useBase64URL: false, experimental: false,
     });
+    // A Word file can hold any link target, javascript: included, and docx-preview copies it as is.
+    // Keep web and mail links (opening in a new tab) and in-document anchors; disarm everything else.
+    for (const a of pages.querySelectorAll('a[href]')) {
+      const href = a.getAttribute('href');
+      if (/^#/.test(href)) continue;
+      if (/^(https?:|mailto:)/i.test(href.replace(/[\u0000-\u0020\u007f]/g, ''))) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      else a.removeAttribute('href');
+    }
     // Wide drawer: shrink whole pages to fit. Phone: drop the paper size so text reflows at full size.
     const fit = () => {
       const page = pages.querySelector('section.docx');
@@ -3334,7 +3427,7 @@
    * (the dashboard itself can't run offline, so this is a separate page).
    * ------------------------------------------------------------------ */
   const PACK_MAX_FILE = 80 * 1024 * 1024;
-  const packs = store.get('packs', {}); // courseId -> { t, ids: [cmid] }
+  const packs = cleanMap(store.get('packs', {}), isObj); // courseId -> { t, ids: [cmid] }
   const packOff = ['offTitle', 'offSaved', 'offFilter', 'offNotes', 'offOnline', 'offOpen', 'offSave', 'offBack', 'offNoView', 'offTooBig',
     'offMissing', 'offPage', 'offLoading', 'offTicks', 'offEmpty', 'offFiles', 'exPage', 'link', 'folder', 'page', 'forum', 'assign', 'quiz', 'workshop', 'file'];
   const packFileIds = (data) => data.sections.filter((s) => !s.unavailable).flatMap((s) => s.items)
@@ -3901,7 +3994,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const text = r.pages[first.n - 1] || '';
     const at = first.ph ? phrase : words[0];
     const pageLabel = (n) => (r.kind === 'pptx' ? t('fsSlide', { n }) : t('exPage', { n }));
-    const courses = mem.courses || store.get('coursesList', { list: [] }).list;
+    const courses = mem.courses || (storedCourses() || { list: [] }).list;
     const c = courses.find((x) => x.id === r.course);
     const shown = pages.slice(0, 6).sort((a, b) => a.n - b.n);
     return h('div', { class: 't-row t-fhit' },
@@ -4021,7 +4114,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   /* ------------------------------------------------------------------ *
    * Notes: light Markdown, checklists, per-file notes
    * ------------------------------------------------------------------ */
-  const itemNotes = store.get('itemNotes', {});   // cmid -> {c, n, u, x, t}
+  const itemNotes = cleanMap(store.get('itemNotes', {}), (v) => isObj(v) && isStr(v.x));   // cmid -> {c, n, u, x, t}
   const persistItemNotes = () => store.set('itemNotes', itemNotes);
   function mdInline(s) {
     const out = [];
@@ -4143,6 +4236,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Tasks: assignments and workshops from every course
    * ------------------------------------------------------------------ */
   const tasksStore = store.get('tasks', { t: 0, items: {} });
+  tasksStore.items = cleanMap(tasksStore.items, isObj); if (typeof tasksStore.t !== 'number') tasksStore.t = 0;
   const persistTasks = () => store.set('tasks', tasksStore);
   const isTodo = (x) => !hiddenCourses.has(x.c) && (x.st === 'todo' || x.st === 'draft');
   const clean = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
@@ -4211,6 +4305,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       const datas = await pool(courses, 2, (c) => courseData(c.id));
       const found = [];
       const loaded = new Set();
+      if (courses.length && datas.every((d) => !d || d.error)) throw new Error('No course could be read');
       datas.forEach((d, i) => {
         if (!d || d.error || !d.sections) return;
         loaded.add(courses[i].id);
@@ -4424,7 +4519,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Textbook exercises written under course files
    * e.g. "Exercises, page 256, N. 2, 4, 13, 23--28."
    * ------------------------------------------------------------------ */
-  const exDone = store.get('exDone', {}); // cmid -> ["256:2", ...]
+  const exDone = cleanMap(store.get('exDone', {}), isArr); // cmid -> ["256:2", ...]
   const EX_LIST = '((?:\\d+[a-z]?\\s*(?:(?:-{1,3}|–|—)\\s*\\d+)?\\s*[,;]?\\s*(?:(?:and|et|და|и)\\s+)?)+)';
   const EX_PAGE = new RegExp('(?:pages?|pp?\\.|გვ(?:ერდი)?\\.?|стр(?:аница)?\\.?|с\\.)\\s*(\\d+)\\s*[,;:.]?\\s*(?:N|No|Nr|Nos|№|#)\\.?\\s*' + EX_LIST, 'gi');
   const EX_ONLY = new RegExp('(?:\\bN|\\bNo|\\bNr|\\bNos|№|#)\\.?\\s*' + EX_LIST, 'i');
@@ -4660,7 +4755,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   /* ------------------------------------------------------------------ *
    * Grades: from Moodle (assignments, workshops) plus your own
    * ------------------------------------------------------------------ */
-  const myGrades = store.get('myGrades', []);
+  const myGrades = store.get('myGrades', []).filter(isObj);
   const persistGrades = () => store.set('myGrades', myGrades);
   function allGrades() {
     return Object.values(tasksStore.items).filter((x) => x.grade && x.grade.m > 0 && !hiddenCourses.has(x.c))
@@ -4822,13 +4917,15 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       const time = core.querySelector('time');
       const subj = core.querySelector('[data-region-content="forum-post-core-subject"], .subject');
       const content = core.querySelector('.post-content-container, .posting, .content');
-      const reply = post.querySelector('a[href*="/mod/forum/post.php?reply="]');
+      // The reply link from Moodle's own post controls, never one written inside the post text
+      const reply = [...post.querySelectorAll('a[href*="/mod/forum/post.php?reply="]')].find((a) => !(content && content.contains(a)));
+      const replyId = reply ? (/[?&]reply=(\d+)/.exec(reply.getAttribute('href')) || [])[1] : '';
       let depth = 0, p = post.parentElement;
       while (p) { if (p.matches && p.matches('[data-region="replies"], .indent')) depth++; p = p.parentElement; }
       return {
         author: clean(author), subject: clean(subj), content,
         time: time ? Math.floor(Date.parse(time.getAttribute('datetime')) / 1000) || 0 : 0,
-        reply: reply ? reply.getAttribute('href') : '', depth: Math.min(depth, 4),
+        reply: replyId ? ROOT + '/mod/forum/post.php?reply=' + replyId : '', depth: Math.min(depth, 4),
       };
     });
     return { title, posts };
@@ -4846,7 +4943,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       const th = parseThreadDoc(doc);
       if (th.title) { titleEl.textContent = th.title; document.title = th.title + ' · e-learning'; }
       const replyUrl = (th.posts.find((p) => p.reply) || {}).reply;
-      if (replyUrl) act.prepend(h('a', { class: 't-btn primary', href: replyUrl.startsWith('http') ? replyUrl : ROOT + replyUrl }, icon('msg'), t('replyMoodle')));
+      if (replyUrl) act.prepend(h('a', { class: 't-btn primary', href: replyUrl }, icon('msg'), t('replyMoodle')));
       if (!th.posts.length) { body.replaceChildren(h('div', { class: 't-panel t-empty' }, t('noAnnouncements'))); return; }
       body.replaceChildren(h('div', { class: 't-thread' }, th.posts.map((p) => h('article', { class: 't-post t-panel', vars: { '--dep': p.depth } },
         h('header', { class: 't-post-h' }, h('span', { class: 't-avatar' }, initials(p.author)),
@@ -4865,6 +4962,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Study timer
    * ------------------------------------------------------------------ */
   const study = store.get('study', { sessions: [], running: null });
+  study.sessions = isArr(study.sessions) ? study.sessions.filter((x) => isObj(x) && typeof x.s === 'number' && typeof x.d === 'number') : [];
+  if (!isObj(study.running) || typeof study.running.s !== 'number') study.running = null;
   const persistStudy = () => store.set('study', study);
   let studyIv = null;
   const studyWeekTotal = () => { const ws = weekStart(); return study.sessions.filter((s) => s.s >= ws).reduce((a, s) => a + s.d, 0); };
@@ -5018,7 +5117,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     let runN = 0;
 
     const updateMeta = () => {
-      const ids = store.get('cachedCourses', []);
+      const ids = store.get('cachedCourses', []).filter(isNumOrStr);
       const times = ids.map((id) => (getCached(id) || {}).t || 0).filter(Boolean);
       const newest = times.length ? Math.max(...times) : 0;
       meta.replaceChildren(
@@ -5047,8 +5146,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       }
       const nq = norm(q);
       const groups = [];
-      const courses = mem.courses || store.get('coursesList', { list: [] }).list;
-      const ids = new Set([...store.get('cachedCourses', []), ...courses.map((c) => c.id)]);
+      const courses = mem.courses || (storedCourses() || { list: [] }).list;
+      const ids = new Set([...store.get('cachedCourses', []).filter(isNumOrStr), ...courses.map((c) => c.id)]);
       ids.forEach((id) => {
         const c = courses.find((x) => x.id === id) || { id, fullname: (getCached(id) || {}).title || '' };
         const data = getCached(id);
@@ -5155,7 +5254,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   /* ------------------------------------------------------------------ *
    * View: Catalog (all categories and courses, expanding in place)
    * ------------------------------------------------------------------ */
-  const savedCats = store.get('savedCats', []);
+  const savedCats = store.get('savedCats', []).filter(isNumOrStr);
   const persistSavedCats = () => store.set('savedCats', savedCats);
 
   function parseCatTree(doc) {
@@ -5176,7 +5275,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
 
   async function getCatTree(force) {
     const c = store.get('catTree', null);
-    if (c && c.list.length && !force && NOW() - c.t < 7 * 86400) return c.list;
+    if (isObj(c) && isArr(c.list) && c.list.length && !force && NOW() - c.t < 7 * 86400) return c.list;
     let list = initialCatDoc ? parseCatTree(initialCatDoc) : [];
     if (!list.length) list = parseCatTree(await fetchDoc('/course/index.php'));
     if (!list.length) {
@@ -5216,7 +5315,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   async function getCatCourses(id, force) {
     const key = 'catCourses:' + id;
     const c = store.get(key, null);
-    if (c && !force && NOW() - c.t < 86400) return c.list;
+    if (isObj(c) && isArr(c.list) && !force && NOW() - c.t < 86400) return c.list;
     const doc = await fetchDoc('/course/index.php?categoryid=' + id + '&browse=courses&perpage=500&page=0');
     const list = parseCourseBoxes(doc);
     store.set(key, { t: NOW(), list });
@@ -5228,7 +5327,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const q0 = r.q.get('q') || '';
     const openSet = new Set(JSON.parse(sessionStorage.getItem('tsu-cat-open') || '[]'));
     const saveOpen = () => sessionStorage.setItem('tsu-cat-open', JSON.stringify([...openSet]));
-    const enrolledIds = new Set((mem.courses || store.get('coursesList', { list: [] }).list).map((c) => c.id));
+    const enrolledIds = new Set((mem.courses || (storedCourses() || { list: [] }).list).map((c) => c.id));
 
     const input = h('input', { type: 'search', placeholder: t('catSearchPh'), value: q0, 'aria-label': t('catSearchPh'), autocomplete: 'off' });
     const savedBox = h('div');
@@ -5327,7 +5426,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       // Courses already seen in any opened category
       const local = [];
       const seenC = new Set();
-      tree.forEach((n) => { const c = store.get('catCourses:' + n.id, null); if (c) c.list.forEach((x) => { if (!seenC.has(x.id) && norm(x.name).includes(nq)) { seenC.add(x.id); local.push(Object.assign({ cat: x.cat || n.name }, x)); } }); });
+      tree.forEach((n) => { const c = store.get('catCourses:' + n.id, null); if (isObj(c) && isArr(c.list)) c.list.forEach((x) => { if (!seenC.has(x.id) && norm(x.name).includes(nq)) { seenC.add(x.id); local.push(Object.assign({ cat: x.cat || n.name }, x)); } }); });
       const courseBox = h('div', { class: 't-tree' }, local.slice(0, 30).map((c) => courseRow(c, 0, true)));
       const status = h('p', { class: 't-hint' }, full ? t('searchingAll') : t('pressEnter'));
       results.replaceChildren(
@@ -5663,6 +5762,15 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.13.1', items: [{
+      en: 'Safety fixes: links in Word files and in site data can no longer run code, and damaged saved data or a bad backup no longer stops the dashboard from opening.',
+      ka: 'უსაფრთხოების გასწორებები: Word-ის ფაილებსა და საიტის მონაცემებში არსებული ბმულები ვეღარ გაუშვებს კოდს, ხოლო დაზიანებული შენახული მონაცემები ან ცუდი ასლი აღარ შეუშლის ხელს მთავარი გვერდის გახსნას.',
+      fr: 'Correctifs de sécurité : les liens des fichiers Word et des données du site ne peuvent plus exécuter de code, et des données enregistrées abîmées ou une mauvaise sauvegarde n’empêchent plus le tableau de bord de s’ouvrir.',
+      ru: 'Исправления безопасности: ссылки в файлах Word и в данных сайта больше не могут запускать код, а повреждённые сохранённые данные или неудачная резервная копия больше не мешают открыть панель.' }, {
+      en: 'A course page that fails to load no longer marks all its materials as removed. Progress rings show the right amount in Firefox. Files with % or Georgian letters in their names download correctly.',
+      ka: 'კურსის გვერდი, რომელიც ვერ ჩაიტვირთა, აღარ მონიშნავს მის ყველა მასალას წაშლილად. პროგრესის რგოლები Firefox-ში სწორად ჩანს. ფაილები, რომელთა სახელშიც % ან ქართული ასოებია, სწორად ჩამოიტვირთება.',
+      fr: 'Une page de cours qui ne se charge pas ne marque plus tous ses documents comme supprimés. Les anneaux de progression sont justes dans Firefox. Les fichiers dont le nom contient % ou des lettres géorgiennes se téléchargent correctement.',
+      ru: 'Страница курса, которая не загрузилась, больше не помечает все материалы как удалённые. Кольца прогресса в Firefox показываются правильно. Файлы с % или грузинскими буквами в названии скачиваются корректно.' }] },
     { v: '0.13.0', items: [{
       en: 'Stay logged in: an option in Settings that keeps Moodle from logging you out while e-learning is open.',
       ka: 'სისტემაში დარჩენა: პარამეტრებში ჩართვადი ფუნქცია, რომ Moodle-მა არ გამოგიყვანოს, სანამ e-learning ღიაა.',
@@ -5942,24 +6050,32 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const f = e.target.files[0]; if (!f) return;
     f.text().then((txt) => {
       const d = JSON.parse(txt);
-      if (!d || d.v !== 1) throw new Error('bad');
-      store.set('settings', Object.assign({}, DEFAULTS, d.settings || {}));
-      store.set('pins', d.pins || []); store.set('hiddenCourses', d.hiddenCourses || []);
-      store.set('notes', d.notes || {}); store.set('courseMeta', d.courseMeta || {});
-      store.set('recentSearches', d.recentSearches || []);
-      if (d.itemNotes) store.set('itemNotes', d.itemNotes);
-      if (d.myGrades) store.set('myGrades', d.myGrades);
-      if (d.study) store.set('study', d.study);
-      if (d.exDone) store.set('exDone', d.exDone);
+      if (!isObj(d) || d.v !== 1) throw new Error('bad');
+      // Every field is checked and cleaned the same way as at startup; a field of the wrong
+      // kind is skipped, so a damaged or hand-edited backup can't break the app
+      const arr = (v, test) => (isArr(v) ? v.filter(test) : null);
+      const fields = {
+        settings: isObj(d.settings) ? cleanSettings(d.settings) : null,
+        pins: arr(d.pins, isNumOrStr), hiddenCourses: arr(d.hiddenCourses, isNumOrStr),
+        notes: isObj(d.notes) ? cleanMap(d.notes, isStr) : null,
+        courseMeta: isObj(d.courseMeta) ? cleanMap(d.courseMeta, isObj) : null,
+        recentSearches: arr(d.recentSearches, isStr),
+        itemNotes: isObj(d.itemNotes) ? cleanMap(d.itemNotes, (v) => isObj(v) && isStr(v.x)) : null,
+        myGrades: arr(d.myGrades, isObj),
+        study: isObj(d.study) && isArr(d.study.sessions) ? { sessions: d.study.sessions.filter((x) => isObj(x) && typeof x.s === 'number' && typeof x.d === 'number'), running: null } : null,
+        exDone: isObj(d.exDone) ? cleanMap(d.exDone, isArr) : null,
+      };
+      if (Object.values(fields).every((v) => v === null)) throw new Error('empty');
+      for (const k in fields) if (fields[k] !== null) store.set(k, fields[k]);
       toast(t('importDone')); setTimeout(() => location.reload(), 800);
-    }).catch(() => toast(t('importFail')));
+    }).catch(() => toast(t('importFail'))).finally(() => { e.target.value = ''; });
   }
   function resetAll() {
     if (!confirm(t('resetConfirm'))) return;
     ['settings', 'pins', 'hiddenCourses', 'notes', 'courseMeta', 'seen', 'gone', 'recentSearches', 'coursesList', 'lastBgCheck',
       'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast', 'packs'].forEach(store.del);
       if (typeof indexedDB !== 'undefined') fsClear().catch(() => {});
-    store.get('cachedCourses', []).forEach((id) => store.del(cacheKey(id)));
+    store.get('cachedCourses', []).filter(isNumOrStr).forEach((id) => store.del(cacheKey(id)));
     store.del('cachedCourses');
     location.reload();
   }
@@ -6357,8 +6473,14 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     applyTheme();
     addFont();
     addStyle('tsu-boot', 'html{background:' + (THEMES[settings.theme] || THEMES.slate).bg + '!important}body{visibility:hidden!important}');
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
-    else mount();
+    // Whatever goes wrong while starting, never leave the page hidden: a failed start falls back
+    // to the ordinary Moodle page instead of a blank screen.
+    const safeMount = () => {
+      try { mount(); } catch (e) { noteError(e && e.message); console.error('[tsu-renovate]', e); }
+      finally { const b = document.getElementById('tsu-boot'); if (b) b.remove(); }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeMount, { once: true });
+    else safeMount();
   } else {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restyleOtherPage, { once: true });
     else restyleOtherPage();
