@@ -3,28 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TSU e-learning, renovated</title>
-<meta name="claude:search" content="A dark, bilingual Georgian and English installation guide for a free add-on that gives the TSU e-learning site a new dashboard. A student installs Firefox, the Violentmonkey extension and the script in four numbered steps, then browses screenshots of each feature in a tabbed gallery. Frosted-glass panels on a slate background, with a separate phone version.">
-<meta name="description" content="TSU e-learning-ის ახალი იერსახე: ვადები, კურსები, ძიება ფაილებში. უფასო დამატება, 5 წუთში.">
+<title>TSU Rework: e-learning-ის ახალი იერსახე</title>
+<meta name="claude:search" content="Install guide for TSU Rework, an unofficial userscript that gives TSU's e-learning site a dark dashboard. Georgian with an English switch. A screenshot of the dashboard, four install steps with a Computer and Android switch, a four-screen tour, the latest versions, and a short safety section. Styled in the add-on's own slate colours.">
+<meta name="description" content="TSU Rework: e-learning.tsu.ge-ის მუქი, მშვიდი იერსახე. ვადები, კურსები და ფაილები ერთ ადგილას. უფასო, არაოფიციალური.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hashfr.github.io/tsu-renovate/">
-<meta property="og:title" content="e-learning, ახლებურად">
-<meta property="og:description" content="ვადები, კურსები, ძიება ფაილებში და ფაილების გახსნა ბრაუზერში. უფასო, 5 წუთში.">
+<meta property="og:title" content="TSU Rework: e-learning, ახლებურად">
+<meta property="og:description" content="ვადები, კურსები და ფაილები ერთ ადგილას. უფასო, არაოფიციალური.">
 <meta property="og:image" content="https://hashfr.github.io/tsu-renovate/img/preview-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The new e-learning home screen with deadlines and courses">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#12141b">
+<meta name="theme-color" content="#191c24">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-180.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css?v=13">
-<link rel="stylesheet" href="desktop.css?v=13" media="(min-width: 761px)">
-<link rel="stylesheet" href="mobile.css?v=13" media="(max-width: 760px)">
+<link rel="stylesheet" href="base.css?v=15">
+<link rel="stylesheet" href="desktop.css?v=15" media="(min-width: 761px)">
+<link rel="stylesheet" href="mobile.css?v=15" media="(max-width: 760px)">
 </head>
 <body>
 
@@ -32,10 +29,9 @@
   <a class="mark" href="#top"><span class="word">TSU Rework</span><span class="pilot"><span lang="ka">არაოფიციალური</span><span lang="en">Unofficial</span></span></a>
   <nav class="nav" aria-label="Sections">
     <a href="#install"><span lang="ka">დაყენება</span><span lang="en">Install</span></a>
-    <a href="#tour"><span lang="ka">როგორ გამოიყურება</span><span lang="en">What it looks like</span></a>
+    <a href="#tour"><span lang="ka">ეკრანები</span><span lang="en">Screens</span></a>
     <a href="#new"><span lang="ka">რა არის ახალი</span><span lang="en">What’s new</span></a>
-    <a href="#faq"><span lang="ka">კითხვები</span><span lang="en">Questions</span></a>
-    <a href="#install" data-dev="ph"><span lang="ka">ტელეფონზე</span><span lang="en">On a phone</span></a>
+    <a href="#safety"><span lang="ka">უსაფრთხოება</span><span lang="en">Safety</span></a>
   </nav>
   <div class="lang" role="group" aria-label="Language">
     <button data-set="ka" aria-pressed="true">ქართ</button>
@@ -43,12 +39,11 @@
   </div>
 </div></header>
 
-
-<div class="ff" hidden><div class="ff-in glass">
-  <svg class="ff-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
-  <p><b><span lang="ka">გახსენი ეს გვერდი Firefox-ში</span><span lang="en">Open this page in Firefox</span></b><span class="ff-s"><span lang="ka">დამატება მხოლოდ Firefox-ში მუშაობს.</span><span lang="en">The add-on only works in Firefox.</span></span></p>
+<div class="ff" hidden><div class="ff-in panel">
+  <svg class="ff-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+  <p><b><span lang="ka">გახსენი ეს გვერდი <span class="nw">Firefox-ში</span></span><span lang="en">Open this page in Firefox</span></b><span class="ff-s"><span lang="ka">ტელეფონზე დამატება მხოლოდ <span class="nw">Firefox-ში</span> მუშაობს.</span><span lang="en">On a phone, the add-on only works in Firefox.</span></span></p>
   <div class="ff-a">
-    <a class="btn pri ff-open" hidden><span lang="ka">Firefox-ში გახსნა</span><span lang="en">Open in Firefox</span></a>
+    <a class="btn pri ff-open" hidden><span lang="ka"><span class="nw">Firefox-ში</span> გახსნა</span><span lang="en">Open in Firefox</span></a>
     <button class="btn ff-copy" type="button"><span class="ff-c0"><span lang="ka">ბმულის კოპირება</span><span lang="en">Copy link</span></span><span class="ff-c1" hidden><span lang="ka">დაკოპირდა</span><span lang="en">Copied</span></span></button>
   </div>
 </div></div>
@@ -58,153 +53,101 @@
   <div class="wrap">
     <div class="copy">
       <h1><span lang="ka">e‑learning, ახლებურად</span><span lang="en">e‑learning, renovated</span></h1>
-      <p class="sub"><span lang="ka">თსუ-ს e-learning-ის ახალი იერსახე: ვადები, კურსები, ძიება ფაილებში და ფაილების გახსნა პირდაპირ Browser-ში.</span><span lang="en">A new look for TSU’s e-learning: deadlines, courses, search inside files, and files that open right in the browser.</span></p>
-      <div class="glass ios" role="note"><span lang="ka">iPhone-ზე ჯერ არ მუშაობს. საჭიროა Android და Firefox.</span><span lang="en">It doesn’t work on iPhone yet. You need Android and Firefox.</span></div>
+      <p class="sub"><span lang="ka">TSU Rework <span class="nw">e-learning.tsu.ge-ს</span> მუქ, მშვიდ დაფად აქცევს: ვადები, კურსები და ფაილები ერთ ადგილას.</span><span lang="en">TSU Rework turns e-learning.tsu.ge into a calm, dark dashboard with your deadlines, courses and files in one place.</span></p>
+      <div class="panel ios" role="note"><span lang="ka"><span class="nw">iPhone-ზე</span> ჯერ არ მუშაობს. საჭიროა კომპიუტერი ან Android.</span><span lang="en">It doesn’t work on iPhone yet. You need a computer or Android.</span></div>
       <div class="cta">
-        <a class="btn pri d-only" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">დაყენება</span><span lang="en">Install</span></a>
-        <a class="btn pri big m-only" href="#install"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg></span><span class="bt"><b><span lang="ka">დაყენება</span><span lang="en">Install</span></b><small><span lang="ka">4 ნაბიჯი, დაახლოებით 5 წუთი</span><span lang="en">4 steps, about 5 minutes</span></small></span></a>
+        <a class="btn pri" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">როგორ დავაყენო</span><span lang="en">How to install</span></a>
+        <span class="meta"><span lang="ka">უფასოა. 4 ნაბიჯი, დაახლოებით 2 წუთი.</span><span lang="en">Free. 4 steps, about 2 minutes.</span></span>
       </div>
-      <ul class="chips">
-        <li><span lang="ka">5 წუთი</span><span lang="en">5 minutes</span></li>
-        <li><span lang="ka">უფასო</span><span lang="en">Free</span></li>
-        <li><span lang="ka">პაროლს არ ინახავს</span><span lang="en">Never stores your password</span></li>
-      </ul>
     </div>
-    <div class="stage d-only">
-      <img class="screen zoom" src="img/lively.webp" width="2400" height="1500" alt="The new home screen in Georgian: next deadline with a countdown, the next two weeks, courses and tasks">
+    <div class="stage">
+      <div class="win d-only"><div class="bar"><span class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>e-learning.tsu.ge</span></div>
+        <img class="zoom" src="img/lively.webp" width="2400" height="1500" alt="The new home screen: the next deadline with a countdown, the next two weeks, courses and tasks"></div>
+      <div class="phone m-only"><img class="zoom" src="img/phone-home.webp" width="780" height="1688" alt="The new home screen on a phone, with the next deadline and a countdown"></div>
     </div>
-    <div class="phone m-only"><img class="zoom" src="img/phone-home.webp" width="780" height="1688" alt="Phone home screen with the next deadline and a countdown"></div>
   </div>
 </section>
 
-<section class="sec" id="install" style="padding-top:clamp(24px,4vw,48px)">
+<section class="sec" id="install">
   <div class="wrap">
     <h2><span lang="ka">დაყენება</span><span lang="en">Install</span></h2>
-    <p class="sub"><span lang="ka">ოთხი ნაბიჯი, ამ თანმიმდევრობით.</span><span lang="en">Four steps, in this order.</span></p>
-
-    <div class="needs">
-      <div class="glass">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
-        <h3>Firefox, Chrome <span lang="ka">ან</span><span lang="en">or</span> Edge</h3>
-        <p><span lang="ka">კომპიუტერზე სამივე მუშაობს. ტელეფონზე მხოლოდ Firefox (Android).</span><span lang="en">All three work on a computer. On a phone, only Firefox (Android).</span></p>
-      </div>
-      <div class="glass">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h4v2.5a1.5 1.5 0 0 0 3 0V4h4v6h-2.5a1.5 1.5 0 0 0 0 3H20v7H4v-7h2.5a1.5 1.5 0 0 0 0-3H4V4h5z"/></svg></div>
-        <h3>Violentmonkey <span lang="ka">ან</span><span lang="en">or</span> Tampermonkey</h3>
-        <p><span lang="ka">უფასო Extension, რომელიც კოდს უშვებს. ერთჯერადი დაყენება.</span><span lang="en">A free extension that runs the script. Installed once.</span></p>
-      </div>
-      <div class="glass">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <h3><span lang="ka">უსაფრთხო</span><span lang="en">Safe</span></h3>
-        <p><span lang="ka">მუშაობს მხოლოდ e-learning.tsu.ge-ზე. პაროლი პირდაპირ უნივერსიტეტს მისდის.</span><span lang="en">Runs only on e-learning.tsu.ge. Your password goes straight to the university.</span></p>
-      </div>
-    </div>
+    <p class="sub"><span lang="ka">ერთხელ აყენებ, შემდეგ თავისით ახლდება.</span><span lang="en">Install it once. After that it updates itself.</span></p>
 
     <div class="dev" role="tablist" aria-label="Device">
-      <button role="tab" id="dev-pc" aria-controls="steps-pc" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Firefox</button>
-      <button role="tab" id="dev-cr" aria-controls="steps-cr" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Chrome / Edge</button>
-      <button role="tab" id="dev-ph" aria-controls="steps-ph" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Android</button>
+      <button role="tab" id="dev-pc" aria-controls="steps-pc" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span lang="ka">კომპიუტერი</span><span lang="en">Computer</span></button>
+      <button role="tab" id="dev-ph" aria-controls="steps-ph" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Android</button>
     </div>
+
     <div role="tabpanel" id="steps-pc" aria-labelledby="dev-pc">
     <ol class="steps">
-      <li class="glass nopic">
+      <li class="panel nopic">
         <div class="txt">
-          <h3><span lang="ka">დააყენე Firefox</span><span lang="en">Get Firefox</span></h3>
-          <p><span lang="ka">თუ უკვე გაქვს, გამოტოვე. დაყენების შემდეგ ეს გვერდი Firefox-ში გახსენი.</span><span lang="en">Skip this if you have it. Then open this page in Firefox.</span></p>
-          <div class="act"><a class="btn" href="https://www.mozilla.org/firefox/new/"><span lang="ka">Firefox-ის გადმოწერა</span><span lang="en">Download Firefox</span></a></div>
+          <h3><span lang="ka">დააყენე სკრიპტების მენეჯერი</span><span lang="en">Install a script manager</span></h3>
+          <p><span lang="ka"><span class="nw">Firefox-ში</span> Violentmonkey, <span class="nw">Chrome-სა</span> და <span class="nw">Edge-ში</span> Tampermonkey.</span><span lang="en">Violentmonkey in Firefox, Tampermonkey in Chrome and Edge.</span></p>
+          <div class="act">
+            <a class="btn" href="https://addons.mozilla.org/firefox/addon/violentmonkey/"><span lang="ka">Violentmonkey, Firefox</span><span lang="en">Violentmonkey for Firefox</span></a>
+            <a class="btn" href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo"><span lang="ka">Tampermonkey, Chrome</span><span lang="en">Tampermonkey for Chrome</span></a>
+            <a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd"><span lang="ka">Tampermonkey, Edge</span><span lang="en">Tampermonkey for Edge</span></a>
+          </div>
+          <p class="hint"><span lang="ka"><span class="nw">Chrome-სა</span> და <span class="nw">Edge-ში</span>: მარჯვენა ღილაკი <span class="nw">Tampermonkey-ის</span> ხატულაზე, <b>Manage extension</b>, ჩართე <b>Allow User Scripts</b>.</span><span lang="en">In Chrome and Edge: right-click the Tampermonkey icon, choose <b>Manage extension</b> and turn on <b>Allow User Scripts</b>.</span></p>
         </div>
       </li>
-      <li class="glass">
+      <li class="panel nopic">
         <div class="txt">
-          <h3><span lang="ka">დაამატე Violentmonkey</span><span lang="en">Add Violentmonkey</span></h3>
-          <p><span lang="ka">დააჭირე <b>Add to Firefox</b>, შემდეგ <b>Add</b>.</span><span lang="en">Press <b>Add to Firefox</b>, then <b>Add</b>.</span></p>
-          <div class="act"><a class="btn" href="https://addons.mozilla.org/firefox/addon/violentmonkey/"><span lang="ka">Violentmonkey-ის გვერდი</span><span lang="en">Violentmonkey page</span></a></div>
-          <p class="hint"><span lang="ka">„not actively monitored“ შეტყობინება ნორმალურია და საფრთხეს არ წარმოადგენს.</span><span lang="en">The “not actively monitored” notice is normal.</span></p>
+          <h3><span lang="ka">გახსენი სკრიპტის ბმული</span><span lang="en">Open the script link</span></h3>
+          <p><span lang="ka">მენეჯერი თავად ამოიცნობს და დაყენების გვერდს გახსნის.</span><span lang="en">The manager recognises it and opens its install page.</span></p>
+          <div class="act"><a class="btn pri install-link" href="https://raw.githubusercontent.com/HasHfr/tsu-renovate/main/tsu-renovate.user.js"><span lang="ka">სკრიპტის ბმულის გახსნა</span><span lang="en">Open the script link</span></a></div>
+          <p class="url-line"><code>raw.githubusercontent.com/HasHfr/tsu-renovate/main/tsu-renovate.user.js</code></p>
         </div>
-        <img class="pic zoom" src="img/addon.webp" width="2400" height="1088" loading="lazy" alt="Violentmonkey on Firefox Add-ons, with the blue Add to Firefox button at the top right">
       </li>
-      <li class="glass">
+      <li class="panel">
         <div class="txt">
-          <h3><span lang="ka">დააყენე კოდი</span><span lang="en">Install the script</span></h3>
-          <p><span lang="ka">გაიხსნება Violentmonkey. ზემოთ, მარცხნივ დააჭირე მწვანე <b>Install</b>-ს.</span><span lang="en">Violentmonkey opens. Press the green <b>Install</b> at the top left.</span></p>
-          <div class="act"><a class="btn pri install-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">კოდის დაყენება</span><span lang="en">Install the script</span></a></div>
-          <p class="hint"><span lang="ka">მხოლოდ კოდის ტექსტი ჩანს? ჯერ მე-2 ნაბიჯი გააკეთე.</span><span lang="en">Only see a page of code? Do step 2 first.</span></p>
+          <h3><span lang="ka">დააჭირე <span class="nw">Install-ს</span></span><span lang="en">Click Install</span></h3>
+          <p><span lang="ka"><span class="nw">Violentmonkey-ში</span> ღილაკი ზემოთ, მარცხნივაა.</span><span lang="en">In Violentmonkey it’s at the top left.</span></p>
+          <p class="hint"><span lang="ka">მხოლოდ კოდის ტექსტი ჩანს? ჯერ <span class="nw">1-ლი</span> ნაბიჯი დაასრულე.</span><span lang="en">Only see a page of code? Finish step 1 first.</span></p>
         </div>
         <img class="pic zoom" src="img/vm-install.webp" width="1865" height="989" loading="lazy" alt="Violentmonkey’s install page with the Install button circled at the top left">
       </li>
-      <li class="glass nopic">
+      <li class="panel nopic">
         <div class="txt">
-          <h3><span lang="ka">შედი e-learning-ზე</span><span lang="en">Log in to e-learning</span></h3>
-          <p><span lang="ka">შედი ჩვეულებრივ. საიტი უკვე გახსნილი იყო? განაახლე (F5).</span><span lang="en">Log in as usual. Already open? Reload it (F5).</span></p>
-          <div class="act"><a class="btn" href="https://e-learning.tsu.ge/my/"><span lang="ka">e-learning-ის გახსნა</span><span lang="en">Open e-learning</span></a></div>
+          <h3><span lang="ka">გახსენი e-learning</span><span lang="en">Open e-learning</span></h3>
+          <p><span lang="ka">შედი ჩვეულებრივ. უკვე ღია იყო? განაახლე გვერდი.</span><span lang="en">Log in as usual. Already open? Reload the page.</span></p>
+          <div class="act"><a class="btn" href="https://e-learning.tsu.ge/my/"><span lang="ka"><span class="nw">e-learning.tsu.ge-ის</span> გახსნა</span><span lang="en">Open e-learning.tsu.ge</span></a></div>
         </div>
       </li>
     </ol>
     </div>
-    <div role="tabpanel" id="steps-cr" aria-labelledby="dev-cr" hidden>
-    <ol class="steps">
-      <li class="glass nopic">
-        <div class="txt">
-          <h3><span lang="ka">დაამატე Tampermonkey</span><span lang="en">Add Tampermonkey</span></h3>
-          <p><span lang="ka">გახსენი შენი Browser-ის მაღაზია და დააჭირე <b>Add to Chrome</b> (Edge-ში <b>Get</b>).</span><span lang="en">Open your browser’s store and press <b>Add to Chrome</b> (in Edge, <b>Get</b>).</span></p>
-          <div class="act"><a class="btn" href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Chrome Web Store</a><a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd">Edge Add-ons</a></div>
-        </div>
-      </li>
-      <li class="glass nopic">
-        <div class="txt">
-          <h3><span lang="ka">ჩართე „Allow User Scripts“</span><span lang="en">Turn on “Allow User Scripts”</span></h3>
-          <p><span lang="ka">დააჭირე მარჯვენა ღილაკით Tampermonkey-ის ხატულას → <b>Manage extension</b> → ჩართე <b>Allow User Scripts</b>.</span><span lang="en">Right-click the Tampermonkey icon → <b>Manage extension</b> → turn on <b>Allow User Scripts</b>.</span></p>
-          <p class="hint"><span lang="ka">ეს გადამრთველი არ ჩანს? ჩართე <b>Developer mode</b> Extensions-ის გვერდზე, ზემოთ, მარჯვნივ.</span><span lang="en">No such switch? Turn on <b>Developer mode</b> at the top right of the Extensions page instead.</span></p>
-        </div>
-      </li>
-      <li class="glass nopic">
-        <div class="txt">
-          <h3><span lang="ka">დააყენე კოდი</span><span lang="en">Install the script</span></h3>
-          <p><span lang="ka">გაიხსნება Tampermonkey. დააჭირე <b>Install</b>-ს.</span><span lang="en">Tampermonkey opens. Press <b>Install</b>.</span></p>
-          <div class="act"><a class="btn pri install-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">კოდის დაყენება</span><span lang="en">Install the script</span></a></div>
-          <p class="hint"><span lang="ka">მხოლოდ კოდის ტექსტი ჩანს? ჯერ 1-ლი და მე-2 ნაბიჯი გააკეთე.</span><span lang="en">Only see a page of code? Do steps 1 and 2 first.</span></p>
-        </div>
-      </li>
-      <li class="glass nopic">
-        <div class="txt">
-          <h3><span lang="ka">შედი e-learning-ზე</span><span lang="en">Log in to e-learning</span></h3>
-          <p><span lang="ka">შედი ჩვეულებრივ. საიტი უკვე გახსნილი იყო? განაახლე (F5).</span><span lang="en">Log in as usual. Already open? Reload it (F5).</span></p>
-          <div class="act"><a class="btn" href="https://e-learning.tsu.ge/my/"><span lang="ka">e-learning-ის გახსნა</span><span lang="en">Open e-learning</span></a></div>
-        </div>
-      </li>
-    </ol>
-    </div>
+
     <div role="tabpanel" id="steps-ph" aria-labelledby="dev-ph" hidden>
     <ol class="steps">
-      <li class="glass">
+      <li class="panel nopic">
         <div class="txt">
-          <h3><span lang="ka">დააყენე Firefox</span><span lang="en">Get Firefox</span></h3>
-          <p><span lang="ka">Google Play-ში მოძებნე <b>Firefox</b> (Mozilla). შემდეგ ეს გვერდი Firefox-ში გახსენი.</span><span lang="en">Search Google Play for <b>Firefox</b> (Mozilla). Then open this page in Firefox.</span></p>
-          <div class="act"><a class="btn" href="https://play.google.com/store/apps/details?id=org.mozilla.firefox"><span lang="ka">Google Play-ში გახსნა</span><span lang="en">Open in Google Play</span></a></div>
+          <h3><span lang="ka">დააყენე Firefox და Violentmonkey</span><span lang="en">Install Firefox and Violentmonkey</span></h3>
+          <p><span lang="ka">ჯერ Firefox Google <span class="nw">Play-დან</span>, შემდეგ ეს გვერდი <span class="nw">Firefox-ში</span> გახსენი და დაამატე Violentmonkey.</span><span lang="en">Get Firefox from Google Play, open this page in it, then add Violentmonkey.</span></p>
+          <div class="act">
+            <a class="btn" href="https://play.google.com/store/apps/details?id=org.mozilla.firefox"><span lang="ka">Firefox, Google Play</span><span lang="en">Firefox on Google Play</span></a>
+            <a class="btn" href="https://addons.mozilla.org/android/addon/violentmonkey/"><span lang="ka"><span class="nw">Violentmonkey-ის</span> დამატება</span><span lang="en">Add Violentmonkey</span></a>
+          </div>
         </div>
       </li>
-      <li class="glass">
+      <li class="panel nopic">
         <div class="txt">
-          <h3><span lang="ka">დაამატე Violentmonkey</span><span lang="en">Add Violentmonkey</span></h3>
-          <p><span lang="ka">დააჭირე <b>Add to Firefox</b>, შემდეგ <b>Add</b>.</span><span lang="en">Tap <b>Add to Firefox</b>, then <b>Add</b>.</span></p>
-          <div class="act"><a class="btn" href="https://addons.mozilla.org/android/addon/violentmonkey/"><span lang="ka">Violentmonkey-ის გვერდი</span><span lang="en">Violentmonkey page</span></a></div>
-          <p class="hint"><span lang="ka">ან: მენიუ <b>⋮</b> → <b>Extensions</b> → Violentmonkey → <b>+</b></span><span lang="en">Or: menu <b>⋮</b> → <b>Extensions</b> → Violentmonkey → <b>+</b></span></p>
+          <h3><span lang="ka">გახსენი სკრიპტის ბმული</span><span lang="en">Open the script link</span></h3>
+          <p><span lang="ka">Violentmonkey დაყენების გვერდს გახსნის.</span><span lang="en">Violentmonkey opens its install page.</span></p>
+          <div class="act"><a class="btn pri install-link" href="https://raw.githubusercontent.com/HasHfr/tsu-renovate/main/tsu-renovate.user.js"><span lang="ka">სკრიპტის ბმულის გახსნა</span><span lang="en">Open the script link</span></a></div>
         </div>
       </li>
-      <li class="glass">
+      <li class="panel nopic">
         <div class="txt">
-          <h3><span lang="ka">დააყენე კოდი</span><span lang="en">Install the script</span></h3>
-          <p><span lang="ka">გაიხსნება Violentmonkey. დააჭირე <b>Install</b>-ს. თუ არ ჩანს, გადაახვიე ზემოთ.</span><span lang="en">Violentmonkey opens. Tap <b>Install</b>. Can’t see it? Scroll up.</span></p>
-          <div class="act"><a class="btn pri install-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span lang="ka">კოდის დაყენება</span><span lang="en">Install the script</span></a></div>
-          <p class="hint"><span lang="ka">მხოლოდ კოდის ტექსტი ჩანს? ჯერ მე-2 ნაბიჯი გააკეთე.</span><span lang="en">Only see a page of code? Do step 2 first.</span></p>
+          <h3><span lang="ka">დააჭირე <span class="nw">Install-ს</span></span><span lang="en">Tap Install</span></h3>
+          <p><span lang="ka">არ ჩანს? გადაახვიე ზემოთ.</span><span lang="en">Can’t see it? Scroll up.</span></p>
         </div>
       </li>
-      <li class="glass">
+      <li class="panel nopic">
         <div class="txt">
-          <h3><span lang="ka">შედი e-learning-ზე</span><span lang="en">Log in to e-learning</span></h3>
-          <p><span lang="ka">შედი ჩვეულებრივ. ქვემოთ გამოჩნდება ნავიგაციის ზოლი.</span><span lang="en">Log in as usual. A navigation bar appears at the bottom.</span></p>
-          <div class="act"><a class="btn" href="https://e-learning.tsu.ge/my/"><span lang="ka">e-learning-ის გახსნა</span><span lang="en">Open e-learning</span></a></div>
-          <p class="hint"><span lang="ka">რჩევა: <b>⋮</b> → <b>Add to Home screen</b>, და აპლიკაციასავით გაიხსნება.</span><span lang="en">Tip: <b>⋮</b> → <b>Add to Home screen</b> to open it like an app.</span></p>
+          <h3><span lang="ka">გახსენი e-learning</span><span lang="en">Open e-learning</span></h3>
+          <p><span lang="ka">შედი ჩვეულებრივ. ნავიგაცია ეკრანის ქვემოთ გამოჩნდება.</span><span lang="en">Log in as usual. The navigation bar appears at the bottom.</span></p>
+          <div class="act"><a class="btn" href="https://e-learning.tsu.ge/my/"><span lang="ka"><span class="nw">e-learning.tsu.ge-ის</span> გახსნა</span><span lang="en">Open e-learning.tsu.ge</span></a></div>
         </div>
       </li>
     </ol>
@@ -214,38 +157,22 @@
 
 <section class="sec" id="tour">
   <div class="wrap">
-    <h2><span lang="ka">როგორ გამოიყურება</span><span lang="en">What it looks like</span></h2>
-    <div class="tour d-only">
-      <div class="tour-list" role="tablist" aria-label="Screens" aria-orientation="vertical">
-        <button role="tab" id="t1" aria-controls="g1" aria-selected="true"><b><span lang="ka">მთავარი</span><span lang="en">Home</span></b><span class="cap"><span><span lang="ka">მომდევნო ორი კვირის ვადები, ვადაგასული დავალებები და ყველა კურსი ერთ ეკრანზე.</span><span lang="en">Two weeks of deadlines, anything overdue, and all your courses on one screen.</span></span></span></button>
-        <button role="tab" id="t2" aria-controls="g2" aria-selected="false" tabindex="-1"><b><span lang="ka">კურსი</span><span lang="en">Course</span></b><span class="cap"><span><span lang="ka">ფაილი გახსენი ჩამოტვირთვის გარეშე, ან ჩამოტვირთე ყველა ერთ ZIP-ად.</span><span lang="en">Open files without downloading, or get them all as one ZIP.</span></span></span></button>
-        <button role="tab" id="t3" aria-controls="g3" aria-selected="false" tabindex="-1"><b><span lang="ka">ძიება</span><span lang="en">Search</span></b><span class="cap"><span><span lang="ka">იპოვე ნებისმიერი სიტყვა ლექციების PDF-ებსა და სლაიდებში, ქართულადაც.</span><span lang="en">Find any word inside lecture PDFs and slides, in Georgian too.</span></span></span></button>
-        <button role="tab" id="t4" aria-controls="g4" aria-selected="false" tabindex="-1"><b><span lang="ka">ფაილები</span><span lang="en">Files</span></b><span class="cap"><span><span lang="ka">PDF, Word, Excel და PowerPoint პირდაპირ Browser-ში იხსნება.</span><span lang="en">PDF, Word, Excel and PowerPoint open right in the browser.</span></span></span></button>
-        <button role="tab" id="t5" aria-controls="g5" aria-selected="false" tabindex="-1"><b><span lang="ka">სავარჯიშოები</span><span lang="en">Exercises</span></b><span class="cap"><span><span lang="ka">„გვ. 336 N 3–11“ ღილაკებად იქცევა. ამოხსნილი მონიშნე.</span><span lang="en">“p. 336 N 3–11” becomes buttons. Tick what you’ve solved.</span></span></span></button>
-        <button role="tab" id="t6" aria-controls="g6" aria-selected="false" tabindex="-1"><b><span lang="ka">დავალებები</span><span lang="en">Tasks</span></b><span class="cap"><span><span lang="ka">ყველა დავალება და ქვიზი ერთ სიაში, ვადით და სტატუსით.</span><span lang="en">Every assignment and quiz in one list, with due dates and status.</span></span></span></button>
-        <button role="tab" id="t7" aria-controls="g7" aria-selected="false" tabindex="-1"><b><span lang="ka">ოფლაინ</span><span lang="en">Offline</span></b><span class="cap"><span><span lang="ka">მთელი კურსი ერთ ფაილად, ინტერნეტის გარეშე.</span><span lang="en">A whole course in one file that works offline.</span></span></span></button>
-        <button role="tab" id="t8" aria-controls="g8" aria-selected="false" tabindex="-1"><b><span lang="ka">პარამეტრები</span><span lang="en">Settings</span></b><span class="cap"><span><span lang="ka">სტილი, თემა, ფერი, ტექსტის ზომა და ენა. არასაჭირო ფუნქციები გამორთე.</span><span lang="en">Style, theme, colour, text size and language. Turn off what you don’t need.</span></span></span></button>
+    <h2><span lang="ka">ეკრანები</span><span lang="en">Screens</span></h2>
+    <div class="tour">
+      <div class="tour-list" role="tablist" aria-label="Screens">
+        <button role="tab" id="t1" aria-controls="g1" aria-selected="true"><b><span lang="ka">მთავარი</span><span lang="en">Home</span></b><span class="cap"><span lang="ka">ორი კვირის ვადები და ყველა კურსი ერთ ეკრანზე.</span><span lang="en">Two weeks of deadlines and every course on one screen.</span></span></button>
+        <button role="tab" id="t2" aria-controls="g2" aria-selected="false" tabindex="-1"><b><span lang="ka">კურსი</span><span lang="en">Course</span></b><span class="cap"><span lang="ka">ფაილები ჩამოტვირთვის გარეშე იხსნება, ან ყველა ერთ <span class="nw">ZIP-ად</span>.</span><span lang="en">Files open without downloading, or all at once as a ZIP.</span></span></button>
+        <button role="tab" id="t3" aria-controls="g3" aria-selected="false" tabindex="-1"><b><span lang="ka">დავალებები</span><span lang="en">Tasks</span></b><span class="cap"><span lang="ka">ყველა დავალება და ქვიზი ერთ სიაში, ვადებით.</span><span lang="en">Every assignment and quiz in one list, with due dates.</span></span></button>
+        <button role="tab" id="t4" aria-controls="g4" aria-selected="false" tabindex="-1"><b><span lang="ka">პარამეტრები</span><span lang="en">Settings</span></b><span class="cap"><span lang="ka">თემა, ფერი, ტექსტის ზომა და ენა.</span><span lang="en">Theme, colour, text size and language.</span></span></button>
       </div>
       <div class="gal">
-        <figure id="g1" role="tabpanel" aria-labelledby="t1" class="on"><img class="zoom" src="img/home.webp" width="2400" height="1500" loading="lazy" alt="Home screen: the next two weeks, courses and tasks"></figure>
-        <figure id="g2" role="tabpanel" aria-labelledby="t2"><img class="zoom" src="img/course.webp" width="2400" height="1500" loading="lazy" alt="A course page with weekly sections"></figure>
-        <figure id="g3" role="tabpanel" aria-labelledby="t3"><img class="zoom" src="img/search.webp" width="2400" height="917" loading="lazy" alt="Search results found inside lecture PDFs"></figure>
-        <figure id="g4" role="tabpanel" aria-labelledby="t4"><img class="zoom" src="img/preview.webp" width="2400" height="1500" loading="lazy" alt="A lecture PDF open in a side panel with words highlighted"></figure>
-        <figure id="g5" role="tabpanel" aria-labelledby="t5"><img class="zoom" src="img/exercises.webp" width="2400" height="1500" loading="lazy" alt="Exercise checklist with numbered buttons"></figure>
-        <figure id="g6" role="tabpanel" aria-labelledby="t6"><img class="zoom" src="img/tasks.webp" width="2400" height="1500" loading="lazy" alt="All tasks from every course in one list"></figure>
-        <figure id="g7" role="tabpanel" aria-labelledby="t7"><img class="zoom" src="img/pack.webp" width="2400" height="1083" loading="lazy" alt="Offline copy window"></figure>
-        <figure id="g8" role="tabpanel" aria-labelledby="t8"><img class="zoom" src="img/settings.webp" width="2400" height="1500" loading="lazy" alt="Settings: style, theme, colour, text size and language"></figure>
+        <figure id="g1" role="tabpanel" aria-labelledby="t1" class="on"><picture><source media="(max-width: 760px)" srcset="img/phone-home.webp"><img class="zoom" src="img/home.webp" width="2400" height="1500" loading="lazy" alt="Home: the next two weeks, courses and tasks"></picture></figure>
+        <figure id="g2" role="tabpanel" aria-labelledby="t2"><picture><source media="(max-width: 760px)" srcset="img/phone-course.webp"><img class="zoom" src="img/course.webp" width="2400" height="1500" loading="lazy" alt="A course page with weekly sections and files"></picture></figure>
+        <figure id="g3" role="tabpanel" aria-labelledby="t3" class="wide"><img class="zoom" src="img/tasks.webp" width="2400" height="1500" loading="lazy" alt="All assignments and quizzes from every course in one list"></figure>
+        <figure id="g4" role="tabpanel" aria-labelledby="t4" class="wide"><img class="zoom" src="img/settings.webp" width="2400" height="1500" loading="lazy" alt="Settings: style, theme, colour, text size and language"></figure>
       </div>
     </div>
-    <div class="m-only">
-      <div class="swipe" tabindex="0" aria-label="Phone screenshots">
-      <figure><img class="zoom" src="img/phone-home.webp" width="780" height="1688" loading="lazy" alt="Home with the next deadline"><figcaption><span lang="ka">შემდეგი ვადა და ათვლა</span><span lang="en">Next deadline and countdown</span></figcaption></figure>
-      <figure><img class="zoom" src="img/phone-exercises.webp" width="780" height="1688" loading="lazy" alt="Exercise checklist"><figcaption><span lang="ka">სავარჯიშოების სია</span><span lang="en">Exercise checklist</span></figcaption></figure>
-      <figure><img class="zoom" src="img/phone-course.webp" width="780" height="1688" loading="lazy" alt="A course page"><figcaption><span lang="ka">კურსის გვერდი</span><span lang="en">A course page</span></figcaption></figure>
-    </div>
-      <div class="dots" role="group" aria-label="Screens"><button aria-label="1 / 3" aria-current="true"></button><button aria-label="2 / 3"></button><button aria-label="3 / 3"></button></div>
-    </div>
-    <p class="note"><span lang="ka">სურათებზე კურსები ნიმუშებია. დააჭირე სურათს, რომ გაადიდო.</span><span lang="en">The courses shown are examples. Tap or click a picture to enlarge it.</span></p>
+    <p class="note"><span lang="ka">სურათებზე კურსები და სახელები გამოგონილია. სურათი დაჭერით დიდდება.</span><span lang="en">Courses and names in the pictures are made up. Click or tap a picture to enlarge it.</span></p>
   </div>
 </section>
 
@@ -253,62 +180,44 @@
   <div class="wrap two">
     <div>
       <h2><span lang="ka">რა არის ახალი</span><span lang="en">What’s new</span></h2>
-      <p class="sub" style="margin-top:12px"><span lang="ka">ახლანდელი ვერსია: <b>0.12.0</b>. განახლება თავისით მოდის.</span><span lang="en">Current version: <b>0.12.0</b>. Updates arrive on their own.</span></p>
-      <p class="thanks glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><span lang="ka">მადლობა, რომ ჩემს კოდს იყენებ!</span><span lang="en">Thank you for using my script!</span></span></p>
+      <p class="sub"><span lang="ka">ახლანდელი ვერსია: <b>0.13.1</b>. განახლება თავისით მოდის.</span><span lang="en">Current version: <b>0.13.1</b>. Updates arrive on their own.</span></p>
+      <p class="thanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><span lang="ka">მადლობა, რომ ჩემს კოდს იყენებ</span><span lang="en">Thank you for using my script</span></span></p>
     </div>
-    <ol class="log glass">
-        <li class="now"><span class="v">0.12.0</span><p><span lang="ka">ყოველი განახლების შემდეგ პატარა ფანჯარა გაჩვენებს, რა შეიცვალა. თავიდან სანახავად: <b>პარამეტრები</b> → <b>ვერსია</b>.</span><span lang="en">After each update, a small window shows what changed. To see it again: <b>Settings</b> → <b>Version</b>.</span></p></li>
-        <li><span class="v">0.11.1</span><p><span lang="ka">ორკვირიან ზოლში დღეების სათაურები აღარ ედება ერთმანეთს.</span><span lang="en">Day headings in the two-week strip no longer overlap.</span></p></li>
-        <li><span class="v">0.11.0</span><p><span lang="ka">კურსის ოფლაინ ასლი: ერთი ფაილი განყოფილებებით, ჩანაწერებით, სავარჯიშოებით და ყველა ფაილით. იხსნება ინტერნეტის გარეშე.</span><span lang="en">Offline copy of a course: one file with its sections, your notes, exercises and every file. It opens without internet.</span></p></li>
-        <li><span class="v">0.10.0</span><p><span lang="ka">ძიება კურსების PDF-ების, სლაიდებისა და Word-ის ფაილების ტექსტში.</span><span lang="en">Search inside the text of your course PDFs, slides and Word files.</span></p></li>
-        <li><span class="v">0.9.0</span><p><span lang="ka">Word, Excel და PowerPoint ფაილები პირდაპირ საიტზე იხსნება.</span><span lang="en">Word, Excel and PowerPoint files open right in the site.</span></p></li>
+    <ol class="log panel">
+      <li class="now"><span class="v">0.13.1</span><p><span lang="ka">უსაფრთხოების გასწორებები: <span class="nw">Word-ის</span> ფაილების ბმულები ვეღარ გაუშვებს კოდს, დაზიანებული შენახული მონაცემები კი აღარ შეუშლის ხელს გახსნას.</span><span lang="en">Safety fixes: links in Word files can no longer run code, and damaged saved data no longer stops it from opening.</span></p></li>
+      <li><span class="v">0.13.0</span><p><span lang="ka">სისტემაში დარჩენა, ორიგინალი Moodle ერთ დაჭერაში, პრობლემის შეტყობინება და მოკლე გაცნობა.</span><span lang="en">Stay logged in, the original Moodle one click away, a way to report a problem, and a short tour.</span></p></li>
+      <li><span class="v">0.12.0</span><p><span lang="ka">განახლების შემდეგ პატარა ფანჯარა გაჩვენებს, რა შეიცვალა.</span><span lang="en">After each update, a small window shows what changed.</span></p></li>
     </ol>
   </div>
 </section>
 
-<section class="sec" id="faq">
+<section class="sec" id="safety">
   <div class="wrap two">
     <div>
-      <h2><span lang="ka">კითხვები</span><span lang="en">Questions</span></h2>
+      <h2><span lang="ka">უსაფრთხოება</span><span lang="en">Safety</span></h2>
+      <p class="sub"><span lang="ka">მოკლედ, რას აკეთებს და რას არა.</span><span lang="en">In short, what it does and doesn’t do.</span></p>
     </div>
-    <div class="faq glass">
-      <details>
-        <summary><span lang="ka">საიტი ძველებურად გამოიყურება</span><span lang="en">The site looks the same as before</span></summary>
-        <div class="a"><div><span lang="ka">განაახლე გვერდი. თუ არ შეიცვალა, დააჭირე Violentmonkey-ის ხატულას და შეამოწმე, რომ ჩართულია.</span><span lang="en">Reload the page. If nothing changes, click the Violentmonkey icon and check it’s switched on.</span></div></div>
-      </details>
-      <details>
-        <summary><span lang="ka">რაღაც არ მუშაობს</span><span lang="en">Something isn’t working</span></summary>
-        <div class="a"><div><span lang="ka"><b>პარამეტრები</b> → <b>შემოწმების გაშვება</b>. გეტყვის, რა არ მუშაობს.</span><span lang="en"><b>Settings</b> → <b>Run self-check</b>. It tells you what’s broken.</span></div></div>
-      </details>
-      <details>
-        <summary><span lang="ka">ძველი Moodle მჭირდება</span><span lang="en">I need the old Moodle</span></summary>
-        <div class="a"><div><span lang="ka"><b>პარამეტრები</b> → <b>ორიგინალი Moodle</b>. დასაბრუნებლად განაახლე გვერდი.</span><span lang="en"><b>Settings</b> → <b>Original Moodle</b>. Reload to come back.</span></div></div>
-      </details>
-      <details>
-        <summary><span lang="ka">როგორ განვაახლო?</span><span lang="en">How do I update it?</span></summary>
-        <div class="a"><div><span lang="ka">თავისით ახლდება. ახლავე: Violentmonkey → <b>Check for updates</b>.</span><span lang="en">It updates by itself. To check now: Violentmonkey → <b>Check for updates</b>.</span></div></div>
-      </details>
-      <details>
-        <summary><span lang="ka">როგორ წავშალო?</span><span lang="en">How do I remove it?</span></summary>
-        <div class="a"><div><span lang="ka">Violentmonkey → <b>Dashboard</b> → ნაგვის ყუთი „TSU e-learning, renovated“-ის გვერდით.</span><span lang="en">Violentmonkey → <b>Dashboard</b> → the bin icon next to “TSU e-learning, renovated”.</span></div></div>
-      </details>
-      <details>
-        <summary><span lang="ka">ბევრ ინტერნეტს ხარჯავს?</span><span lang="en">Does it use a lot of data?</span></summary>
-        <div class="a"><div><span lang="ka">ფაილებში ძიება და ოფლაინ ასლი ფაილებს ჩამოტვირთავს. ამისთვის Wi-Fi გამოიყენე.</span><span lang="en">Search inside files and offline copies download files. Use Wi-Fi for those.</span></div></div>
-      </details>
-    </div>
+    <dl class="facts">
+      <div><dt><span lang="ka">არაოფიციალურია</span><span lang="en">Unofficial</span></dt><dd><span lang="ka">სტუდენტის გაკეთებულია. <span class="nw">თსუ-სთან</span> კავშირი არ აქვს.</span><span lang="en">Made by a student. Not affiliated with TSU.</span></dd></div>
+      <div><dt><span lang="ka">მუშაობს მხოლოდ <span class="nw">e-learning-ზე</span></span><span lang="en">Runs only on e-learning</span></dt><dd><span lang="ka">სხვა საიტებზე არ ეშვება და მხოლოდ <span class="nw">e-learning.tsu.ge-ს</span> უკავშირდება.</span><span lang="en">It doesn’t run on other sites and only connects to e-learning.tsu.ge.</span></dd></div>
+      <div><dt><span lang="ka">პაროლს არ ეხება</span><span lang="en">Leaves your password alone</span></dt><dd><span lang="ka">შესვლის ფორმა პირდაპირ უნივერსიტეტს უგზავნის. სკრიპტი პაროლს არ კითხულობს, არ ინახავს და არსად აგზავნის.</span><span lang="en">The login form goes straight to the university. The script doesn’t read, store or send your password.</span></dd></div>
+      <div><dt><span lang="ka">თავისით ახლდება</span><span lang="en">Updates itself</span></dt><dd><span lang="ka">ახალ ვერსიას <span class="nw">GitHub-იდან</span> იღებს, იმავე საჯარო ბმულიდან.</span><span lang="en">New versions come from GitHub, from the same public link.</span></dd></div>
+      <div><dt><span lang="ka">გამორთვა</span><span lang="en">Turning it off</span></dt><dd><span lang="ka"><b>პარამეტრები</b> → <b>ორიგინალი Moodle</b>, ან გამორთე <span class="nw">Violentmonkey-ში</span> (<span class="nw">Tampermonkey-ში</span>).</span><span lang="en"><b>Settings</b> → <b>Original Moodle</b>, or switch it off in Violentmonkey (or Tampermonkey).</span></dd></div>
+      <div><dt><span lang="ka">კოდი საჯაროა</span><span lang="en">The code is public</span></dt><dd><a href="https://github.com/HasHfr/tsu-renovate"><span lang="ka">ნახე <span class="nw">GitHub-ზე</span></span><span lang="en">Read it on GitHub</span></a></dd></div>
+    </dl>
   </div>
 </section>
 </main>
 
 <footer><div class="wrap">
-  <span><span lang="ka">თსუ-სთან ოფიციალური კავშირი არ მაქვს (სამწუხაროდ).</span><span lang="en">An unofficial add-on for students. Not affiliated with TSU.</span></span>
+  <span><span lang="ka">TSU Rework. არაოფიციალური, <span class="nw">თსუ-სთან</span> კავშირი არ აქვს.</span><span lang="en">TSU Rework. Unofficial, not affiliated with TSU.</span></span>
+  <a href="https://github.com/HasHfr/tsu-renovate">GitHub</a>
 </div></footer>
 
 <dialog class="lb" id="lb" aria-label="Picture">
   <div class="in"><img id="lb-img" alt=""></div>
   <button class="x" id="lb-x" aria-label="Close">×</button>
 </dialog>
-<script src="site.js?v=13"></script>
+<script src="site.js?v=15"></script>
 </body>
 </html>
