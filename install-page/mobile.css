@@ -1,0 +1,27 @@
+/* Phone layout: loaded only on screens up to 760px wide */
+.d-only,.nav{display:none!important}
+.wrap{max-width:560px}
+.hero{padding-top:clamp(28px,8vw,48px);overflow:hidden}
+.hero h1{font-size:clamp(32px,9vw,44px)}
+.phone{width:min(260px,62vw);margin:34px auto 0;border-radius:34px;padding:8px;background:linear-gradient(160deg,#2a2e3b,#16181f);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.08);animation:rise 1.1s var(--ease) both;transform-origin:50% 100%}
+.phone img{border-radius:27px;cursor:zoom-in}
+.needs{grid-template-columns:minmax(0,1fr)}
+.dev{display:flex}.dev button{flex:1;justify-content:center}
+.steps>li{grid-template-columns:40px minmax(0,1fr);padding:18px}
+.steps>li::before{width:34px;height:34px;font-size:15px}
+.steps .pic{grid-column:2}
+.btn{min-height:54px;width:100%}
+.act{flex-direction:column}
+.sec{padding-block:clamp(40px,10vw,64px)}
+.faq{margin-top:18px}
+
+/* Swipeable phone screenshots */
+.tour-head{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.swipe{display:grid;grid-auto-flow:column;grid-auto-columns:min(220px,62%);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;margin-top:22px;scrollbar-width:none}
+.swipe figure{margin:0;scroll-snap-align:start}
+.swipe img{border-radius:22px;border:1px solid var(--edge-2);cursor:zoom-in}
+.swipe figcaption{margin-top:10px;color:var(--soft);font-size:14.5px}
+.swipe-nav{display:flex;gap:8px;justify-content:flex-end}
+.swipe-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--ink);cursor:pointer;font-size:18px}
+@media(max-width:420px){.pilot{display:none}}

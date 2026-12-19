@@ -1,4 +1,4 @@
-// Shared behaviour for index.html and mobile.html
+// Behaviour for index.html (both the computer and the phone layout)
 {
   // The one place to change if the script moves to another address
   const INSTALL_URL = 'https://raw.githubusercontent.com/HasHfr/tsu-renovate/main/tsu-renovate.user.js';
@@ -17,8 +17,31 @@
   for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => setLang(b.dataset.set));
 
   const ua = navigator.userAgent;
-  if (/Android/i.test(ua)) document.querySelector('.banner')?.classList.add('show');
   if (/iPhone|iPad|iPod/i.test(ua)) document.querySelector('.ios')?.classList.add('show');
+
+  // Computer / Android steps: phones start on Android
+  const devs = [...document.querySelectorAll('.dev [role=tab]')];
+  const pickDev = (t, animate) => {
+    for (const x of devs) {
+      const on = x === t, panel = document.getElementById(x.getAttribute('aria-controls'));
+      x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+      if (on && animate) { panel.classList.remove('panel-in'); void panel.offsetWidth; panel.classList.add('panel-in'); }
+    }
+  };
+  if (devs.length) {
+    const phone = /Android/i.test(ua) || matchMedia('(max-width: 760px)').matches;
+    pickDev(devs[phone ? 1 : 0], false);
+    for (const t of devs) {
+      t.addEventListener('click', () => pickDev(t, true));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const n = devs[(devs.indexOf(t) + 1) % devs.length]; pickDev(n, true); n.focus();
+      });
+    }
+    // Links marked data-dev="ph" open the Android steps
+    for (const a of document.querySelectorAll('[data-dev=ph]')) a.addEventListener('click', () => pickDev(devs[1], true));
+  }
 
   // Feature gallery: one screen at a time
   const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
