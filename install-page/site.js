@@ -19,6 +19,27 @@
   const ua = navigator.userAgent;
   if (/iPhone|iPad|iPod/i.test(ua)) document.querySelector('.ios')?.classList.add('show');
 
+  // Outside Firefox, say so up front: steps 2 and 3 only work there.
+  // iPhones get the .ios note instead, since Firefox there can't run add-ons.
+  const ff = document.querySelector('.ff');
+  if (ff && !/Firefox\//.test(ua) && !/iPhone|iPad|iPod|FxiOS/i.test(ua)) {
+    ff.hidden = false;
+    const page = location.href.split('#')[0];
+    if (/Android/i.test(ua)) {
+      // Android opens the same address straight in the Firefox app
+      const open = ff.querySelector('.ff-open');
+      open.href = 'intent://' + page.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=org.mozilla.firefox;end';
+      open.hidden = false;
+    }
+    const copy = ff.querySelector('.ff-copy');
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(page); }
+      catch (e) { prompt('Copy this link:', page); return; }
+      copy.querySelector('.ff-c0').hidden = true; copy.querySelector('.ff-c1').hidden = false;
+      setTimeout(() => { copy.querySelector('.ff-c0').hidden = false; copy.querySelector('.ff-c1').hidden = true; }, 2000);
+    });
+  }
+
   // Computer / Android steps: phones start on Android
   const devs = [...document.querySelectorAll('.dev [role=tab]')];
   const pickDev = (t, animate) => {

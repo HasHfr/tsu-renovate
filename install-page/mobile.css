@@ -25,3 +25,4 @@
 .swipe-nav{display:flex;gap:8px;justify-content:flex-end}
 .swipe-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--ink);cursor:pointer;font-size:18px}
 @media(max-width:420px){.pilot{display:none}}
+.ff-a{width:100%}.ff-a .btn{flex:1 1 100%}

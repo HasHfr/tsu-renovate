@@ -127,6 +127,17 @@ body::after{content:"";position:fixed;inset:auto auto -25vh -15vw;width:60vw;hei
 footer{border-top:1px solid var(--edge);color:var(--faint);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;padding-block:28px}
 
+/* "Open in Firefox" notice, shown by site.js outside Firefox */
+.ff{max-width:1160px;margin:16px auto 0;padding-inline:max(20px,4vw)}
+.ff[hidden]{display:none}
+.ff-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-radius:var(--r);border-color:rgba(242,179,127,.35);animation:up .5s var(--ease) both}
+.ff-i{width:22px;height:22px;flex:none;color:var(--warn)}
+.ff-in p{flex:1 1 220px;display:flex;flex-direction:column;gap:2px}
+.ff-s{color:var(--soft);font-size:15px}
+.ff-a{display:flex;flex-wrap:wrap;gap:8px}
+.ff-a .btn{min-height:44px;padding:0 18px;font-size:15px}
+.ff-a [hidden]{display:none}
+
 /* iPhone notice */
 .ios{display:none;padding:14px 16px;border-radius:var(--r);margin-top:18px;border-color:rgba(242,179,127,.35)}
 .ios.show{display:block}
