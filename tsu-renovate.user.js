@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.15.1
+// @version      0.16.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -413,9 +413,16 @@
   };
   const STR3 = {
     en: {
-      tourT1: 'Your new home', tourB1: 'The next deadline sits at the top with a countdown. Below it: the next two weeks, your courses and your tasks.', tourB1m: 'Home shows the next two weeks, your courses and your tasks.',
-      tourT2: 'Find anything', tourB2: 'Press / or open Search to look through courses, materials and even the text inside files.',
-      tourT3: 'Make it yours', tourB3: 'Settings has the style, colours, text size and language. The old Moodle is always one click away there too.',
+      tourHi: 'Welcome to the new look', tourHiB: 'This is the same TSU e-learning with a cleaner layout on top. Your courses, files and grades stay exactly where they are. Here’s a one-minute look around.',
+      tourStart: 'Show me around', tourHomeB: 'Your starting point: deadlines for the next two weeks, your courses and what’s due.',
+      tourHomeBl: 'Your starting point: a countdown to the next deadline, the next two weeks, your courses and what’s due.', tourCoursesB: 'Every course you’re enrolled in. Open one to see its sections, preview files without downloading them, or download a whole section at once.',
+      tourTasksB: 'Assignments and quizzes from all your courses in one list, soonest first. Overdue and closed ones are kept apart.', tourInboxB: 'Notifications and messages. The number on the icon is how many you haven’t read.',
+      tourSearchB: 'Search courses and materials, and even the text inside PDF, Word and PowerPoint files. Press / anywhere to jump here.', tourToolsT: 'Your tools',
+      tourToolsB: 'Extras Moodle doesn’t have: {list}.', tourMoreB: 'Everything that doesn’t fit in the bar: {list}.',
+      tourMoodleT: 'The original Moodle, always within reach', tourMoodleB: 'If something looks wrong, or you need a page this look doesn’t cover, this opens Moodle’s own pages in the same tab.',
+      tourMoodleBack: 'To come back, use this button in the bottom-left corner of any Moodle page:', tourImportant: 'Remember this one',
+      tourSettingsB: 'Switch between Minimal and Lively, and pick the theme, colour, text size and language. You can replay this tour from here too.', tourByeT: 'You’re all set',
+      tourByeB: 'Explore at your own pace. If something doesn’t work, Settings has a Report a problem button.',
       tourNext: 'Next', tourBack: 'Back', tourDone: 'Get started', tourSkip: 'Skip', tourStep: '{a} of {b}', tourRow: 'Tour', tourAgain: 'Show the tour again',
       keepAlive: 'Stay logged in', keepAliveOn: 'Keep me logged in while e-learning is open',
       keepAliveHint: 'Moodle logs you out after a while without activity. This checks in with the site every 10 minutes while a tab is open. Leave it off on shared computers.',
@@ -425,9 +432,16 @@
       repErrors: 'Recent errors', repNone: 'none',
     },
     ka: {
-      tourT1: 'შენი ახალი მთავარი გვერდი', tourB1: 'ზემოთ შემდეგი ვადაა, ათვლით. ქვემოთ: მომდევნო ორი კვირა, შენი კურსები და დავალებები.', tourB1m: 'მთავარზე ჩანს მომდევნო ორი კვირა, შენი კურსები და დავალებები.',
-      tourT2: 'ყველაფრის პოვნა', tourB2: 'დააჭირე / ღილაკს ან გახსენი ძიება: მოძებნი კურსებს, მასალებს და ტექსტსაც კი ფაილების შიგნით.',
-      tourT3: 'მოირგე', tourB3: 'პარამეტრებში შეცვლი სტილს, ფერებს, ტექსტის ზომას და ენას. ძველი Moodle-იც იქ ყოველთვის ერთ დაჭერაშია.',
+      tourHi: 'კეთილი იყოს შენი მობრძანება ახალ იერსახეში', tourHiB: 'ეს იგივე თსუ e-learning-ია, უბრალოდ უფრო სუფთა განლაგებით. შენი კურსები, ფაილები და ქულები ისევ თავის ადგილზეა. მოდი, ერთ წუთში დაგათვალიერებინებ.',
+      tourStart: 'დამათვალიერებინე', tourHomeB: 'საწყისი წერტილი: მომდევნო ორი კვირის ვადები, შენი კურსები და რა უნდა ჩააბარო.',
+      tourHomeBl: 'საწყისი წერტილი: შემდეგ ვადამდე ათვლა, მომდევნო ორი კვირა, შენი კურსები და რა უნდა ჩააბარო.', tourCoursesB: 'ყველა კურსი, რომელზეც ხარ ჩაწერილი. გახსენი რომელიმე: ნახავ განყოფილებებს, ფაილებს გადმოწერის გარეშე დაათვალიერებ ან მთელ განყოფილებას ერთად გადმოწერ.',
+      tourTasksB: 'ყველა კურსის დავალებები და ქვიზები ერთ სიაში, უახლოესი ზემოთ. ვადაგასული და დახურული ცალკეა.', tourInboxB: 'შეტყობინებები და მესიჯები. ხატულაზე რიცხვი წაუკითხავების რაოდენობაა.',
+      tourSearchB: 'მოძებნე კურსები, მასალები და ტექსტიც კი PDF, Word და PowerPoint ფაილების შიგნით. აქ მოსახვედრად ნებისმიერ ადგილას დააჭირე /.', tourToolsT: 'შენი ხელსაწყოები',
+      tourToolsB: 'დამატებები, რაც Moodle-ს არ აქვს: {list}.', tourMoreB: 'ყველაფერი, რაც პანელში არ ჩაეტია: {list}.',
+      tourMoodleT: 'ორიგინალი Moodle ყოველთვის ხელთაა', tourMoodleB: 'თუ რამე არასწორად ჩანს ან ისეთი გვერდი გჭირდება, რასაც ახალი იერსახე არ ფარავს, ეს Moodle-ის საკუთარ გვერდებს იმავე ჩანართში გახსნის.',
+      tourMoodleBack: 'დასაბრუნებლად Moodle-ის ნებისმიერ გვერდზე ქვედა მარცხენა კუთხეში ეს ღილაკი დააჭირე:', tourImportant: 'ეს დაიმახსოვრე',
+      tourSettingsB: 'აქ გადართავ მინიმალურ და ცოცხალ სტილებს შორის და აირჩევ თემას, ფერს, ტექსტის ზომას და ენას. ამ გაცნობის თავიდან ნახვაც აქედან შეგიძლია.', tourByeT: 'სულ ესაა',
+      tourByeB: 'დაათვალიერე შენი ტემპით. თუ რამე არ მუშაობს, პარამეტრებში არის ღილაკი „პრობლემის შეტყობინება“.',
       tourNext: 'შემდეგი', tourBack: 'უკან', tourDone: 'დაწყება', tourSkip: 'გამოტოვება', tourStep: '{a} / {b}', tourRow: 'გაცნობა', tourAgain: 'გაცნობის თავიდან ნახვა',
       keepAlive: 'სისტემაში დარჩენა', keepAliveOn: 'არ გამომიყვანო სისტემიდან, სანამ e-learning ღიაა',
       keepAliveHint: 'Moodle უმოქმედობის შემდეგ სისტემიდან გამოგიყვანს. ეს ყოველ 10 წუთში ეხმიანება საიტს, სანამ ჩანართი ღიაა. საერთო კომპიუტერზე ნუ ჩართავ.',
@@ -437,9 +451,16 @@
       repErrors: 'ბოლო შეცდომები', repNone: 'არ არის',
     },
     fr: {
-      tourT1: 'Votre nouvel accueil', tourB1: 'La prochaine échéance est en haut, avec un compte à rebours. En dessous : les deux prochaines semaines, vos cours et vos tâches.', tourB1m: 'L’accueil montre les deux prochaines semaines, vos cours et vos tâches.',
-      tourT2: 'Tout retrouver', tourB2: 'Appuyez sur / ou ouvrez Recherche pour chercher dans les cours, les supports et même le texte des fichiers.',
-      tourT3: 'À votre goût', tourB3: 'Les Réglages règlent le style, les couleurs, la taille du texte et la langue. L’ancien Moodle y reste à un clic.',
+      tourHi: 'Bienvenue dans le nouveau look', tourHiB: 'C’est le même TSU e-learning, avec une présentation plus claire. Vos cours, fichiers et notes restent à leur place. Voici un tour d’une minute.',
+      tourStart: 'Faire le tour', tourHomeB: 'Votre point de départ : les échéances des deux prochaines semaines, vos cours et ce qui est à rendre.',
+      tourHomeBl: 'Votre point de départ : un compte à rebours jusqu’à la prochaine échéance, les deux prochaines semaines, vos cours et ce qui est à rendre.', tourCoursesB: 'Tous les cours où vous êtes inscrit. Ouvrez-en un pour voir ses sections, prévisualiser les fichiers sans les télécharger ou télécharger toute une section d’un coup.',
+      tourTasksB: 'Les devoirs et quiz de tous vos cours dans une seule liste, les plus proches d’abord. Ceux en retard et fermés sont à part.', tourInboxB: 'Notifications et messages. Le chiffre sur l’icône indique combien ne sont pas lus.',
+      tourSearchB: 'Cherchez dans les cours, les supports et même le texte des fichiers PDF, Word et PowerPoint. Appuyez sur / n’importe où pour venir ici.', tourToolsT: 'Vos outils',
+      tourToolsB: 'Des extras que Moodle n’a pas : {list}.', tourMoreB: 'Tout ce qui ne tient pas dans la barre : {list}.',
+      tourMoodleT: 'Le Moodle d’origine, toujours à portée', tourMoodleB: 'Si quelque chose ne s’affiche pas bien, ou s’il vous faut une page que ce look ne couvre pas, ceci ouvre les pages de Moodle dans le même onglet.',
+      tourMoodleBack: 'Pour revenir, utilisez ce bouton en bas à gauche de n’importe quelle page Moodle :', tourImportant: 'À retenir',
+      tourSettingsB: 'Passez de Minimal à Vivant, choisissez le thème, la couleur, la taille du texte et la langue. Vous pouvez aussi relancer cette visite ici.', tourByeT: 'C’est parti',
+      tourByeB: 'Explorez à votre rythme. Si quelque chose ne marche pas, les Réglages ont un bouton Signaler un problème.',
       tourNext: 'Suivant', tourBack: 'Retour', tourDone: 'Commencer', tourSkip: 'Passer', tourStep: '{a} sur {b}', tourRow: 'Visite', tourAgain: 'Revoir la visite',
       keepAlive: 'Rester connecté', keepAliveOn: 'Me garder connecté tant qu’e-learning est ouvert',
       keepAliveHint: 'Moodle vous déconnecte après un moment d’inactivité. Ceci contacte le site toutes les 10 minutes tant qu’un onglet est ouvert. Laissez désactivé sur un ordinateur partagé.',
@@ -449,9 +470,16 @@
       repErrors: 'Erreurs récentes', repNone: 'aucune',
     },
     ru: {
-      tourT1: 'Новая главная', tourB1: 'Вверху ближайший срок с обратным отсчётом. Ниже: две ближайшие недели, ваши курсы и задания.', tourB1m: 'На главной видны две ближайшие недели, ваши курсы и задания.',
-      tourT2: 'Найти что угодно', tourB2: 'Нажмите / или откройте Поиск: курсы, материалы и даже текст внутри файлов.',
-      tourT3: 'Под себя', tourB3: 'В Настройках стиль, цвета, размер текста и язык. Старый Moodle там тоже в одном нажатии.',
+      tourHi: 'Добро пожаловать в новый вид', tourHiB: 'Это тот же TSU e-learning, только с более удобной оболочкой. Ваши курсы, файлы и оценки остаются на своих местах. Вот короткая экскурсия на минуту.',
+      tourStart: 'Показать', tourHomeB: 'Отправная точка: сроки на две недели вперёд, ваши курсы и что нужно сдать.',
+      tourHomeBl: 'Отправная точка: отсчёт до ближайшего срока, две недели вперёд, ваши курсы и что нужно сдать.', tourCoursesB: 'Все курсы, на которые вы записаны. Откройте любой: разделы, просмотр файлов без скачивания или загрузка целого раздела разом.',
+      tourTasksB: 'Задания и тесты всех курсов в одном списке, ближайшие сверху. Просроченные и закрытые вынесены отдельно.', tourInboxB: 'Уведомления и сообщения. Число на значке показывает, сколько непрочитанных.',
+      tourSearchB: 'Поиск по курсам, материалам и даже по тексту внутри PDF, Word и PowerPoint. Нажмите / где угодно, чтобы перейти сюда.', tourToolsT: 'Ваши инструменты',
+      tourToolsB: 'То, чего нет в Moodle: {list}.', tourMoreB: 'Всё, что не поместилось в панель: {list}.',
+      tourMoodleT: 'Исходный Moodle всегда под рукой', tourMoodleB: 'Если что-то выглядит не так или нужна страница, которой нет в новом виде, эта кнопка откроет страницы самого Moodle в той же вкладке.',
+      tourMoodleBack: 'Чтобы вернуться, нажмите эту кнопку в левом нижнем углу любой страницы Moodle:', tourImportant: 'Запомните',
+      tourSettingsB: 'Переключайтесь между «Минимальным» и «Живым» стилем, выбирайте тему, цвет, размер текста и язык. Здесь же можно снова пройти эту экскурсию.', tourByeT: 'Готово',
+      tourByeB: 'Осваивайтесь в своём темпе. Если что-то не работает, в Настройках есть кнопка «Сообщить о проблеме».',
       tourNext: 'Далее', tourBack: 'Назад', tourDone: 'Начать', tourSkip: 'Пропустить', tourStep: '{a} из {b}', tourRow: 'Знакомство', tourAgain: 'Показать знакомство снова',
       keepAlive: 'Не выходить', keepAliveOn: 'Не выходить из системы, пока e-learning открыт',
       keepAliveHint: 'Moodle выходит из системы после бездействия. Это обращается к сайту каждые 10 минут, пока вкладка открыта. На общем компьютере не включайте.',
@@ -1360,14 +1388,44 @@
   .t-wn-thanks svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--acc-text);}
   .t-wn-f{display:flex;justify-content:flex-end;margin-top:18px;}
   .t-wn-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
-  .t-tour-in{animation:wnIn .32s cubic-bezier(.2,.7,.2,1) both;}
+  .t-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .t-tour{position:fixed;inset:0;z-index:100;--te:cubic-bezier(.22,.8,.24,1);}
+  .t-tour-block{position:fixed;inset:0;}
+  .t-tour-hole{position:fixed;border-radius:16px;pointer-events:none;box-shadow:0 0 0 200vmax rgba(6,8,14,0);
+    transition:left .5s var(--te),top .5s var(--te),width .5s var(--te),height .5s var(--te),box-shadow .35s ease;}
+  .t-tour.on .t-tour-hole{box-shadow:0 0 0 200vmax rgba(4,6,12,.74);}
+  .t-tour-hole::after{content:"";position:absolute;inset:-3px;border-radius:19px;border:2px solid var(--acc);opacity:0;transition:opacity .3s;}
+  .t-tour-hole.lit::after{opacity:1;animation:tourRing 2s ease-out .5s infinite;}
+  .t-tour-hole.key::after{border-width:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent),0 0 28px var(--acc);}
+  .t-tour-card{position:fixed;left:0;top:0;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;
+    background:var(--raise);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -16px rgba(0,0,0,.6);
+    overflow-x:hidden;opacity:0;scale:.96;transition:transform .5s var(--te),opacity .3s ease,scale .35s var(--te);}
+  .t-tour-card.still{transition:opacity .3s ease,scale .35s var(--te);}
+  .t-tour.on .t-tour-card{opacity:1;scale:1;}
+  .t-tour-card.mid{width:min(440px,calc(100vw - 24px));}
+  .t-tour-prog{height:3px;background:var(--line);}
+  .t-tour-prog i{display:block;height:100%;width:var(--p);background:var(--acc);transition:width .5s var(--te);}
+  .t-tour-body{padding:20px 22px 18px;animation:tourIn .4s var(--te) both;}
+  .t-tour-body h2{margin:14px 0 6px;font-size:calc(var(--fs)*1.2);line-height:1.3;}
+  .t-tour-top{display:flex;align-items:center;gap:10px;}
+  .t-tour-n{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
+  .t-tour-key{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--acc);color:var(--on-acc);}
+  .t-tour-back{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px dashed var(--line);}
+  .t-tour-back p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5;}
+  .t-tour-mock{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:19px;background:var(--acc);color:var(--on-acc);font-weight:600;font-size:14px;
+    box-shadow:0 8px 20px -8px var(--acc);}
+  .t-tour-mock svg{width:16px;height:16px;}
+  .t-tour .t-tour-f{margin-top:20px;}
+  @keyframes tourIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+  @keyframes tourRing{0%{transform:scale(1);opacity:1}70%{transform:scale(1.08);opacity:0}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){
+    .t-tour-hole,.t-tour-card,.t-tour-prog i{transition:none;}
+    .t-tour-body,.t-tour-hole.lit::after{animation:none;}
+  }
   .t-tour-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc-text);}
   .t-tour-ic svg{width:24px;height:24px;}
   .t-tour-b{margin:0;line-height:1.55;color:var(--muted);}
   .t-tour-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap;}
-  .t-tour-dots{display:flex;gap:6px;}
-  .t-tour-dots i{width:7px;height:7px;border-radius:999px;background:var(--faint);transition:width .25s,background .25s;}
-  .t-tour-dots i.on{width:20px;background:var(--acc);}
   .t-tour-btns{display:flex;gap:8px;margin-left:auto;}
   .t-rep-l{display:block;font-weight:600;margin-bottom:6px;}
   .t-rep-what{height:auto;padding:10px 12px;resize:vertical;min-height:96px;font:inherit;color:inherit;}
@@ -6108,6 +6166,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.16.0', items: [{
+      en: 'A new guided tour: it lights up each button in turn and explains what it does, including how to open the original Moodle and how to come back. Play it any time from Settings → Tour.',
+      ka: 'ახალი გაცნობა: რიგრიგობით ანათებს თითოეულ ღილაკს და ხსნის, რას აკეთებს, მათ შორის როგორ გახსნა ორიგინალი Moodle და როგორ დაბრუნდე. ნებისმიერ დროს ნახავ: პარამეტრები → გაცნობა.',
+      fr: 'Une nouvelle visite guidée : elle éclaire chaque bouton tour à tour et explique son rôle, y compris comment ouvrir le Moodle d’origine et revenir. Relancez-la quand vous voulez : Réglages → Visite.',
+      ru: 'Новая экскурсия: по очереди подсвечивает каждую кнопку и объясняет, что она делает, в том числе как открыть исходный Moodle и как вернуться. Запустить её можно в любой момент: Настройки → Знакомство.' }] },
     { v: '0.15.1', items: [{
       en: 'Lively on phones: the tab bar no longer bounces when you tap, and the highlight slides smoothly to the new tab in both directions.',
       ka: '„ცოცხალი“ ტელეფონზე: ქვედა პანელი დაჭერისას აღარ ხტუნავს, მონიშვნა კი ახალ ჩანართზე ორივე მიმართულებით რბილად გადაცურავს.',
@@ -6235,7 +6298,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     };
   }
   function whatsNew(since) {
-    if (document.querySelector('.t-wn-wrap')) return;
+    if (document.querySelector('.t-wn-wrap, .t-tour')) return;
     const cur = scriptVersion();
     const list = CHANGES.filter((c) => cmpVer(c.v, cur) <= 0 && (!since || cmpVer(c.v, since) > 0));
     const fresh = since ? list : list.slice(0, 1);
@@ -6283,31 +6346,159 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
 
   /* ------------------------------------------------------------------ *
-   * First-run tour: three short cards, once per install (Settings → Tour)
+   * Guided tour: a spotlight walks over the real buttons, a card explains each one.
+   * Runs once per install; Settings → Tour plays it again.
    * ------------------------------------------------------------------ */
   function tour() {
-    if (document.querySelector('.t-wn-wrap')) return;
-    const steps = [['home', 'tourT1', 'tourB1'], ['search', 'tourT2', 'tourB2'], ['settings', 'tourT3', 'tourB3']];
-    let i = 0;
-    const { box, close } = dialogShell('t-tour-h', () => store.set('tourDone', true));
-    const draw = () => {
-      const [ic, title, body] = steps[i];
-      const last = i === steps.length - 1;
-      const next = h('button', { class: 't-btn primary', onclick: () => { if (last) close(); else { i++; draw(); } } }, last ? t('tourDone') : t('tourNext'));
-      box.replaceChildren(
-        h('div', { class: 't-tour-ic' }, icon(ic)),
-        h('h2', { id: 't-tour-h' }, t(title)),
-        h('p', { class: 't-tour-b' }, t(body === 'tourB1' && !isLively() ? 'tourB1m' : body)),
-        h('div', { class: 't-tour-f' },
-          h('div', { class: 't-tour-dots', 'aria-label': t('tourStep', { a: i + 1, b: steps.length }) },
-            steps.map((_, k) => h('i', { class: k === i ? 'on' : null }))),
-          h('div', { class: 't-tour-btns' },
-            i ? h('button', { class: 't-btn ghost', onclick: () => { i--; draw(); } }, t('tourBack'))
-              : h('button', { class: 't-btn ghost', onclick: close }, t('tourSkip')),
-            next)));
-      box.classList.remove('t-tour-in'); void box.offsetWidth; box.classList.add('t-tour-in');
-      next.focus();
+    if (document.querySelector('.t-wn-wrap, .t-tour')) return;
+    const narrow = () => matchMedia('(max-width:760px)').matches;
+    const startHash = location.hash;
+    let moved = false;
+    const navEl = (href) => (narrow()
+      ? document.querySelector('.t-tabbar a[href="' + href + '"]')
+      : document.querySelector('.t-rail .t-nav[href="' + href + '"]'));
+    const n = navItems();
+    const inTab = new Set(tabKeys());
+    const toolList = n.tools.filter(([k]) => k !== 'settings').map((x) => x[3]).join(', ');
+    const moreList = [...n.main, ...n.tools].filter(([k]) => !inTab.has(k)).map((x) => x[3]).join(', ');
+    // Steps: what to light up (a function returning elements), and when it applies
+    const steps = [
+      { ic: 'sparkle', title: t('tourHi'), body: t('tourHiB'), first: true },
+      { ic: 'home', title: t('home'), body: t(isLively() ? 'tourHomeBl' : 'tourHomeB'), at: () => [navEl('#/')] },
+      { ic: 'courses', title: t('courses'), body: t('tourCoursesB'), at: () => [navEl('#/courses')] },
+      feat('tasks') && { ic: 'tasks', title: t('tasks'), body: t('tourTasksB'), at: () => [navEl('#/tasks')] },
+      { ic: 'inbox', title: t('inbox'), body: t('tourInboxB'), at: () => [navEl('#/inbox')] },
+      { ic: 'search', title: t('search'), body: t('tourSearchB'), wide: true, at: () => [navEl('#/search')] },
+      { ic: 'grid', title: t('tourToolsT'), body: t('tourToolsB', { list: toolList }), wide: true,
+        at: () => n.tools.filter(([k]) => k !== 'settings').map(([, href]) => navEl(href)) },
+      { ic: 'menu', title: t('more'), body: t('tourMoreB', { list: moreList }), slim: true, at: () => [document.querySelector('.t-tabbar a[href="#/more"]')] },
+      { ic: 'external', title: t('tourMoodleT'), body: t('tourMoodleB'), key: true, page: () => (narrow() ? '#/more' : null),
+        at: () => [narrow() ? document.querySelector('.t-moretile[href*="classic=1"]') : document.querySelector('.t-rail-foot a[href*="classic=1"]')] },
+      { ic: 'settings', title: t('settings'), body: t('tourSettingsB'), page: () => (narrow() ? '#/more' : null),
+        at: () => [narrow() ? document.querySelector('.t-moretile[href="#/settings"]') : navEl('#/settings')] },
+      { ic: 'check', title: t('tourByeT'), body: t('tourByeB'), last: true },
+    ].filter((x) => x && !(x.wide && narrow()) && !(x.slim && !narrow()));
+
+    let i = 0, alive = true, drawN = 0;
+    const hole = h('div', { class: 't-tour-hole' });
+    const card = h('div', { class: 't-tour-card still', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 't-tour-h', 'aria-describedby': 't-tour-d' });
+    const say = h('div', { class: 't-sr', 'aria-live': 'polite' });
+    const wrap = h('div', { class: 't-tour' }, h('div', { class: 't-tour-block' }), hole, card, say);
+    document.getElementById('tsu').appendChild(wrap);
+    const release = holdFocus(wrap);
+    requestAnimationFrame(() => wrap.classList.add('on'));
+    setTimeout(() => wrap.classList.add('on'), 50);
+
+    const close = () => {
+      if (!alive) return;
+      alive = false;
+      store.set('tourDone', true);
+      document.removeEventListener('keydown', onKey);
+      removeEventListener('resize', onResize);
+      wrap.classList.remove('on');
+      setTimeout(() => wrap.remove(), 250);
+      release();
+      if (moved && location.hash !== startHash) location.hash = startHash;
+      // If the button that opened the tour was redrawn, give focus to the page instead of nowhere
+      setTimeout(() => {
+        const a = document.activeElement;
+        if (a && a !== document.body && a.getClientRects().length && !a.closest('.t-rail, .t-tabbar')) return;
+        const m = document.querySelector('#tsu-main h1') || document.getElementById('tsu-main');
+        if (m) { m.tabIndex = -1; m.focus({ preventScroll: true }); }
+      }, 400);
     };
+    const go = (d) => { const k = i + d; if (k < 0) return; if (k >= steps.length) { close(); return; } i = k; draw(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    };
+    document.addEventListener('keydown', onKey);
+    let rz = 0;
+    const onResize = () => { clearTimeout(rz); rz = setTimeout(() => alive && place(), 120); };
+    addEventListener('resize', onResize);
+
+    // Wait for an element to appear (after a page change), up to about two seconds
+    const waitFor = (fn) => new Promise((res) => {
+      let tries = 0;
+      const tick = () => {
+        const els = (fn() || []).filter((el) => el && el.isConnected && el.getClientRects().length);
+        if (els.length || tries++ > 40) res(els); else setTimeout(tick, 50);
+      };
+      tick();
+    });
+    let lit = [];
+    const rectOf = (els) => {
+      const rs = els.map((el) => el.getBoundingClientRect());
+      const l = Math.min(...rs.map((r) => r.left)), tp = Math.min(...rs.map((r) => r.top));
+      const r = Math.max(...rs.map((x) => x.right)), bt = Math.max(...rs.map((x) => x.bottom));
+      const pad = 6;
+      return { left: l - pad, top: tp - pad, width: r - l + pad * 2, height: bt - tp + pad * 2 };
+    };
+    // Put the spotlight on the target and the card next to it, inside the screen
+    function place() {
+      const vw = innerWidth, vh = innerHeight, m = 12, gap = 16;
+      const cw = card.offsetWidth, ch = card.offsetHeight;
+      let x, y;
+      if (lit.length) {
+        const r = rectOf(lit);
+        Object.assign(hole.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+        hole.classList.add('lit');
+        if (narrow()) {
+          x = Math.min(Math.max(m, r.left + r.width / 2 - cw / 2), vw - cw - m);
+          y = r.top - ch - gap >= m ? r.top - ch - gap : Math.min(r.top + r.height + gap, vh - ch - m);
+        } else {
+          x = r.left + r.width + gap + cw <= vw - m ? r.left + r.width + gap : Math.max(m, r.left - gap - cw);
+          y = Math.min(Math.max(m, r.top + r.height / 2 - ch / 2), vh - ch - m);
+        }
+      } else {
+        Object.assign(hole.style, { left: vw / 2 + 'px', top: vh / 2 + 'px', width: '0px', height: '0px' });
+        hole.classList.remove('lit');
+        x = (vw - cw) / 2; y = (vh - ch) / 2;
+      }
+      card.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(Math.max(m, y)) + 'px)';
+    }
+
+    async function draw() {
+      const my = ++drawN;
+      const st = steps[i];
+      const want = st.page && st.page();
+      if (want && location.hash !== want) { moved = true; location.hash = want; }
+      else if (!want && moved && location.hash !== startHash) location.hash = startHash;
+      let els = st.at ? await waitFor(st.at) : [];
+      if (!alive || my !== drawN) return;
+      if (els.length) {
+        els[0].scrollIntoView({ block: 'nearest' });
+        els = els.filter((el) => el.isConnected);
+      }
+      lit = els;
+      hole.classList.toggle('key', !!st.key);
+      const next = h('button', { class: 't-btn primary', onclick: () => go(1) }, st.first ? t('tourStart') : st.last ? t('tourDone') : t('tourNext'));
+      const pct = Math.round(i / (steps.length - 1) * 100);
+      card.replaceChildren(
+        h('div', { class: 't-tour-prog', 'aria-hidden': 'true' }, h('i', { vars: { '--p': pct + '%' } })),
+        h('div', { class: 't-tour-body' },
+          h('div', { class: 't-tour-top' },
+            h('div', { class: 't-tour-ic' }, icon(st.ic)),
+            st.key ? h('span', { class: 't-tour-key' }, t('tourImportant')) : null,
+            h('span', { class: 't-tour-n' }, t('tourStep', { a: i + 1, b: steps.length }))),
+          h('h2', { id: 't-tour-h' }, st.title),
+          h('p', { class: 't-tour-b', id: 't-tour-d' }, st.body),
+          st.key ? h('div', { class: 't-tour-back' },
+            h('p', null, t('tourMoodleBack')),
+            h('span', { class: 't-tour-mock', 'aria-hidden': 'true' }, icon('sparkle'), t('backToNew'))) : null,
+          h('div', { class: 't-tour-f' },
+            st.first || st.last ? h('span') : h('button', { class: 't-btn ghost', onclick: () => go(-1) }, t('tourBack')),
+            h('div', { class: 't-tour-btns' },
+              st.last ? null : h('button', { class: 't-btn ghost', onclick: close }, t('tourSkip')),
+              next))));
+      card.classList.toggle('mid', !lit.length);
+      place();
+      // The first card appears in place; after that the card glides between spots
+      if (card.classList.contains('still')) setTimeout(() => card.classList.remove('still'), 80);
+      say.textContent = st.title + '. ' + st.body;
+      next.focus({ preventScroll: true });
+    }
     draw();
   }
 
