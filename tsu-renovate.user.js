@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.15.0
+// @version      0.15.1
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -873,8 +873,8 @@
   #tsu.lv .t-nav:hover svg{transform:translateX(2px);}
   #tsu.lv .t-rail-ind{position:absolute;left:12px;right:12px;top:0;border-radius:12px;background:var(--raise);opacity:0;pointer-events:none;
     box-shadow:inset 3px 0 0 var(--acc),0 8px 20px -12px rgba(0,0,0,.6);}
-  #tsu.lv .t-rail-ind.go{transition:transform .45s var(--spring),height .3s var(--ease);}
-  #tsu.lv .t-count{animation:lvPop .5s var(--spring);}
+  #tsu.lv .t-rail-ind.go{transition:transform .32s var(--ease),height .3s var(--ease);}
+  #tsu.lv .t-main .t-count{animation:lvPop .5s var(--spring);}
 
   /* Buttons */
   #tsu.lv .t-btn{border-radius:12px;transition:transform .15s var(--ease),border-color .2s,background .2s,box-shadow .2s;}
@@ -987,10 +987,9 @@
       background:color-mix(in srgb,var(--raise) 82%,transparent);backdrop-filter:blur(18px);box-shadow:0 16px 40px -12px rgba(0,0,0,.6);}
     #tsu.lv .t-tabbar a{z-index:1;border-radius:18px;transition:color .25s;}
     #tsu.lv .t-tabbar a[aria-current="page"]{color:var(--on-acc);}
-    #tsu.lv .t-tabbar a[aria-current="page"] svg{animation:lvPop .45s var(--spring);}
     #tsu.lv .t-tabbar .t-tab-ind{display:block;position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:18px;background:var(--acc);opacity:0;
       transform:translateX(calc(var(--ti,0) * 100%));box-shadow:0 6px 18px -6px var(--acc);}
-    #tsu.lv .t-tabbar .t-tab-ind.go{transition:transform .45s var(--spring);}
+    #tsu.lv .t-tabbar .t-tab-ind.go{transition:transform .32s var(--ease);}
     #tsu.lv .t-tabbar .t-count{box-shadow:0 0 0 2px var(--raise);}
     #tsu.lv .t-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:22px 20px;margin-bottom:28px;}
     #tsu.lv .t-hero-title{font-size:calc(var(--fs)*1.4);}
@@ -2273,8 +2272,8 @@
   function refreshChromeNow() {
     const r = route();
     recount();
-    const newRail = buildRail(r); rail.replaceWith(newRail); rail = newRail;
-    const newTab = buildTabbar(r); tabbar.replaceWith(newTab); tabbar = newTab;
+    rail = swapNav(rail, buildRail(r), '.t-rail-ind');
+    tabbar = swapNav(tabbar, buildTabbar(r), '.t-tab-ind');
     if (isLively()) placeIndicators();
     const oldChip = app && app.querySelector(':scope > .t-schip-float');
     if (oldChip) oldChip.remove();
@@ -2285,13 +2284,33 @@
     document.querySelectorAll('#tsu-main .t-hstats').forEach((el) => el.replaceWith(heroStats()));
   }
 
+  // The sidebar and tab bar are redrawn whenever a count changes, often while the pill is still
+  // sliding. Keep the same bar and pill and swap only the links, so the slide carries on.
+  function swapNav(oldEl, newEl, indSel) {
+    const ind = oldEl.querySelector(':scope > ' + indSel);
+    if (!ind || !isLively()) { oldEl.replaceWith(newEl); return newEl; }
+    [...oldEl.childNodes].forEach((n) => { if (n !== ind) n.remove(); });
+    [...oldEl.attributes].forEach((a) => { if (!newEl.hasAttribute(a.name)) oldEl.removeAttribute(a.name); });
+    [...newEl.attributes].forEach((a) => oldEl.setAttribute(a.name, a.value));
+    oldEl.append(...newEl.childNodes);
+    return oldEl;
+  }
+
   // Lively: a pill that slides to the active item in the sidebar and tab bar
   let lastRailY = null, lastTab = null;
   function placeIndicators() {
     const act = rail.querySelector('.t-nav[aria-current="page"]');
-    const ind = h('span', { class: 't-rail-ind', 'aria-hidden': 'true' });
-    rail.prepend(ind);
-    if (act) {
+    const oldInd = rail.querySelector(':scope > .t-rail-ind');
+    if (oldInd && act) {
+      oldInd.classList.add('go');
+      oldInd.style.height = act.offsetHeight + 'px';
+      oldInd.style.transform = 'translateY(' + act.offsetTop + 'px)';
+      oldInd.style.opacity = '1';
+      lastRailY = act.offsetTop;
+    } else if (oldInd) oldInd.style.opacity = '0';
+    const ind = oldInd || h('span', { class: 't-rail-ind', 'aria-hidden': 'true' });
+    if (!oldInd) rail.prepend(ind);
+    if (act && !oldInd) {
       const y = act.offsetTop, hgt = act.offsetHeight;
       ind.style.height = hgt + 'px';
       ind.style.transform = 'translateY(' + (lastRailY == null ? y : lastRailY) + 'px)';
@@ -2301,6 +2320,12 @@
     }
     const tabs = [...tabbar.querySelectorAll('a')];
     const idx = tabs.findIndex((a) => a.getAttribute('aria-current') === 'page');
+    const oldT = tabbar.querySelector(':scope > .t-tab-ind');
+    if (oldT) {
+      if (idx >= 0) { oldT.classList.add('go'); oldT.style.setProperty('--ti', idx); oldT.style.opacity = '1'; lastTab = idx; }
+      else oldT.style.opacity = '0';
+      return;
+    }
     const tind = h('span', { class: 't-tab-ind', 'aria-hidden': 'true' });
     tabbar.prepend(tind);
     if (idx >= 0) {
@@ -6083,6 +6108,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.15.1', items: [{
+      en: 'Lively on phones: the tab bar no longer bounces when you tap, and the highlight slides smoothly to the new tab in both directions.',
+      ka: '„ცოცხალი“ ტელეფონზე: ქვედა პანელი დაჭერისას აღარ ხტუნავს, მონიშვნა კი ახალ ჩანართზე ორივე მიმართულებით რბილად გადაცურავს.',
+      fr: 'Vivant sur téléphone : la barre d’onglets ne rebondit plus quand vous touchez, et la surbrillance glisse en douceur vers le nouvel onglet dans les deux sens.',
+      ru: '«Живой» на телефоне: панель вкладок больше не подпрыгивает при нажатии, а подсветка плавно переезжает на новую вкладку в обе стороны.' }] },
     { v: '0.15.0', items: [{
       en: 'Search finds and highlights words with or without accents, file text from PDFs keeps its spaces, and text files saved on Windows open correctly.',
       ka: 'ძიება სიტყვებს აქცენტებით და მათ გარეშეც პოულობს და მონიშნავს, PDF-ების ტექსტში გამოტოვებები აღარ იკარგება და Windows-ზე შენახული ტექსტური ფაილები სწორად იხსნება.',
