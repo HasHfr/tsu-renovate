@@ -68,6 +68,13 @@ CATALOG = find(lambda f: f.startswith('ყველა კურსი') and f.e
 def page(name):
     html = open(os.path.join(PAGES, name), encoding='utf8').read()
     html = re.sub(r'<script[^>]+src=[^>]*>\s*</script>', '', html)
+    # Anything the saved page would load (styles, fonts, images, frames) comes from this
+    # server instead of the real site. Plain links stay as they are; nothing follows them.
+    real = r'https?://(?:www\.)?(?:e-learning\.)?tsu\.ge'
+    html = re.sub(r'(\b(?:src|srcset|data|poster|background)=["\']?)' + real, r'\1', html, flags=re.I)
+    html = re.sub(r'(<link\b[^>]*\bhref=["\']?)' + real, r'\1', html, flags=re.I)
+    html = re.sub(r'(url\(\s*["\']?)' + real, r'\1', html, flags=re.I)
+    html = re.sub(r'(@import\s+["\'])' + real, r'\1', html, flags=re.I)
     inj = ('<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>'
            '<script src="/__shim.js"></script><script src="/__user.js"></script>')
     if DEMO:
@@ -203,6 +210,11 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(b)))
         self.send_header('Cache-Control', 'no-store')
+        if ctype.startswith('text/html'):
+            # Second guard: the browser refuses to contact anything but this server and the
+            # script's own libraries, so a test can never reach the real site
+            self.send_header('Content-Security-Policy', "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: "
+                             'https://cdn.jsdelivr.net https://cdn.sheetjs.com https://fonts.googleapis.com https://fonts.gstatic.com')
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()

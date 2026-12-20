@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.14.1
+// @version      0.15.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -281,7 +281,7 @@
       link: 'Ссылка', page: 'Страница', forum: 'Форум', assign: 'Задание', quiz: 'Тест', workshop: 'Семинар', folder: 'Папка', file: 'Файл',
       checking: 'Проверка новых материалов…', justNow: 'только что', emptyCourse: 'В этом курсе пока нет материалов.',
       logout: 'Выйти', profile: 'Профиль', due: 'Срок: {t}', noSections: 'В этом разделе ничего нет.',
-      shortcuts: 'Нажмите /, чтобы искать откуда угодно.', save: 'Сохранить', university: 'Университет', uniSub: 'Информация с главной страницы сайта.', categories: 'Категории курсов', siteMore: 'Другое с главной страницы', video: 'Видео', catalog: 'Каталог', catalogSub: 'Все факультеты и курсы в одном месте. Категории открываются прямо здесь, без переходов.', catSearchPh: 'Найти категорию или курс', savedCats: 'Сохранённые категории', saveCat: 'Сохранить категорию', unsaveCat: 'Убрать из сохранённых', enrolled: 'Вы записаны', teachers: 'Преподаватели', noCoursesInCat: 'В этой категории нет курсов напрямую.', matchCats: 'Категории', matchCourses: 'Курсы', searchingAll: 'Поиск по всем курсам…', pressEnter: 'Нажмите Enter, чтобы искать по всем курсам сайта.', browseAll: 'Все курсы сайта', collapseAll: 'Свернуть всё', noCatMatch: 'Категории не найдены.', noCourseMatch: 'Курсы не найдены.', catEmptyTree: 'Не удалось прочитать список категорий.', style: 'Стиль', minimal: 'Минимальный', lively: 'Живой', minimalHint: 'Спокойный, плоский и быстрый.', livelyHint: 'Движение, глубина и живой отсчёт до ближайшего срока.', upNext: 'Далее', open: 'Открыть', thisWeek: 'Эта неделя', openedOf: 'Вы открыли {a} из {b} материалов', overdueN: 'просрочено: {n}', jumpTo: 'Разделы', itemsN: 'материалов: {n}', allClear: 'Неделя свободна',
+      shortcuts: 'Нажмите /, чтобы искать откуда угодно.', save: 'Сохранить', university: 'Университет', uniSub: 'Информация с главной страницы сайта.', categories: 'Категории курсов', siteMore: 'Другое с главной страницы', video: 'Видео', catalog: 'Каталог', catalogSub: 'Все факультеты и курсы в одном месте. Категории открываются прямо здесь, без переходов.', catSearchPh: 'Найти категорию или курс', savedCats: 'Сохранённые категории', saveCat: 'Сохранить категорию', unsaveCat: 'Убрать из сохранённых', enrolled: 'Вы записаны', teachers: 'Преподаватели', noCoursesInCat: 'В этой категории нет курсов напрямую.', matchCats: 'Категории', matchCourses: 'Курсы', searchingAll: 'Поиск по всем курсам…', pressEnter: 'Нажмите Enter, чтобы искать по всем курсам сайта.', browseAll: 'Все курсы сайта', collapseAll: 'Свернуть всё', noCatMatch: 'Категории не найдены.', noCourseMatch: 'Курсы не найдены.', catEmptyTree: 'Не удалось прочитать список категорий.', style: 'Стиль', minimal: 'Минимальный', lively: 'Живой', minimalHint: 'Спокойный, плоский и быстрый.', livelyHint: 'Движение, глубина и живой отсчёт до ближайшего срока.', upNext: 'Далее', open: 'Открыть', thisWeek: 'Эта неделя', openedOf: 'Открыто материалов: {a} из {b}', overdueN: 'просрочено: {n}', jumpTo: 'Разделы', itemsN: 'материалов: {n}', allClear: 'Неделя свободна',
     },
   };
   // Strings for the study, tasks, notes, chat, and grades features
@@ -289,7 +289,7 @@
     en: {
       version: 'Version', wnOpen: 'What’s new', wnTitle: 'What’s new in {v}', wnThanks: 'Thank you for using my script! I hope it makes e-learning a little easier.', wnOk: 'Got it', wnEarlier: 'Earlier updates',
       packBtn: 'Offline copy', packTitle: 'Save an offline copy of this course', packWhat: 'One file with this course’s sections, your notes, exercise checklists and every file. It opens in Firefox with no internet, on a laptop or a phone.', packSize: 'It is about as big as the course files together. Use Wi-Fi on a phone.', packGo: 'Save offline copy', packListing: 'Collecting course files…', packReading: 'Saving files: {a} of {b}', packBuilding: 'Putting the offline copy together…', packDone: 'Offline copy saved. Open it from your downloads, no internet needed.', packSome: 'Offline copy saved without {n} files that couldn’t be downloaded.', packFail: 'Couldn’t make the offline copy. Check that you’re still logged in, then try again.', packLast: 'Last saved {t}.', packNew: '{n} new files since then', packAndroid: 'On Android, open it from Firefox’s Downloads list.', offTitle: 'Offline copy', offSaved: 'Saved {d}', offFilter: 'Filter materials', offNotes: 'Your notes', offOnline: 'Needs internet', offOpen: 'Open', offSave: 'Save to device', offBack: 'Back', offNoView: 'This file can’t be shown here. Save it to your device to open it with another app.', offTooBig: 'Too large to include. Open it online.', offMissing: 'Couldn’t be downloaded when this copy was made.', offPage: '{a} / {b}', offLoading: 'Opening…', offTicks: 'Ticks you make here stay in this copy only.', offEmpty: 'Nothing matches.', offFiles: '{n} files',
-      fFiles: 'Search inside files', fsPartial: '{n} files searchable so far', fsContinue: 'Continue reading', fsTitle: 'Inside files', fsIntro: 'Search the text of the PDFs, slides and Word files in your courses. Each file is downloaded once and its text stays on this device.', fsStart: 'Read course files', fsUpdate: 'Check for new files', fsStatus: '{n} files searchable, updated {t}', fsSkipped: '{n} have no text to read (scanned or old formats)', fsListing: 'Looking for files in your courses…', fsRunning: 'Reading files: {a} of {b}', fsStop: 'Stop', fsStopped: 'Stopped. Everything read so far is searchable.', fsSlide: 'slide {n}', fsMorePages: '+{n} more', fsOpenAt: 'Open at page {n}', ckPdf: 'Reading text from PDFs',
+      fFiles: 'Search inside files', fsStore: '{n} files read, {mb} MB on this device', fsClearBtn: 'Clear', fsCleared: 'File text cleared', fsPartial: '{n} files searchable so far', fsContinue: 'Continue reading', fsTitle: 'Inside files', fsIntro: 'Search the text of the PDFs, slides and Word files in your courses. Each file is downloaded once and its text stays on this device.', fsStart: 'Read course files', fsUpdate: 'Check for new files', fsStatus: '{n} files searchable, updated {t}', fsSkipped: '{n} have no text to read (scanned or old formats)', fsListing: 'Looking for files in your courses…', fsRunning: 'Reading files: {a} of {b}', fsStop: 'Stop', fsStopped: 'Stopped. Everything read so far is searchable.', fsSlide: 'slide {n}', fsMorePages: '+{n} more', fsOpenAt: 'Open at page {n}', fsOpenSlide: 'Open at slide {n}', ckPdf: 'Reading text from PDFs',
       oldFormat: 'Older .{ext} files can’t be shown in the browser. Download it to open it.', pptNote: 'A simplified view: text, pictures and tables in place, without animations or exact fonts.', sheetMore: 'Showing the first {n} rows. Download the file to see the rest.', sheetEmpty: 'This sheet is empty.', slideN: 'Slide {n}',
       ckAfter: 'Skipped because “{name}” didn’t pass',
       ckTitle: 'Self-check', ckSub: 'Tests every part of the dashboard against the live site, using the same code the app uses.', ckOpen: 'Run self-check', ckHint: 'Run this when something looks wrong, or after the university updates the site.', ckRunAgain: 'Run again', ckCopy: 'Copy report', ckCopied: 'Report copied', ckRunning: 'Checking {a} of {b}…', ckSummary: '{p} working, {w} to look at, {f} broken, {s} not tested', ckPass: 'Works', ckWarn: 'Look at this', ckFail: 'Broken', ckSkip: 'Not tested', ckFound: '{n} found', ckNone: 'None in your courses, so it couldn’t be tested', ckEmpty: 'The page loaded, but nothing could be read from it', ckTimeout: 'No answer after {n} seconds', ckReportHint: 'The report lists results and page addresses only, no names or messages. Send it along with a description of what looks wrong.', ckSession: 'Signed-in session', ckCourses: 'Your course list', ckCourse: 'Reading a course page', ckDeadlines: 'Upcoming deadlines', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'Assignment status', ckQuiz: 'Quiz grade and dates', ckReview: 'Quiz attempt review', ckWorkshop: 'Workshop phase', ckFolder: 'Folder contents', ckForum: 'Course announcements', ckThread: 'Forum discussion', ckEx: 'Textbook exercises', ckFront: 'University front page', ckCatalog: 'Course catalog', ckZip: 'Zip downloads', ckOffice: 'Office previews', ckStorage: 'Saving your data',
@@ -308,7 +308,7 @@
       preview: 'Preview', close: 'Close', openTab: 'Open in new tab', previewFail: 'This file can’t be previewed here. Download it instead.',
       notesSub: 'All your notes in one place.', exportNotes: 'Export as Markdown', edit: 'Edit', done: 'Done', itemNote: 'Note for this file', notesEmpty: 'No notes yet. Open a course and press Notes, or add a note to any file.',
       notesHint: 'Formatting: # heading, **bold**, *italic*, - list, - [ ] checklist', courseNotes: 'Course notes',
-      typeMessage: 'Write a message', send: 'Send', sendFail: 'Couldn’t send. Try again.', back: 'Back', mainNav: 'Main menu', thread: 'Thread', replyMoodle: 'Reply in Moodle',
+      typeMessage: 'Write a message', send: 'Send', sendFail: 'Couldn’t send. Try again.', back: 'Back', gradeBad: 'Enter a score between 0 and the maximum, like 7.5 out of 10.', swIris: 'Iris', swSage: 'Sage', swAmber: 'Amber', swRose: 'Rose', swSky: 'Sky', swLilac: 'Lilac', swCoral: 'Coral', swOlive: 'Olive', mainNav: 'Main menu', thread: 'Thread', replyMoodle: 'Reply in Moodle',
       studySub: 'A focus timer and the time you spend on each course.', start: 'Start', stop: 'Stop', noLimit: 'No limit', minN: '{n} min',
       studying: 'Studying {c}', general: 'General', sessions: 'Recent sessions', noStudy: 'No study sessions yet. Pick a course and start the timer.',
       focusDone: 'Session finished: {t} of {c}', studiedWeek: 'Studied {t} this week', weekTotal: 'This week',
@@ -320,7 +320,7 @@
     ka: {
       version: 'ვერსია', wnOpen: 'რა არის ახალი', wnTitle: 'რა არის ახალი: {v}', wnThanks: 'მადლობა, რომ ჩემს კოდს იყენებ! იმედია, e-learning-ს ცოტათი გაგიმარტივებს.', wnOk: 'გასაგებია', wnEarlier: 'წინა განახლებები',
       packBtn: 'ოფლაინ ასლი', packTitle: 'ამ კურსის ოფლაინ ასლის შენახვა', packWhat: 'ერთი ფაილი ამ კურსის განყოფილებებით, შენი ჩანაწერებით, სავარჯიშოების სიებით და ყველა ფაილით. იხსნება Firefox-ში ინტერნეტის გარეშე, ლეპტოპზეც და ტელეფონზეც.', packSize: 'დაახლოებით იმხელაა, რამხელაც კურსის ფაილები ერთად. ტელეფონზე Wi-Fi გამოიყენე.', packGo: 'ოფლაინ ასლის შენახვა', packListing: 'ვაგროვებ კურსის ფაილებს…', packReading: 'ფაილების შენახვა: {a} / {b}', packBuilding: 'ვაწყობ ოფლაინ ასლს…', packDone: 'ოფლაინ ასლი შენახულია. გახსენი ჩამოტვირთვებიდან, ინტერნეტი არ დაგჭირდება.', packSome: 'ოფლაინ ასლი შენახულია {n} ფაილის გარეშე, რომლებიც ვერ ჩამოიტვირთა.', packFail: 'ოფლაინ ასლი ვერ შეიქმნა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', packLast: 'ბოლოს შენახულია {t}.', packNew: 'მას შემდეგ {n} ახალი ფაილი', packAndroid: 'Android-ზე გახსენი Firefox-ის ჩამოტვირთვების სიიდან.', offTitle: 'ოფლაინ ასლი', offSaved: 'შენახულია {d}', offFilter: 'მასალების გაფილტვრა', offNotes: 'შენი ჩანაწერები', offOnline: 'საჭიროებს ინტერნეტს', offOpen: 'გახსნა', offSave: 'მოწყობილობაზე შენახვა', offBack: 'უკან', offNoView: 'ეს ფაილი აქ ვერ გამოჩნდება. შეინახე მოწყობილობაზე და გახსენი სხვა აპით.', offTooBig: 'ძალიან დიდია ჩასართავად. გახსენი ონლაინ.', offMissing: 'ასლის შექმნისას ვერ ჩამოიტვირთა.', offPage: '{a} / {b}', offLoading: 'იხსნება…', offTicks: 'აქ მონიშნული მხოლოდ ამ ასლში რჩება.', offEmpty: 'ვერაფერი მოიძებნა.', offFiles: '{n} ფაილი',
-      fFiles: 'ფაილებში ძიება', fsPartial: 'ჯერჯერობით საძიებოა {n} ფაილი', fsContinue: 'კითხვის გაგრძელება', fsTitle: 'ფაილებში', fsIntro: 'მოძებნე ტექსტი შენი კურსების PDF-ებში, სლაიდებსა და Word ფაილებში. თითოეული ფაილი ერთხელ ჩამოიტვირთება და მისი ტექსტი ამ მოწყობილობაზე რჩება.', fsStart: 'კურსის ფაილების წაკითხვა', fsUpdate: 'ახალი ფაილების შემოწმება', fsStatus: 'საძიებოა {n} ფაილი, განახლდა {t}', fsSkipped: '{n} ფაილში წასაკითხი ტექსტი არ არის (დასკანერებული ან ძველი ფორმატი)', fsListing: 'ვეძებ ფაილებს შენს კურსებში…', fsRunning: 'ფაილების კითხვა: {a} / {b}', fsStop: 'შეჩერება', fsStopped: 'შეჩერდა. რაც უკვე წავიკითხე, საძიებოა.', fsSlide: 'სლაიდი {n}', fsMorePages: '+{n} სხვა', fsOpenAt: 'გახსნა {n} გვერდზე', ckPdf: 'PDF-დან ტექსტის წაკითხვა',
+      fFiles: 'ფაილებში ძიება', fsStore: 'წაკითხულია {n} ფაილი, ამ მოწყობილობაზე {mb} MB', fsClearBtn: 'გასუფთავება', fsCleared: 'ფაილების ტექსტი წაიშალა', fsPartial: 'ჯერჯერობით საძიებოა {n} ფაილი', fsContinue: 'კითხვის გაგრძელება', fsTitle: 'ფაილებში', fsIntro: 'მოძებნე ტექსტი შენი კურსების PDF-ებში, სლაიდებსა და Word ფაილებში. თითოეული ფაილი ერთხელ ჩამოიტვირთება და მისი ტექსტი ამ მოწყობილობაზე რჩება.', fsStart: 'კურსის ფაილების წაკითხვა', fsUpdate: 'ახალი ფაილების შემოწმება', fsStatus: 'საძიებოა {n} ფაილი, განახლდა {t}', fsSkipped: '{n} ფაილში წასაკითხი ტექსტი არ არის (დასკანერებული ან ძველი ფორმატი)', fsListing: 'ვეძებ ფაილებს შენს კურსებში…', fsRunning: 'ფაილების კითხვა: {a} / {b}', fsStop: 'შეჩერება', fsStopped: 'შეჩერდა. რაც უკვე წავიკითხე, საძიებოა.', fsSlide: 'სლაიდი {n}', fsMorePages: '+{n} სხვა', fsOpenAt: 'გახსნა {n} გვერდზე', fsOpenSlide: 'გახსნა {n} სლაიდზე', ckPdf: 'PDF-დან ტექსტის წაკითხვა',
       oldFormat: 'ძველი .{ext} ფაილები ბრაუზერში ვერ გამოჩნდება. გასახსნელად ჩამოტვირთე.', pptNote: 'გამარტივებული ხედი: ტექსტი, სურათები და ცხრილები თავის ადგილას, ანიმაციებისა და ზუსტი შრიფტების გარეშე.', sheetMore: 'ნაჩვენებია პირველი {n} სტრიქონი. დანარჩენის სანახავად ჩამოტვირთე ფაილი.', sheetEmpty: 'ეს ფურცელი ცარიელია.', slideN: 'სლაიდი {n}',
       ckAfter: 'გამოტოვდა, რადგან „{name}“ ვერ შემოწმდა',
       ckTitle: 'თვითშემოწმება', ckSub: 'ამოწმებს პანელის ყველა ნაწილს ცოცხალ საიტზე, იმავე კოდით, რასაც აპი იყენებს.', ckOpen: 'შემოწმების გაშვება', ckHint: 'გაუშვი, როცა რამე არასწორად ჩანს, ან როცა უნივერსიტეტი საიტს განაახლებს.', ckRunAgain: 'თავიდან გაშვება', ckCopy: 'ანგარიშის კოპირება', ckCopied: 'ანგარიში დაკოპირდა', ckRunning: 'მოწმდება {a} / {b}…', ckSummary: 'მუშაობს {p}, სანახავია {w}, გაფუჭებულია {f}, არ შემოწმდა {s}', ckPass: 'მუშაობს', ckWarn: 'ნახე', ckFail: 'გაფუჭებულია', ckSkip: 'არ შემოწმდა', ckFound: 'ნაპოვნია {n}', ckNone: 'შენს კურსებში არ არის, ამიტომ ვერ შემოწმდა', ckEmpty: 'გვერდი ჩაიტვირთა, მაგრამ მისგან ვერაფერი წავიკითხე', ckTimeout: '{n} წამში პასუხი არ მოვიდა', ckReportHint: 'ანგარიშში მხოლოდ შედეგები და გვერდების მისამართებია, სახელები და შეტყობინებები არა. გაგზავნე იმის აღწერასთან ერთად, რაც არასწორად ჩანს.', ckSession: 'შესული სესია', ckCourses: 'შენი კურსების სია', ckCourse: 'კურსის გვერდის წაკითხვა', ckDeadlines: 'მოახლოებული ვადები', ckNotif: 'შეტყობინებები', ckMsgs: 'მიმოწერა', ckAssign: 'დავალების სტატუსი', ckQuiz: 'ქვიზის შეფასება და თარიღები', ckReview: 'ქვიზის მცდელობის მიმოხილვა', ckWorkshop: 'ვორქშოპის ეტაპი', ckFolder: 'საქაღალდის შიგთავსი', ckForum: 'კურსის განცხადებები', ckThread: 'ფორუმის დისკუსია', ckEx: 'სახელმძღვანელოს სავარჯიშოები', ckFront: 'უნივერსიტეტის მთავარი გვერდი', ckCatalog: 'კურსების კატალოგი', ckZip: 'Zip ჩამოტვირთვა', ckOffice: 'Office ფაილების გადახედვა', ckStorage: 'მონაცემების შენახვა',
@@ -339,7 +339,7 @@
       preview: 'ნახვა', close: 'დახურვა', openTab: 'ახალ ჩანართში გახსნა', previewFail: 'ამ ფაილის აქ ნახვა შეუძლებელია. ჩამოტვირთე.',
       notesSub: 'ყველა ჩანაწერი ერთ ადგილას.', exportNotes: 'Markdown-ად ექსპორტი', edit: 'რედაქტირება', done: 'მზადაა', itemNote: 'ჩანაწერი ამ ფაილზე', notesEmpty: 'ჩანაწერები ჯერ არ გაქვს. გახსენი კურსი და დააჭირე „ჩანაწერებს“ ან დაამატე ჩანაწერი ფაილზე.',
       notesHint: 'ფორმატი: # სათაური, **მუქი**, *დახრილი*, - სია, - [ ] ჩამონათვალი', courseNotes: 'კურსის ჩანაწერები',
-      typeMessage: 'დაწერე შეტყობინება', send: 'გაგზავნა', sendFail: 'ვერ გაიგზავნა. სცადე თავიდან.', back: 'უკან', mainNav: 'მთავარი მენიუ', thread: 'თემა', replyMoodle: 'პასუხი Moodle-ში',
+      typeMessage: 'დაწერე შეტყობინება', send: 'გაგზავნა', sendFail: 'ვერ გაიგზავნა. სცადე თავიდან.', back: 'უკან', gradeBad: 'შეიყვანე ქულა 0-სა და მაქსიმუმს შორის, მაგალითად 7.5 10-დან.', swIris: 'ზამბახი', swSage: 'სალბი', swAmber: 'ქარვა', swRose: 'ვარდისფერი', swSky: 'ცისფერი', swLilac: 'იასამნისფერი', swCoral: 'მარჯანი', swOlive: 'ზეთისხილი', mainNav: 'მთავარი მენიუ', thread: 'თემა', replyMoodle: 'პასუხი Moodle-ში',
       studySub: 'ფოკუსის ტაიმერი და თითოეულ კურსზე დახარჯული დრო.', start: 'დაწყება', stop: 'შეჩერება', noLimit: 'ლიმიტის გარეშე', minN: '{n} წთ',
       studying: 'სწავლობ: {c}', general: 'ზოგადი', sessions: 'ბოლო სესიები', noStudy: 'სესიები ჯერ არ არის. აირჩიე კურსი და ჩართე ტაიმერი.',
       focusDone: 'სესია დასრულდა: {t}, {c}', studiedWeek: 'ამ კვირაში: {t}', weekTotal: 'ეს კვირა',
@@ -351,7 +351,7 @@
     fr: {
       version: 'Version', wnOpen: 'Nouveautés', wnTitle: 'Nouveautés de la {v}', wnThanks: 'Merci d’utiliser mon script ! J’espère qu’il vous simplifie un peu e-learning.', wnOk: 'Compris', wnEarlier: 'Mises à jour précédentes',
       packBtn: 'Copie hors ligne', packTitle: 'Enregistrer une copie hors ligne de ce cours', packWhat: 'Un seul fichier avec les sections du cours, vos notes, les listes d’exercices et tous les fichiers. Il s’ouvre dans Firefox sans internet, sur ordinateur ou téléphone.', packSize: 'Il pèse à peu près autant que les fichiers du cours réunis. Utilisez le Wi-Fi sur un téléphone.', packGo: 'Enregistrer la copie hors ligne', packListing: 'Récupération des fichiers du cours…', packReading: 'Enregistrement des fichiers : {a} sur {b}', packBuilding: 'Assemblage de la copie hors ligne…', packDone: 'Copie hors ligne enregistrée. Ouvrez-la depuis vos téléchargements, sans internet.', packSome: 'Copie hors ligne enregistrée sans {n} fichiers qui n’ont pas pu être téléchargés.', packFail: 'Impossible de créer la copie hors ligne. Vérifiez que vous êtes toujours connecté, puis réessayez.', packLast: 'Dernier enregistrement {t}.', packNew: '{n} nouveaux fichiers depuis', packAndroid: 'Sur Android, ouvrez-la depuis la liste des téléchargements de Firefox.', offTitle: 'Copie hors ligne', offSaved: 'Enregistrée le {d}', offFilter: 'Filtrer les supports', offNotes: 'Vos notes', offOnline: 'Nécessite internet', offOpen: 'Ouvrir', offSave: 'Enregistrer sur l’appareil', offBack: 'Retour', offNoView: 'Ce fichier ne peut pas s’afficher ici. Enregistrez-le sur l’appareil pour l’ouvrir avec une autre application.', offTooBig: 'Trop volumineux pour être inclus. Ouvrez-le en ligne.', offMissing: 'N’a pas pu être téléchargé lors de la création de cette copie.', offPage: '{a} / {b}', offLoading: 'Ouverture…', offTicks: 'Les cases cochées ici restent dans cette copie seulement.', offEmpty: 'Aucun résultat.', offFiles: '{n} fichiers',
-      fFiles: 'Recherche dans les fichiers', fsPartial: '{n} fichiers consultables pour l’instant', fsContinue: 'Continuer la lecture', fsTitle: 'Dans les fichiers', fsIntro: 'Cherchez dans le texte des PDF, diapositives et fichiers Word de vos cours. Chaque fichier est téléchargé une fois et son texte reste sur cet appareil.', fsStart: 'Lire les fichiers des cours', fsUpdate: 'Chercher de nouveaux fichiers', fsStatus: '{n} fichiers consultables, mis à jour {t}', fsSkipped: '{n} sans texte lisible (numérisés ou anciens formats)', fsListing: 'Recherche des fichiers dans vos cours…', fsRunning: 'Lecture des fichiers : {a} sur {b}', fsStop: 'Arrêter', fsStopped: 'Arrêté. Tout ce qui a été lu est consultable.', fsSlide: 'diapo {n}', fsMorePages: '+{n} autres', fsOpenAt: 'Ouvrir à la page {n}', ckPdf: 'Lecture du texte des PDF',
+      fFiles: 'Recherche dans les fichiers', fsStore: '{n} fichiers lus, {mb} Mo sur cet appareil', fsClearBtn: 'Effacer', fsCleared: 'Texte des fichiers effacé', fsPartial: '{n} fichiers consultables pour l’instant', fsContinue: 'Continuer la lecture', fsTitle: 'Dans les fichiers', fsIntro: 'Cherchez dans le texte des PDF, diapositives et fichiers Word de vos cours. Chaque fichier est téléchargé une fois et son texte reste sur cet appareil.', fsStart: 'Lire les fichiers des cours', fsUpdate: 'Chercher de nouveaux fichiers', fsStatus: '{n} fichiers consultables, mis à jour {t}', fsSkipped: '{n} sans texte lisible (numérisés ou anciens formats)', fsListing: 'Recherche des fichiers dans vos cours…', fsRunning: 'Lecture des fichiers : {a} sur {b}', fsStop: 'Arrêter', fsStopped: 'Arrêté. Tout ce qui a été lu est consultable.', fsSlide: 'diapo {n}', fsMorePages: '+{n} autres', fsOpenAt: 'Ouvrir à la page {n}', fsOpenSlide: 'Ouvrir à la diapositive {n}', ckPdf: 'Lecture du texte des PDF',
       oldFormat: 'Les anciens fichiers .{ext} ne peuvent pas s’afficher dans le navigateur. Téléchargez-le pour l’ouvrir.', pptNote: 'Vue simplifiée : texte, images et tableaux à leur place, sans animations ni polices exactes.', sheetMore: 'Affichage des {n} premières lignes. Téléchargez le fichier pour voir la suite.', sheetEmpty: 'Cette feuille est vide.', slideN: 'Diapositive {n}',
       ckAfter: 'Ignoré car « {name} » n’a pas réussi',
       ckTitle: 'Autodiagnostic', ckSub: 'Teste chaque partie du tableau de bord sur le site réel, avec le même code que l’application.', ckOpen: 'Lancer l’autodiagnostic', ckHint: 'À lancer quand quelque chose semble faux, ou après une mise à jour du site par l’université.', ckRunAgain: 'Relancer', ckCopy: 'Copier le rapport', ckCopied: 'Rapport copié', ckRunning: 'Vérification {a} sur {b}…', ckSummary: '{p} fonctionnent, {w} à vérifier, {f} en panne, {s} non testés', ckPass: 'Fonctionne', ckWarn: 'À vérifier', ckFail: 'En panne', ckSkip: 'Non testé', ckFound: '{n} trouvés', ckNone: 'Aucun dans vos cours, donc impossible à tester', ckEmpty: 'La page s’est chargée, mais rien n’a pu y être lu', ckTimeout: 'Pas de réponse après {n} secondes', ckReportHint: 'Le rapport contient seulement les résultats et les adresses des pages, sans noms ni messages. Envoyez-le avec une description du problème.', ckSession: 'Session connectée', ckCourses: 'Votre liste de cours', ckCourse: 'Lecture d’une page de cours', ckDeadlines: 'Échéances à venir', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'État des devoirs', ckQuiz: 'Note et dates des tests', ckReview: 'Relecture d’une tentative', ckWorkshop: 'Phase de l’atelier', ckFolder: 'Contenu des dossiers', ckForum: 'Annonces du cours', ckThread: 'Discussion du forum', ckEx: 'Exercices du manuel', ckFront: 'Page d’accueil de l’université', ckCatalog: 'Catalogue des cours', ckZip: 'Téléchargements zip', ckOffice: 'Aperçu des fichiers Office', ckStorage: 'Enregistrement de vos données',
@@ -370,7 +370,7 @@
       preview: 'Aperçu', close: 'Fermer', openTab: 'Ouvrir dans un onglet', previewFail: 'Ce fichier ne peut pas être prévisualisé ici. Téléchargez-le.',
       notesSub: 'Toutes vos notes au même endroit.', exportNotes: 'Exporter en Markdown', edit: 'Modifier', done: 'Terminé', itemNote: 'Note sur ce fichier', notesEmpty: 'Aucune note. Ouvrez un cours et appuyez sur Notes, ou ajoutez une note à un fichier.',
       notesHint: 'Mise en forme : # titre, **gras**, *italique*, - liste, - [ ] case à cocher', courseNotes: 'Notes du cours',
-      typeMessage: 'Écrire un message', send: 'Envoyer', sendFail: 'Envoi impossible. Réessayez.', back: 'Retour', mainNav: 'Menu principal', thread: 'Discussion', replyMoodle: 'Répondre dans Moodle',
+      typeMessage: 'Écrire un message', send: 'Envoyer', sendFail: 'Envoi impossible. Réessayez.', back: 'Retour', gradeBad: 'Saisissez une note entre 0 et le maximum, par exemple 7,5 sur 10.', swIris: 'Iris', swSage: 'Sauge', swAmber: 'Ambre', swRose: 'Rose', swSky: 'Ciel', swLilac: 'Lilas', swCoral: 'Corail', swOlive: 'Olive', mainNav: 'Menu principal', thread: 'Discussion', replyMoodle: 'Répondre dans Moodle',
       studySub: 'Un minuteur de concentration et le temps passé sur chaque cours.', start: 'Démarrer', stop: 'Arrêter', noLimit: 'Sans limite', minN: '{n} min',
       studying: 'Étude : {c}', general: 'Général', sessions: 'Sessions récentes', noStudy: 'Aucune session. Choisissez un cours et lancez le minuteur.',
       focusDone: 'Session terminée : {t} de {c}', studiedWeek: '{t} d’étude cette semaine', weekTotal: 'Cette semaine',
@@ -381,11 +381,11 @@
     },
     ru: {
       version: 'Версия', wnOpen: 'Что нового', wnTitle: 'Что нового в {v}', wnThanks: 'Спасибо, что пользуетесь моим скриптом! Надеюсь, с ним e-learning станет немного удобнее.', wnOk: 'Понятно', wnEarlier: 'Прошлые обновления',
-      packBtn: 'Офлайн-копия', packTitle: 'Сохранить офлайн-копию курса', packWhat: 'Один файл с разделами курса, вашими заметками, списками упражнений и всеми файлами. Открывается в Firefox без интернета, на ноутбуке или телефоне.', packSize: 'Он весит примерно как все файлы курса вместе. На телефоне используйте Wi-Fi.', packGo: 'Сохранить офлайн-копию', packListing: 'Собираю файлы курса…', packReading: 'Сохранение файлов: {a} из {b}', packBuilding: 'Собираю офлайн-копию…', packDone: 'Офлайн-копия сохранена. Откройте её из загрузок, интернет не нужен.', packSome: 'Офлайн-копия сохранена без {n} файлов, которые не удалось скачать.', packFail: 'Не удалось создать офлайн-копию. Проверьте, что вы всё ещё вошли, и попробуйте снова.', packLast: 'Последнее сохранение {t}.', packNew: 'с тех пор новых файлов: {n}', packAndroid: 'На Android откройте её из списка загрузок Firefox.', offTitle: 'Офлайн-копия', offSaved: 'Сохранено {d}', offFilter: 'Фильтр материалов', offNotes: 'Ваши заметки', offOnline: 'Нужен интернет', offOpen: 'Открыть', offSave: 'Сохранить на устройство', offBack: 'Назад', offNoView: 'Этот файл нельзя показать здесь. Сохраните его на устройство, чтобы открыть в другом приложении.', offTooBig: 'Слишком большой, чтобы включить. Откройте онлайн.', offMissing: 'Не удалось скачать при создании этой копии.', offPage: '{a} / {b}', offLoading: 'Открываю…', offTicks: 'Отметки, сделанные здесь, остаются только в этой копии.', offEmpty: 'Ничего не найдено.', offFiles: 'файлов: {n}',
-      fFiles: 'Поиск внутри файлов', fsPartial: 'Пока доступно для поиска файлов: {n}', fsContinue: 'Продолжить чтение', fsTitle: 'Внутри файлов', fsIntro: 'Ищите по тексту PDF, слайдов и файлов Word в ваших курсах. Каждый файл скачивается один раз, а его текст хранится на этом устройстве.', fsStart: 'Прочитать файлы курсов', fsUpdate: 'Проверить новые файлы', fsStatus: 'Доступно для поиска файлов: {n}, обновлено {t}', fsSkipped: 'Без текста для чтения: {n} (сканы или старые форматы)', fsListing: 'Ищу файлы в ваших курсах…', fsRunning: 'Чтение файлов: {a} из {b}', fsStop: 'Остановить', fsStopped: 'Остановлено. Всё прочитанное доступно для поиска.', fsSlide: 'слайд {n}', fsMorePages: 'ещё {n}', fsOpenAt: 'Открыть на странице {n}', ckPdf: 'Чтение текста из PDF',
-      oldFormat: 'Старые файлы .{ext} нельзя показать в браузере. Скачайте файл, чтобы открыть его.', pptNote: 'Упрощённый вид: текст, картинки и таблицы на своих местах, без анимаций и точных шрифтов.', sheetMore: 'Показаны первые {n} строк. Скачайте файл, чтобы увидеть остальное.', sheetEmpty: 'Этот лист пуст.', slideN: 'Слайд {n}',
+      packBtn: 'Офлайн-копия', packTitle: 'Сохранить офлайн-копию курса', packWhat: 'Один файл с разделами курса, вашими заметками, списками упражнений и всеми файлами. Открывается в Firefox без интернета, на ноутбуке или телефоне.', packSize: 'Он весит примерно как все файлы курса вместе. На телефоне используйте Wi-Fi.', packGo: 'Сохранить офлайн-копию', packListing: 'Собираю файлы курса…', packReading: 'Сохранение файлов: {a} из {b}', packBuilding: 'Собираю офлайн-копию…', packDone: 'Офлайн-копия сохранена. Откройте её из загрузок, интернет не нужен.', packSome: 'Офлайн-копия сохранена. Не удалось скачать файлов: {n}.', packFail: 'Не удалось создать офлайн-копию. Проверьте, что вы всё ещё вошли, и попробуйте снова.', packLast: 'Последнее сохранение {t}.', packNew: 'с тех пор новых файлов: {n}', packAndroid: 'На Android откройте её из списка загрузок Firefox.', offTitle: 'Офлайн-копия', offSaved: 'Сохранено {d}', offFilter: 'Фильтр материалов', offNotes: 'Ваши заметки', offOnline: 'Нужен интернет', offOpen: 'Открыть', offSave: 'Сохранить на устройство', offBack: 'Назад', offNoView: 'Этот файл нельзя показать здесь. Сохраните его на устройство, чтобы открыть в другом приложении.', offTooBig: 'Слишком большой, чтобы включить. Откройте онлайн.', offMissing: 'Не удалось скачать при создании этой копии.', offPage: '{a} / {b}', offLoading: 'Открываю…', offTicks: 'Отметки, сделанные здесь, остаются только в этой копии.', offEmpty: 'Ничего не найдено.', offFiles: 'файлов: {n}',
+      fFiles: 'Поиск внутри файлов', fsStore: 'Прочитано файлов: {n}, {mb} МБ на этом устройстве', fsClearBtn: 'Очистить', fsCleared: 'Текст файлов удалён', fsPartial: 'Пока доступно для поиска файлов: {n}', fsContinue: 'Продолжить чтение', fsTitle: 'Внутри файлов', fsIntro: 'Ищите по тексту PDF, слайдов и файлов Word в ваших курсах. Каждый файл скачивается один раз, а его текст хранится на этом устройстве.', fsStart: 'Прочитать файлы курсов', fsUpdate: 'Проверить новые файлы', fsStatus: 'Доступно для поиска файлов: {n}, обновлено {t}', fsSkipped: 'Без текста для чтения: {n} (сканы или старые форматы)', fsListing: 'Ищу файлы в ваших курсах…', fsRunning: 'Чтение файлов: {a} из {b}', fsStop: 'Остановить', fsStopped: 'Остановлено. Всё прочитанное доступно для поиска.', fsSlide: 'слайд {n}', fsMorePages: 'ещё {n}', fsOpenAt: 'Открыть на странице {n}', fsOpenSlide: 'Открыть на слайде {n}', ckPdf: 'Чтение текста из PDF',
+      oldFormat: 'Старые файлы .{ext} нельзя показать в браузере. Скачайте файл, чтобы открыть его.', pptNote: 'Упрощённый вид: текст, картинки и таблицы на своих местах, без анимаций и точных шрифтов.', sheetMore: 'Показано строк: {n}. Скачайте файл, чтобы увидеть остальное.', sheetEmpty: 'Этот лист пуст.', slideN: 'Слайд {n}',
       ckAfter: 'Пропущено, так как «{name}» не прошло',
-      ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа за {n} секунд', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckOffice: 'Просмотр файлов Office', ckStorage: 'Сохранение ваших данных',
+      ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа (ожидание: {n} с)', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckOffice: 'Просмотр файлов Office', ckStorage: 'Сохранение ваших данных',
       exTab: 'Упражнения', exMaterials: 'Материалы', exPage: 'стр. {n}', exLeft: 'осталось {n}', exMarkAll: 'Отметить все', exClear: 'Сбросить', exHideDone: 'Скрыть выполненные', exProgress: 'Выполнено {a} из {b}', exTextbook: 'Упражнения из учебника', exAllDone: 'Все упражнения отмечены.', exHint: 'Нажмите на номер, когда решите задачу. Прогресс сохраняется в этом браузере.', exCurrent: 'Эта неделя', fEx: 'Упражнения: отмечать задачи, указанные под файлами курса',
       gLoginTitle: 'Вход', gLoginSub: 'Используйте свою учётную запись TSU e-learning.', gUser: 'Логин или e-mail', gPass: 'Пароль', gShowPw: 'Показать пароль', gHidePw: 'Скрыть пароль', gCaps: 'Включён Caps Lock', gLogin: 'Войти', gForgot: 'Забыли пароль?', gOr: 'или', gGuest: 'Войти как гость', gNoAcc: 'Нет учётной записи?', gSignup: 'Создать', gUni: 'Тбилисский государственный университет имени Иване Джавахишвили', gTag: 'Курсы, сроки и файлы в одном месте.', gHeroT: 'Ваши курсы, сроки и файлы', gHeroP: 'Войдите, чтобы продолжить с того места, где остановились. Каталог курсов доступен и без учётной записи.', gSearchPh: 'Поиск курсов', gFaculties: 'Факультеты', gContact: 'Вопросы об учётной записи? Пишите на', gLoginFail: 'Не удалось загрузить форму входа.', gOpenLogin: 'Открыть страницу входа', gLoggingIn: 'Вход…',
       quizInfo: 'О тесте', attemptN: 'Попытка {n}', startAttempt: 'Начать попытку', continueAttempt: 'Продолжить попытку', finalGrade: 'Итоговая оценка', noAttempts: 'Вы ещё не проходили этот тест.',
@@ -401,7 +401,7 @@
       preview: 'Просмотр', close: 'Закрыть', openTab: 'Открыть в новой вкладке', previewFail: 'Этот файл нельзя просмотреть здесь. Скачайте его.',
       notesSub: 'Все ваши заметки в одном месте.', exportNotes: 'Экспорт в Markdown', edit: 'Изменить', done: 'Готово', itemNote: 'Заметка к файлу', notesEmpty: 'Заметок пока нет. Откройте курс и нажмите «Заметки» или добавьте заметку к файлу.',
       notesHint: 'Формат: # заголовок, **жирный**, *курсив*, - список, - [ ] чек-лист', courseNotes: 'Заметки курса',
-      typeMessage: 'Напишите сообщение', send: 'Отправить', sendFail: 'Не удалось отправить. Попробуйте снова.', back: 'Назад', mainNav: 'Главное меню', thread: 'Обсуждение', replyMoodle: 'Ответить в Moodle',
+      typeMessage: 'Напишите сообщение', send: 'Отправить', sendFail: 'Не удалось отправить. Попробуйте снова.', back: 'Назад', gradeBad: 'Введите балл от 0 до максимума, например 7,5 из 10.', swIris: 'Ирис', swSage: 'Шалфей', swAmber: 'Янтарь', swRose: 'Роза', swSky: 'Небо', swLilac: 'Сирень', swCoral: 'Коралл', swOlive: 'Олива', mainNav: 'Главное меню', thread: 'Обсуждение', replyMoodle: 'Ответить в Moodle',
       studySub: 'Таймер концентрации и время, потраченное на каждый курс.', start: 'Старт', stop: 'Стоп', noLimit: 'Без лимита', minN: '{n} мин',
       studying: 'Учёба: {c}', general: 'Общее', sessions: 'Недавние сессии', noStudy: 'Сессий пока нет. Выберите курс и запустите таймер.',
       focusDone: 'Сессия завершена: {t}, {c}', studiedWeek: 'На этой неделе: {t}', weekTotal: 'Эта неделя',
@@ -413,7 +413,7 @@
   };
   const STR3 = {
     en: {
-      tourT1: 'Your new home', tourB1: 'The next deadline sits at the top with a countdown. Below it: the next two weeks, your courses and your tasks.',
+      tourT1: 'Your new home', tourB1: 'The next deadline sits at the top with a countdown. Below it: the next two weeks, your courses and your tasks.', tourB1m: 'Home shows the next two weeks, your courses and your tasks.',
       tourT2: 'Find anything', tourB2: 'Press / or open Search to look through courses, materials and even the text inside files.',
       tourT3: 'Make it yours', tourB3: 'Settings has the style, colours, text size and language. The old Moodle is always one click away there too.',
       tourNext: 'Next', tourBack: 'Back', tourDone: 'Get started', tourSkip: 'Skip', tourStep: '{a} of {b}', tourRow: 'Tour', tourAgain: 'Show the tour again',
@@ -425,7 +425,7 @@
       repErrors: 'Recent errors', repNone: 'none',
     },
     ka: {
-      tourT1: 'შენი ახალი მთავარი გვერდი', tourB1: 'ზემოთ შემდეგი ვადაა, ათვლით. ქვემოთ: მომდევნო ორი კვირა, შენი კურსები და დავალებები.',
+      tourT1: 'შენი ახალი მთავარი გვერდი', tourB1: 'ზემოთ შემდეგი ვადაა, ათვლით. ქვემოთ: მომდევნო ორი კვირა, შენი კურსები და დავალებები.', tourB1m: 'მთავარზე ჩანს მომდევნო ორი კვირა, შენი კურსები და დავალებები.',
       tourT2: 'ყველაფრის პოვნა', tourB2: 'დააჭირე / ღილაკს ან გახსენი ძიება: მოძებნი კურსებს, მასალებს და ტექსტსაც კი ფაილების შიგნით.',
       tourT3: 'მოირგე', tourB3: 'პარამეტრებში შეცვლი სტილს, ფერებს, ტექსტის ზომას და ენას. ძველი Moodle-იც იქ ყოველთვის ერთ დაჭერაშია.',
       tourNext: 'შემდეგი', tourBack: 'უკან', tourDone: 'დაწყება', tourSkip: 'გამოტოვება', tourStep: '{a} / {b}', tourRow: 'გაცნობა', tourAgain: 'გაცნობის თავიდან ნახვა',
@@ -437,7 +437,7 @@
       repErrors: 'ბოლო შეცდომები', repNone: 'არ არის',
     },
     fr: {
-      tourT1: 'Votre nouvel accueil', tourB1: 'La prochaine échéance est en haut, avec un compte à rebours. En dessous : les deux prochaines semaines, vos cours et vos tâches.',
+      tourT1: 'Votre nouvel accueil', tourB1: 'La prochaine échéance est en haut, avec un compte à rebours. En dessous : les deux prochaines semaines, vos cours et vos tâches.', tourB1m: 'L’accueil montre les deux prochaines semaines, vos cours et vos tâches.',
       tourT2: 'Tout retrouver', tourB2: 'Appuyez sur / ou ouvrez Recherche pour chercher dans les cours, les supports et même le texte des fichiers.',
       tourT3: 'À votre goût', tourB3: 'Les Réglages règlent le style, les couleurs, la taille du texte et la langue. L’ancien Moodle y reste à un clic.',
       tourNext: 'Suivant', tourBack: 'Retour', tourDone: 'Commencer', tourSkip: 'Passer', tourStep: '{a} sur {b}', tourRow: 'Visite', tourAgain: 'Revoir la visite',
@@ -449,7 +449,7 @@
       repErrors: 'Erreurs récentes', repNone: 'aucune',
     },
     ru: {
-      tourT1: 'Новая главная', tourB1: 'Вверху ближайший срок с обратным отсчётом. Ниже: две ближайшие недели, ваши курсы и задания.',
+      tourT1: 'Новая главная', tourB1: 'Вверху ближайший срок с обратным отсчётом. Ниже: две ближайшие недели, ваши курсы и задания.', tourB1m: 'На главной видны две ближайшие недели, ваши курсы и задания.',
       tourT2: 'Найти что угодно', tourB2: 'Нажмите / или откройте Поиск: курсы, материалы и даже текст внутри файлов.',
       tourT3: 'Под себя', tourB3: 'В Настройках стиль, цвета, размер текста и язык. Старый Moodle там тоже в одном нажатии.',
       tourNext: 'Далее', tourBack: 'Назад', tourDone: 'Начать', tourSkip: 'Пропустить', tourStep: '{a} из {b}', tourRow: 'Знакомство', tourAgain: 'Показать знакомство снова',
@@ -504,6 +504,8 @@
     ['Iris', '#9AA8FF'], ['Sage', '#8FC9A3'], ['Amber', '#E8B86B'],
     ['Rose', '#EE9AB0'], ['Sky', '#7CC4E8'], ['Lilac', '#C3A3F0'],
   ];
+  const SW_NAMES = { '#9AA8FF': 'swIris', '#8FC9A3': 'swSage', '#E8B86B': 'swAmber', '#EE9AB0': 'swRose', '#7CC4E8': 'swSky', '#C3A3F0': 'swLilac', '#E89A7A': 'swCoral', '#B5C46A': 'swOlive' };
+  const swName = (c) => (SW_NAMES[c] ? t(SW_NAMES[c]) : c);
   const COURSE_COLORS = ['#9AA8FF', '#8FC9A3', '#E8B86B', '#EE9AB0', '#7CC4E8', '#C3A3F0', '#E89A7A', '#B5C46A'];
 
   // WCAG colour maths, so text in the accent or status colours stays readable on every theme
@@ -595,7 +597,7 @@
 
   /* Main */
   .t-main{min-width:0;padding:40px clamp(20px,4vw,56px) 96px;max-width:1120px;width:100%;}
-  .t-h1{font-size:calc(var(--fs)*1.75);font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere;}
+  .t-h1{font-size:calc(var(--fs)*1.75);font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0 0 6px;overflow-wrap:break-word;}
   .t-sub{color:var(--muted);margin:0 0 32px;}
   .t-h2{font-size:calc(var(--fs)*1.1);font-weight:600;margin:0;letter-spacing:-.01em;}
   .t-block{margin:0 0 calc(40px*var(--k));}
@@ -636,7 +638,7 @@
   .t-courses{border-top:1px solid var(--line);}
   .t-course{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:0 18px;align-items:center;padding:calc(18px*var(--k)) 4px;border-bottom:1px solid var(--line);}
   .t-course::before{content:"";grid-row:1/3;align-self:stretch;border-radius:2px;background:var(--c);}
-  .t-course-name{font-size:calc(var(--fs)*1.33);font-weight:600;letter-spacing:-.015em;line-height:1.25;overflow-wrap:anywhere;}
+  .t-course-name{font-size:calc(var(--fs)*1.33);font-weight:600;letter-spacing:-.015em;line-height:1.25;overflow-wrap:break-word;}
   .t-course:hover .t-course-name{color:color-mix(in srgb,var(--c) var(--cmix),var(--text));}
   .t-course-meta{grid-column:2;display:flex;gap:16px;flex-wrap:wrap;color:var(--faint);font-size:13px;margin-top:4px;}
   .t-course-meta .new{color:var(--acc-text);font-weight:600;}
@@ -654,7 +656,7 @@
   .t-row{display:flex;align-items:center;gap:14px;padding:calc(10px*var(--k)) 12px;border-radius:var(--r-sm);min-height:44px;}
   .t-row:hover{background:var(--panel);}
   .t-row-main{min-width:0;flex:1;display:flex;flex-direction:column;}
-  .t-row-title{overflow-wrap:anywhere;}
+  .t-row-title{overflow-wrap:break-word;}
   .t-row-title a:hover{color:var(--acc-text);}
   .t-row-sub{font-size:13px;color:var(--faint);}
   .t-row-act{display:flex;gap:2px;flex:none;}
@@ -672,7 +674,7 @@
   .t-course-wrap.notes-open{grid-template-columns:minmax(0,1fr) 300px;}
   .t-sec{margin-bottom:calc(28px*var(--k));}
   .t-sec-h{display:flex;align-items:center;gap:12px;padding:0 12px 8px;border-bottom:1px solid var(--line);margin-bottom:6px;}
-  .t-sec-h h3{margin:0;font-size:var(--fs);font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere;}
+  .t-sec-h h3{margin:0;font-size:var(--fs);font-weight:600;flex:1;min-width:0;overflow-wrap:break-word;}
   .t-sec-h .t-faint{font-size:13px;}
   .t-label{padding:8px 12px 8px 64px;color:var(--muted);font-size:14px;white-space:pre-line;}
   .t-avail{font-size:12.5px;color:var(--warn);}
@@ -696,12 +698,14 @@
   .t-chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line)!important;color:var(--muted);font-size:14px;margin:0 6px 6px 0;}
   .t-chip:hover{color:var(--text);}
   .t-res-group{margin-bottom:24px;}
-  .t-res-group h3{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;min-width:0;font-size:14px;font-weight:600;color:var(--muted);margin:0 0 4px 12px;}
+  .t-res-group h3{display:flex;align-items:center;gap:10px;overflow-wrap:break-word;min-width:0;font-size:14px;font-weight:600;color:var(--muted);margin:0 0 4px 12px;}
   mark.t-hl{background:var(--acc-soft);color:inherit;border-radius:3px;padding:0 1px;}
 
   /* Settings */
   .t-set{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px 32px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start;}
   .t-set-l{color:var(--muted);padding-top:6px;}
+  .t-set-l:empty{display:none;}
+  .t-set:has(> .t-set-l:empty){grid-template-columns:minmax(0,1fr);}
   .t-seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;gap:2px;flex-wrap:wrap;}
   .t-seg button{height:32px;padding:0 14px;border-radius:calc(var(--r-sm) - 2px);color:var(--muted);font-size:14px;}
   .t-seg button[aria-pressed="true"]{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);}
@@ -754,7 +758,7 @@
   .t-node-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 8px;min-height:44px;}
   .t-node-toggle svg{color:var(--faint);transition:transform .15s;}
   .t-node-toggle[aria-expanded="true"] svg.chev{transform:rotate(90deg);color:var(--acc-text);}
-  .t-node-name{overflow-wrap:anywhere;}
+  .t-node-name{overflow-wrap:break-word;}
   .t-node-toggle[aria-expanded="true"] .t-node-name{font-weight:600;}
   .t-node-kids{position:relative;}
   .t-node-kids::before{content:"";position:absolute;top:0;bottom:8px;left:calc(var(--d) * 22px + 16px);width:1px;background:var(--line);}
@@ -769,7 +773,7 @@
   .t-crs-sub{font-size:13px;color:var(--faint);}
   .t-tag{font-size:11.5px;padding:1px 8px;border-radius:9px;background:var(--raise);color:var(--muted);white-space:nowrap;}
   .t-tag.acc{background:var(--acc-soft);color:var(--acc-text);font-weight:600;}
-  .t-crumb{font-size:13px;color:var(--faint);overflow-wrap:anywhere;}
+  .t-crumb{font-size:13px;color:var(--faint);overflow-wrap:break-word;}
   .t-node-note{padding:10px 12px 10px calc(var(--d) * 22px + 34px);color:var(--faint);font-size:14px;border-bottom:1px solid var(--line);}
   @media (max-width:760px){ .t-node-row{padding-left:calc(var(--d) * 14px);} .t-crs,.t-node-note{padding-left:calc(var(--d) * 14px + 22px);} .t-node-kids::before{left:calc(var(--d) * 14px + 16px);} .t-node .t-star{opacity:1;} }
 
@@ -890,7 +894,7 @@
   #tsu.lv .t-hero-main{display:flex;flex-direction:column;gap:10px;min-width:0;}
   #tsu.lv .t-hero-top{display:flex;align-items:center;gap:12px;}
   #tsu.lv .t-hero-label{font-size:13px;color:color-mix(in srgb,var(--c) var(--cmix),var(--text));font-weight:600;}
-  #tsu.lv .t-hero-title{font-size:calc(var(--fs)*1.7);font-weight:600;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere;}
+  #tsu.lv .t-hero-title{font-size:calc(var(--fs)*1.7);font-weight:600;letter-spacing:-.02em;line-height:1.15;overflow-wrap:break-word;}
   #tsu.lv .t-hero-title:hover{color:color-mix(in srgb,var(--c) var(--cmix),var(--text));}
   #tsu.lv .t-hero-course{display:flex;align-items:center;gap:8px;color:var(--muted);}
   #tsu.lv .t-hero-course .t-dot{--c:inherit;background:var(--c);}
@@ -922,7 +926,7 @@
   #tsu.lv .t-ctile:active{transform:translateY(-1px) scale(.99);}
   #tsu.lv .t-mono{display:block;position:absolute;right:-8px;bottom:-26px;font-size:104px;font-weight:600;letter-spacing:-.06em;line-height:1;color:color-mix(in srgb,var(--c) var(--cmix),var(--text));opacity:.15;pointer-events:none;transition:transform .6s var(--ease),opacity .4s;}
   #tsu.lv .t-ctile:hover .t-mono{transform:translate(-6px,-6px) rotate(-3deg);opacity:.24;}
-  #tsu.lv .t-ctile-name{position:relative;font-size:calc(var(--fs)*1.1);font-weight:600;line-height:1.3;letter-spacing:-.01em;padding-right:36px;overflow-wrap:anywhere;}
+  #tsu.lv .t-ctile-name{position:relative;font-size:calc(var(--fs)*1.1);font-weight:600;line-height:1.3;letter-spacing:-.01em;padding-right:36px;overflow-wrap:break-word;}
   #tsu.lv .t-ctile-cat{position:relative;font-size:13px;color:var(--muted);}
   #tsu.lv .t-ctile-foot{position:relative;margin-top:auto;padding-top:14px;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--faint);}
   #tsu.lv .t-tile-pin{position:absolute;top:8px;right:8px;z-index:1;}
@@ -1033,7 +1037,7 @@
   .t-meta{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--faint);margin-top:2px;}
   .t-meta > span{display:inline-flex;align-items:center;gap:6px;}
   .t-meta svg{width:14px;height:14px;}
-  .t-ctag{display:inline-flex;align-items:center;gap:6px;color:var(--muted);min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  .t-ctag{display:inline-flex;align-items:center;gap:6px;color:var(--muted);min-width:0;max-width:100%;overflow-wrap:break-word;}
   .t-ctag:hover{color:var(--text);}
   .t-ctag .t-dot{background:var(--c);}
   .t-late{color:var(--bad);}
@@ -1798,6 +1802,13 @@
       }));
       store.set('coursesList', { t: NOW(), list });
       mem.courses = list;
+      if (list.length) {
+        const ids = new Set(list.map((c) => String(c.id)));
+        for (const [m, save] of [[seen, persist.seen], [opened, persist.opened], [gone, persist.gone]]) {
+          const old = Object.keys(m).filter((k) => !ids.has(k));
+          if (old.length) { old.forEach((k) => delete m[k]); save(); }
+        }
+      }
       return list;
     };
     if (cached && !force && NOW() - cached.t < 1800) { mem.courses = cached.list; return cached.list; }
@@ -1876,6 +1887,9 @@
 
   function trackChanges(id, prev, data) {
     const now = allItems(data).filter((i) => i.mod !== 'label');
+    const live = new Set(now.map((i) => i.id));
+    if (seen[id] && seen[id].some((x) => !live.has(x))) { seen[id] = seen[id].filter((x) => live.has(x)); persist.seen(); }
+    if (opened[id] && opened[id].some((x) => !live.has(x))) { opened[id] = opened[id].filter((x) => live.has(x)); persist.opened(); }
     if (!seen[id]) { // first time: baseline, nothing is "new"
       seen[id] = now.map((i) => i.id);
       persist.seen();
@@ -1904,6 +1918,14 @@
     const s = new Set(seen[id] || []);
     if (!seen[id]) return [];
     return allItems(data).filter((i) => i.mod !== 'label' && !s.has(i.id));
+  }
+  function markOpened(cid, ids) {
+    const o = new Set(opened[cid] || []);
+    const before = o.size;
+    ids.forEach((x) => o.add(x));
+    if (o.size === before) return;
+    opened[cid] = [...o]; persist.opened();
+    document.querySelectorAll('.t-progress').forEach((el) => el.upd && el.upd());
   }
   function markSeen(id, ids) {
     const s = new Set(seen[id] || []);
@@ -1946,6 +1968,12 @@
     archive: ['ZIP', '#C3A3F0'], image: ['IMG', '#7CC4E8'], video: ['VID', '#EE9AB0'], audio: ['AUD', '#EE9AB0'],
     text: ['TXT', '#A0A6B3'], markup: ['HTM', '#A0A6B3'], sourcecode: ['SRC', '#B5C46A'], unknown: ['FILE', '#A0A6B3'],
   };
+  // Short labels for activity badges; English uses the codes in typeBadge
+  const BADGES = {
+    ka: { folder: 'საქ', page: 'გვ', forum: 'ფორ', assign: 'დავ', quiz: 'ტესტ', workshop: 'სახ', ex: 'სავ' },
+    fr: { folder: 'DOS', forum: 'FOR', assign: 'DEV', workshop: 'ATL' },
+    ru: { folder: 'ПАП', page: 'СТР', forum: 'ФОР', assign: 'ЗАД', quiz: 'ТЕСТ', workshop: 'СЕМ', ex: 'УПР' },
+  };
   function typeBadge(item) {
     let label, color;
     if (item.mod === 'resource') { [label, color] = TYPE_INFO[item.ftype] || TYPE_INFO.unknown; }
@@ -1954,27 +1982,41 @@
         assign: ['TASK', '#E89A7A'], quiz: ['QUIZ', '#C3A3F0'], workshop: ['WKS', '#E89A7A'] }[item.mod];
       [label, color] = m || [item.mod.slice(0, 4).toUpperCase(), '#A0A6B3'];
     }
+    if (item.mod !== 'resource' && BADGES[LANG] && BADGES[LANG][item.mod]) label = BADGES[LANG][item.mod];
     const name = { url: t('link'), folder: t('folder'), page: t('page'), forum: t('forum'), assign: t('assign'), quiz: t('quiz'), workshop: t('workshop') }[item.mod] || t('file');
     return h('span', { class: 't-type', vars: { '--tc': color }, title: name, 'aria-label': name }, label);
   }
 
-  function highlight(text, q) {
-    const frag = document.createDocumentFragment();
-    if (!q) { frag.append(text); return frag; }
-    const lower = text.toLowerCase();
-    const nq = q.toLowerCase();
-    let i = 0;
-    let idx = lower.indexOf(nq);
-    if (idx < 0 || nq.length === 0) { frag.append(text); return frag; }
-    while (idx >= 0) {
-      frag.append(text.slice(i, idx));
-      frag.append(h('mark', { class: 't-hl' }, text.slice(idx, idx + nq.length)));
-      i = idx + nq.length;
-      idx = lower.indexOf(nq, i);
+  // Search ignores case, accents and underscores. normMap keeps, for every character of the
+  // simplified text, where it came from, so highlights and snippets land on the right letters.
+  function normMap(text) {
+    let n = ''; const map = [];
+    for (let i = 0; i < text.length; i++) {
+      const d = text[i].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/_/g, ' ');
+      for (let k = 0; k < d.length; k++) { n += d[k]; map.push(i); }
     }
-    frag.append(text.slice(i));
+    map.push(text.length);
+    return { n, map };
+  }
+  function markMatches(text, needles) {
+    const frag = document.createDocumentFragment();
+    const qs = needles.map(norm).filter((x) => x.trim());
+    if (!text || !qs.length) { frag.append(text || ''); return frag; }
+    const { n, map } = normMap(text);
+    const spans = [];
+    qs.forEach((q) => { let i = n.indexOf(q); while (i >= 0) { spans.push([map[i], map[i + q.length]]); i = n.indexOf(q, i + q.length); } });
+    spans.sort((x, y) => x[0] - y[0]);
+    let at = 0;
+    spans.forEach(([s0, e0]) => {
+      if (s0 < at) s0 = at;
+      if (e0 <= s0) return;
+      frag.append(text.slice(at, s0), h('mark', { class: 't-hl' }, text.slice(s0, e0)));
+      at = e0;
+    });
+    frag.append(text.slice(at));
     return frag;
   }
+  function highlight(text, q) { return markMatches(text, q ? [q] : []); }
   function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/_/g, ' '); }
 
   /* ------------------------------------------------------------------ *
@@ -2070,9 +2112,10 @@
     return { path: entry.path + name.split('/').map(safeName).join('/'), data: new Uint8Array(r.response), url: finalUrl };
   }
 
-  async function downloadItems(items, zipName) {
+  async function downloadItems(items, zipName, courseId) {
     const dl = items.filter((i) => i.mod === 'resource' || i.mod === 'folder');
     if (!dl.length) { toast(t('nothingToDownload')); return; }
+    if (courseId) markOpened(courseId, dl.map((i) => i.id));
     const p = progressToast(t('loading'));
     const entriesNested = await pool(dl, 3, (it) => resolveItem(it, it._prefix || ''));
     const entries = entriesNested.filter((e) => Array.isArray(e)).flat();
@@ -2238,6 +2281,8 @@
     const chip = r.name !== 'study' && r.name !== 'chat' ? studyChip('t-schip-float') : null;
     if (chip && app) app.appendChild(chip);
     if (study.running) studyTick();
+    // The Lively "all clear" numbers were drawn before the counts were known
+    document.querySelectorAll('#tsu-main .t-hstats').forEach((el) => el.replaceWith(heroStats()));
   }
 
   // Lively: a pill that slides to the active item in the sidebar and tab bar
@@ -2411,7 +2456,7 @@
     upcoming.forEach((e) => { const k = dayKey(new Date(e.time * 1000)); (byDay[k] = byDay[k] || []).push(e); });
 
     const evEl = (e) => h('a', { class: 't-ev', href: e.url || '#', vars: { '--c': courseColor(e.courseId) } },
-      e.name, h('small', null, fmtDate(e.time, { hour: '2-digit', minute: '2-digit' }) + '  ' + tidy(courseMeta[e.courseId] && courseMeta[e.courseId].nick || e.course)));
+      e.name, h('small', null, fmtDate(e.time, e.time < NOW() ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }) + '  ' + tidy(courseMeta[e.courseId] && courseMeta[e.courseId].nick || e.course)));
 
     const cols = [];
     if (overdue.length) cols.push(h('div', { class: 't-day over' }, h('div', { class: 't-day-h' }, h('b', { title: t('overdue') }, t('overdue'))), overdue.map(evEl)));
@@ -2566,7 +2611,15 @@
       h('div', { class: 't-row-main' },
         h('a', {
           class: 't-row-title', href: threadHref(n.url) || (n.url.startsWith('http') ? n.url : ROOT + n.url),
-          onclick: () => { if (!n.read) ajax('core_message_mark_notification_read', { notificationid: n.id, timeread: NOW() }).catch(() => {}); if (onRead) onRead(n); },
+          onclick: (e) => {
+            if (!n.read) {
+              ajax('core_message_mark_notification_read', { notificationid: n.id, timeread: NOW() }).catch(() => {});
+              n.read = true; counts.notif = Math.max(0, (counts.notif || 0) - 1);
+              const dot = e.currentTarget.closest('.t-row').firstChild; dot.className = 't-read'; dot.removeAttribute('aria-label');
+              refreshChrome();
+            }
+            if (onRead) onRead(n);
+          },
         }, n.subject),
         h('span', { class: 't-row-sub' }, fmtRel(n.time))))));
   }
@@ -2659,7 +2712,7 @@
         content.replaceChildren(renderCourse(id, data, c));
         tools.querySelector('[data-act="dlall"]').onclick = () => {
           const items = data.sections.filter((s) => !s.unavailable).flatMap((s) => s.items.map((it) => Object.assign({ _prefix: safeName(tidy(s.name)) + '/' }, it)));
-          downloadItems(items, courseName(c));
+          downloadItems(items, courseName(c), id);
         };
         const pb = tools.querySelector('[data-act="pack"]');
         if (pb) {
@@ -2711,7 +2764,7 @@
         h('button', { class: 't-btn', onclick: () => { input.value = ''; apply(); done(); } }, t('resetName'))),
       h('div', { class: 't-small t-muted', style: { marginBottom: '8px' } }, t('color')),
       h('div', { class: 't-swatches' }, COURSE_COLORS.map((col) => h('button', {
-        class: 't-sw', vars: { '--s': col }, 'aria-label': col, 'aria-pressed': courseColor(c.id) === col ? 'true' : 'false',
+        class: 't-sw', vars: { '--s': col }, 'aria-label': swName(col), title: swName(col), 'aria-pressed': courseColor(c.id) === col ? 'true' : 'false',
         onclick: () => { courseMeta[c.id] = Object.assign({}, courseMeta[c.id], { color: col }); persist.meta(); apply(); done(); },
       }))),
       h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } },
@@ -2741,6 +2794,7 @@
         h('button', { 'aria-pressed': mode ? 'true' : 'false', onclick: () => sw(true) }, t('exTab'), h('span', { class: 't-exmode-n', hidden: !left }, left))));
       const badge = frag.querySelector('.t-exmode-n');
       const updBadge = () => { const n = sets.reduce((a, x) => a + exCount(x.it).left, 0); badge.textContent = n; badge.hidden = !n; };
+      badge.upd = updBadge;
       if (mode) { frag.append(exView(sets, updBadge)); return frag; }
     }
     const fresh = new Set(newItems(id, data).map((i) => i.id));
@@ -2748,12 +2802,21 @@
     const unavail = data.sections.filter((s) => s.unavailable);
 
     if (isLively()) {
-      const all = allItems(data).filter((i) => i.mod !== 'label' && !data.sections.find((s) => s.name === i.section && s.unavailable));
-      const op = new Set(opened[id] || []);
-      const a = all.filter((i) => op.has(i.id)).length;
-      if (all.length) frag.append(h('div', { class: 't-progress' },
-        h('div', { class: 't-progress-txt' }, t('openedOf', { a, b: all.length })),
-        h('div', { class: 't-progress-bar' }, h('i', { vars: { '--p': Math.round(a / all.length * 100) + '%' } }))));
+      // Only things that can be opened: not text labels, not items locked behind a restriction
+      const all = allItems(data).filter((i) => i.mod !== 'label' && i.url && !data.sections.find((s) => s.name === i.section && s.unavailable));
+      if (all.length) {
+        const txt = h('div', { class: 't-progress-txt' });
+        const bar = h('i');
+        const prog = h('div', { class: 't-progress' }, txt, h('div', { class: 't-progress-bar' }, bar));
+        prog.upd = () => {
+          const op = new Set(opened[id] || []);
+          const a = all.filter((i) => op.has(i.id)).length;
+          txt.textContent = t('openedOf', { a, b: all.length });
+          bar.style.setProperty('--p', Math.round(a / all.length * 100) + '%');
+        };
+        prog.upd();
+        frag.append(prog);
+      }
       const navSecs = data.sections.filter((s) => !s.unavailable && s.items.some((i) => i.mod !== 'label' && i.mod !== 'forum'));
       if (navSecs.length > 2) {
         const chips = navSecs.map((s) => h('button', { class: 't-chip', 'data-sec': s.num, onclick: () => {
@@ -2808,9 +2871,9 @@
       frag.append(h('section', { class: 't-sec', id: 'sec-' + s.num },
         h('div', { class: 't-sec-h' },
           h('h3', null, tidy(s.name) || '—'),
-          h('span', { class: 't-faint' }, items.filter((i) => i.mod !== 'label').length),
+          items.some((i) => i.mod !== 'label') ? h('span', { class: 't-faint' }, items.filter((i) => i.mod !== 'label').length) : null,
           items.some((i) => i.mod === 'resource' || i.mod === 'folder')
-            ? h('button', { class: 't-icon-btn', title: t('downloadSection'), 'aria-label': t('downloadSection'), onclick: () => downloadItems(items, courseName(c) + ' - ' + tidy(s.name)) }, icon('download'))
+            ? h('button', { class: 't-icon-btn', title: t('downloadSection'), 'aria-label': t('downloadSection'), onclick: () => downloadItems(items, courseName(c) + ' - ' + tidy(s.name), id) }, icon('download'))
             : null),
         s.avail ? h('div', { class: 't-avail', style: { padding: '0 12px 6px' } }, s.avail) : null,
         h('div', { class: 't-list' }, items.map((it) => itemRow(id, it, fresh.has(it.id))))));
@@ -2835,7 +2898,7 @@
     }
     const onOpen = () => {
       if (isNew) markSeen(courseId, [it.id]);
-      const o = new Set(opened[courseId] || []); if (!o.has(it.id)) { o.add(it.id); opened[courseId] = [...o]; persist.opened(); }
+      markOpened(courseId, [it.id]);
     };
     const wrap = h('div', { id: 'mod-' + it.id });
     const filesBox = h('div', { class: 't-files' });
@@ -3139,7 +3202,12 @@
     return libCache[name];
   }
 
-  async function renderDocx(data, body, alive) {
+  // Text files: follow the byte-order mark, so UTF-16 files read correctly
+  function decodeText(bytes) {
+    const enc = bytes[0] === 0xFF && bytes[1] === 0xFE ? 'utf-16le' : bytes[0] === 0xFE && bytes[1] === 0xFF ? 'utf-16be' : 'utf-8';
+    return new TextDecoder(enc).decode(bytes);
+  }
+  async function renderDocx(data, body, alive, urls) {
     const lib = await loadLib('docx');
     if (!alive()) return;
     const pages = h('div', { class: 't-docx' });
@@ -3149,6 +3217,11 @@
       className: 'docx', inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true,
       renderHeaders: true, renderFooters: true, renderFootnotes: true, useBase64URL: false, experimental: false,
     });
+    // Pictures and fonts come as blob: addresses; hand them back so closing the preview frees them
+    if (urls) {
+      pages.querySelectorAll('img[src^="blob:"]').forEach((im) => urls.push(im.getAttribute('src')));
+      (styles.textContent.match(/blob:[^)"'\s]+/g) || []).forEach((u) => urls.push(u));
+    }
     // A Word file can hold any link target, javascript: included, and docx-preview copies it as is.
     // Keep web and mail links (opening in a new tab) and in-document anchors; disarm everything else.
     for (const a of pages.querySelectorAll('a[href]')) {
@@ -3593,7 +3666,7 @@
           const fid = 'f' + (n++);
           j.meta = { id: fid, name, size: f.data.length, mime: MIME[ext] || 'application/octet-stream', st: 'ok' };
           parts.push(new Blob(['<script type="text/plain" id="' + fid + '">', await b64(f.data), '</script>\n']));
-        } catch (e) { failed++; j.meta = { name: j.e.name || '', st: 'missing' }; }
+        } catch (e) { failed++; j.meta = { name: j.e.name || (j.e.item && j.e.item.name) || '', st: 'missing' }; }
       }, (d, total) => p.set(t('packReading', { a: d, b: total }), d / Math.max(1, total)));
       p.set(t('packBuilding'), 1);
       const filesOf = {};
@@ -3687,11 +3760,13 @@ button.title:hover{text-decoration:underline}
 .files{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .files button{text-align:left;color:var(--acc);font-size:14px;padding:2px 0}
 .dim{color:var(--faint);font-size:13px}
-.note{display:block;margin-top:6px;padding:8px 10px;border-left:2px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0;font-size:13px;white-space:pre-wrap}
+.note{display:block;margin-top:6px;padding:8px 10px;border-left:2px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0;font-size:13px;white-space:normal}
 .ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .ex .pg{font-size:12px;color:var(--muted);margin-right:2px}
 .ex button{min-width:34px;height:30px;padding:0 8px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-variant-numeric:tabular-nums}
 .ex button[aria-pressed=true]{background:var(--acc);color:#111;box-shadow:none;text-decoration:line-through}
+.vtext{margin:0;padding:20px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.md h3,.md h4{margin:12px 0 4px;font-size:15px}.md p{margin:0 0 8px}.md ul{margin:0 0 8px;padding-left:20px}.md li.ck{list-style:none;margin-left:-18px}
 .viewer{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10}
 .vbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
 .vbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -3735,7 +3810,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       }
     };
     // Exercise ticks start from the dashboard's and then live in this file's storage
-    const exKey = 'tsu-pack-ex-' + D.course.id;
+    const exKey = 'tsu-pack-ex-' + D.course.id + '-' + D.saved;
     let ex = D.exDone;
     try { const saved = JSON.parse(localStorage.getItem(exKey) || 'null'); if (saved && saved.saved === D.saved) ex = saved.ex; } catch (e) { /* storage may be off for local files */ }
     const saveEx = () => { try { localStorage.setItem(exKey, JSON.stringify({ saved: D.saved, ex })); } catch (e) { /* ignore */ } };
@@ -3793,6 +3868,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
             url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
             body.replaceWith(h('iframe', { class: 'pdf', src: url, title: f.name }));
           }
+        } else if (/^text\//.test(f.mime) || /\.(txt|md|csv|log|json|xml|py|js|java|c|cpp|h|cs|html|css|sql)$/i.test(f.name)) {
+          const enc = bytes[0] === 0xFF && bytes[1] === 0xFE ? 'utf-16le' : bytes[0] === 0xFE && bytes[1] === 0xFF ? 'utf-16be' : 'utf-8';
+          body.replaceChildren(h('pre', { class: 'vtext' }, new TextDecoder(enc).decode(bytes.slice(0, 400000))));
         } else {
           body.replaceChildren(h('div', { class: 'msg' }, h('p', null, T('offNoView')), h('button', { class: 'save', onclick: save }, T('offSave'))));
         }
@@ -3862,9 +3940,26 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       h('div', { class: 'head' }, h('h1', null, D.course.name),
         h('p', null, T('offTitle'), '. ', T('offSaved', { d: new Date(D.saved * 1000).toLocaleString(D.lang) }), '. ', T('offFiles', { n: total }), '. ',
           h('a', { href: D.course.url }, D.course.full || D.course.name))),
-      D.notes ? h('section', { class: 'notes' }, h('h2', null, T('offNotes')), h('pre', null, D.notes)) : null,
+      D.notes ? h('section', { class: 'notes' }, h('h2', null, T('offNotes')), md(D.notes)) : null,
       filter, list));
 
+    // Notes are light Markdown: headings, lists, checkboxes, bold and italics
+    function md(text) {
+      const inline = (line) => {
+        const out = []; const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g; let last = 0, m;
+        while ((m = re.exec(line))) { out.push(line.slice(last, m.index)); out.push(m[0].startsWith('**') ? h('strong', null, m[0].slice(2, -2)) : h('em', null, m[0].slice(1, -1))); last = re.lastIndex; }
+        out.push(line.slice(last)); return out;
+      };
+      const box = h('div', { class: 'md' }); let ul = null;
+      String(text).split('\n').forEach((line) => {
+        const head = /^(#{1,3})\s+(.*)$/.exec(line), ck = /^\s*[-*]\s+\[([ xX])\]\s+(.*)$/.exec(line), li = /^\s*[-*]\s+(.*)$/.exec(line);
+        if (ck || li) { if (!ul) { ul = h('ul'); box.append(ul); } ul.append(ck ? h('li', { class: 'ck' }, ck[1].trim() ? '☑ ' : '☐ ', ...inline(ck[2])) : h('li', null, ...inline(li[1]))); return; }
+        ul = null;
+        if (head) box.append(h(head[1].length === 1 ? 'h3' : 'h4', null, ...inline(head[2])));
+        else if (line.trim()) box.append(h('p', null, ...inline(line)));
+      });
+      return box;
+    }
     const fileList = (it) => h('div', { class: 'files' }, it.files.map((f) => (f.st === 'ok'
       ? h('button', { onclick: () => openFile(f) }, f.name, h('span', { class: 'dim' }, ' · ' + fmtSize(f.size)))
       : h('span', { class: 'dim' }, f.name ? f.name + ': ' : '', f.st === 'big' ? T('offTooBig') : T('offMissing')))));
@@ -3894,7 +3989,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         it.ex ? exChips(it) : null,
         it.files && !single ? fileList(it) : null,
         !it.files && it.mod !== 'resource' ? h('span', { class: 'dim' }, kind ? kind + ' · ' : '', T('offOnline')) : null,
-        it.note ? h('span', { class: 'note' }, it.note) : null));
+        it.note ? h('div', { class: 'note' }, md(it.note)) : null));
     };
     const draw = () => {
       const q = norm(filter.value.trim());
@@ -3968,7 +4063,19 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       for (let i = 1; i <= Math.min(doc.numPages, FS_MAX_PAGES) && chars < FS_MAX_CHARS; i++) {
         const page = await doc.getPage(i);
         const tc = await page.getTextContent();
-        const text = tc.items.map((x) => (x.str || '') + (x.hasEOL ? '\n' : '')).join('').replace(/[ \t ]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+        let text = '', prev = null;
+        for (const x of tc.items) {
+          const str = x.str || '';
+          if (prev && str && x.transform && prev.transform) {
+            const size = Math.abs(x.transform[3]) || Math.abs(x.transform[0]) || 10;
+            const sameLine = Math.abs(x.transform[5] - prev.transform[5]) < size * 0.5;
+            const gap = x.transform[4] - (prev.transform[4] + (prev.width || 0));
+            if (!/\s$/.test(text) && !/^\s/.test(str) && (!sameLine || gap > size * 0.15)) text += sameLine ? ' ' : '\n';
+          }
+          text += str + (x.hasEOL ? '\n' : '');
+          if (str || x.hasEOL) prev = x;
+        }
+        text = text.replace(/[ \t ]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
         pages.push(text);
         chars += text.length;
         page.cleanup();
@@ -4054,8 +4161,10 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       await pool(todo, 2, async (u) => {
         if (fsState.stop) return;
         const rec = { k: u.k, sig: u.sig, course: u.course, cmid: u.cmid, name: u.name, url: u.url || '', ftype: u.ftype || '', t: NOW(), st: 'ok', kind: '', pages: [] };
+        let got = false;
         try {
           const f = await fetchFile(u.entry);
+          got = true;
           if (f.data.length > FS_MAX_BYTES) rec.st = 'big';
           else {
             const r = await fileText(f.data);
@@ -4064,8 +4173,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
             rec.st = !r.kind ? 'old' : r.pages.some((p) => p.trim()) ? 'ok' : 'notext';
           }
         } catch (e) {
-          // A damaged file stays skipped; anything else (network, logged out) is tried again next time
-          rec.st = e && /InvalidPDF|FormatError/.test(e.name || '') ? 'bad' : 'error';
+          // Downloaded but unreadable means damaged: stays skipped until the file changes.
+          // A failed download (network, logged out) is tried again next time.
+          rec.st = got ? 'bad' : 'error';
           console.warn('[tsu] could not read', u.name, e);
         }
         await fsPut(rec);
@@ -4104,13 +4214,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     }
     return out.sort((a, b) => b.score - a.score).slice(0, limit || 30);
   }
-  function hlWords(text, words) {
-    const frag = document.createDocumentFragment();
-    const ws = words.filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    if (!ws.length) { frag.append(text); return frag; }
-    text.split(new RegExp('(' + ws.join('|') + ')', 'gi')).forEach((part, i) => frag.append(i % 2 ? h('mark', { class: 't-hl' }, part) : part));
-    return frag;
-  }
+  function hlWords(text, words) { return markMatches(text, words.filter(Boolean)); }
+
   function fsOpen(r, page, q) {
     const item = r.k.startsWith('r:') ? { id: r.cmid, name: r.name, mod: 'resource', ftype: r.ftype || (r.kind === 'pdf' ? 'pdf' : r.kind === 'pptx' ? 'powerpoint' : 'document') } : null;
     if (feat('preview')) openPreview({ title: r.name, item, url: r.url, name: r.name, page, find: q });
@@ -4133,7 +4238,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         h('span', { class: 't-row-sub' },
           c ? h('span', null, courseName(c)) : null,
           r.kind !== 'docx' ? h('span', { class: 't-fhit-pages' },
-            shown.map((p) => h('button', { class: 't-pg' + (p.n === first.n ? ' on' : ''), title: t('fsOpenAt', { n: p.n }), onclick: () => fsOpen(r, p.n, q) }, pageLabel(p.n))),
+            shown.map((p) => h('button', { class: 't-pg' + (p.n === first.n ? ' on' : ''), title: t(r.kind === 'pptx' ? 'fsOpenSlide' : 'fsOpenAt', { n: p.n }), onclick: () => fsOpen(r, p.n, q) }, pageLabel(p.n))),
             pages.length > shown.length ? h('span', { class: 't-faint' }, t('fsMorePages', { n: pages.length - shown.length })) : null) : null)));
   }
   // The "Inside files" status box on the search page
@@ -4217,7 +4322,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         blobUrl = URL.createObjectURL(new Blob([f.data], { type: mime }));
         body.replaceChildren(h('div', { class: 't-drawer-img' }, h('img', { src: blobUrl, alt: fname })));
       } else if (kind === 'text' || kind === 'sourcecode') {
-        body.replaceChildren(h('pre', { class: 't-drawer-pre' }, new TextDecoder().decode(f.data.slice(0, 400000))));
+        body.replaceChildren(h('pre', { class: 't-drawer-pre' }, decodeText(f.data.slice(0, 400000))));
       } else if (kind === 'document' || kind === 'spreadsheet' || kind === 'powerpoint') {
         const isZip = f.data[0] === 0x50 && f.data[1] === 0x4B;
         const isOle = f.data[0] === 0xD0 && f.data[1] === 0xCF;
@@ -4228,7 +4333,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
           if (kind === 'spreadsheet') await renderSheet(f.data, body, alive);
           else if (isOle) old();
           else if (!isZip || /^(odt|odp|rtf)$/.test(ext)) throw new Error('Unsupported format');
-          else if (kind === 'document') await renderDocx(f.data, body, alive);
+          else if (kind === 'document') await renderDocx(f.data, body, alive, extraUrls);
           else {
             await renderPptx(f.data, body, extraUrls, alive);
             const fig = page && body.querySelectorAll('.t-ppt-fig')[page - 1];
@@ -4731,6 +4836,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     keys.forEach((k) => (on ? done.add(k) : done.delete(k)));
     if (done.size) exDone[it.id] = [...done]; else delete exDone[it.id];
     store.set('exDone', exDone);
+    document.querySelectorAll('.t-exmode-n').forEach((b) => b.upd && b.upd());
   }
 
   // Week sections are named like "7 December - 13 December" (in any of the site's languages)
@@ -4869,7 +4975,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         const cnt = exCountEl(x.it);
         return h('div', null,
           h('div', { class: 't-row' },
-            h('span', { class: 't-type', vars: { '--tc': courseColor(x.c) } }, 'EX'),
+            h('span', { class: 't-type', vars: { '--tc': courseColor(x.c) } }, (BADGES[LANG] && BADGES[LANG].ex) || 'EX'),
             h('div', { class: 't-row-main' },
               h('a', { class: 't-row-title', href: '#/course/' + x.c + '?ex=1' }, x.it.name),
               h('span', { class: 't-row-sub' }, courseTag(x.c), x.cur ? ' ' + t('exCurrent') : ' ' + x.sec)),
@@ -4939,7 +5045,12 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       .map((x) => ({ c: x.c, n: tidy(x.n), s: x.grade.s, m: x.grade.m, src: 'moodle', url: reviewHref(x) || x.url }))
       .concat(myGrades.map((x) => Object.assign({ src: 'me' }, x)));
   }
-  const avgPct = (l) => (l.length ? (l.reduce((a, x) => a + x.s / x.m, 0) / l.length) * 100 : 0);
+  // Points over points, so a 2-point quiz doesn't count as much as a 50-point exam
+  const avgPct = (l) => {
+    const ok = l.filter((x) => x.m > 0 && x.s >= 0 && Number.isFinite(x.s / x.m));
+    const m = ok.reduce((a, x) => a + x.m, 0);
+    return m ? Math.min(100, ok.reduce((a, x) => a + Math.min(x.s, x.m), 0) / m * 100) : 0;
+  };
   function ring(p, label) {
     const el = document.createElement('span');
     el.className = 't-ring';
@@ -4955,14 +5066,18 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const courseSel = h('select', { class: 't-input', 'aria-label': t('pickCourse') }, h('option', { value: '0' }, t('general')),
       sortCourses((mem.courses || []).filter((c) => !hiddenCourses.has(c.id))).map((c) => h('option', { value: c.id }, courseName(c))));
     const nameIn = h('input', { class: 't-input', placeholder: t('gradeName'), 'aria-label': t('gradeName') });
-    const sIn = h('input', { class: 't-input', type: 'number', step: 'any', min: '0', inputmode: 'decimal', 'aria-label': t('score') });
-    const mIn = h('input', { class: 't-input', type: 'number', step: 'any', min: '0', inputmode: 'decimal', value: '10', 'aria-label': t('outOf') });
+    const sIn = h('input', { class: 't-input', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': t('score') });
+    const mIn = h('input', { class: 't-input', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: '10', 'aria-label': t('outOf') });
+    // "7,5" and "7.5" both work; anything else is not a number
+    const num = (v) => (/^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? parseFloat(v.replace(',', '.')) : NaN);
     const form = h('form', {
       class: 't-panel t-gform', onsubmit: (e) => {
         e.preventDefault();
-        const s = parseFloat(sIn.value), m = parseFloat(mIn.value);
+        const s = num(sIn.value), m = num(mIn.value);
         if (!nameIn.value.trim()) { nameIn.focus(); return; }
-        if (isNaN(s) || !(m > 0)) { sIn.focus(); return; }
+        if (!(m > 0 && m <= 100000)) { mIn.setAttribute('aria-invalid', 'true'); mIn.focus(); toast(t('gradeBad')); return; }
+        if (!(s >= 0 && s <= m)) { sIn.setAttribute('aria-invalid', 'true'); sIn.focus(); toast(t('gradeBad')); return; }
+        sIn.removeAttribute('aria-invalid'); mIn.removeAttribute('aria-invalid');
         myGrades.push({ id: Date.now(), c: +courseSel.value, n: nameIn.value.trim(), s, m, t: NOW() });
         persistGrades(); buzz(); nameIn.value = ''; sIn.value = ''; draw(); nameIn.focus();
       },
@@ -5068,6 +5183,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       const text = ta.value.trim();
       if (!text || sendBtn.disabled) return;
       sendBtn.disabled = true;
+      list.querySelectorAll('.t-bubble.fail').forEach((b) => b.remove());
       const pending = bubble({ from: USERID, text, time: NOW() });
       pending.classList.add('pending');
       if (list.querySelector('.t-empty, [aria-busy]')) list.replaceChildren();
@@ -5155,7 +5271,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     studySync();
     if (JSON.stringify(study.running) !== was) { if (route().name === 'study') render(); else refreshChrome(); }
   });
-  const studyWeekTotal = () => { const ws = weekStart(); return study.sessions.filter((s) => s.s >= ws).reduce((a, s) => a + s.d, 0); };
+  const inWeek = (x, ws) => Math.max(0, x.s + x.d - Math.max(x.s, ws));
+  const studyWeekTotal = () => { const ws = weekStart(); return study.sessions.reduce((a, x) => a + inWeek(x, ws), 0); };
   function studyTick() {
     const r = study.running;
     if (!r) { clearInterval(studyIv); studyIv = null; return; }
@@ -5225,15 +5342,15 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
 
     // This week
     const ws = weekStart();
-    const wk = study.sessions.filter((s) => s.s >= ws);
-    const total = wk.reduce((a, s) => a + s.d, 0);
+    const wk = study.sessions.filter((x) => inWeek(x, ws) > 0);
+    const total = wk.reduce((a, x) => a + inWeek(x, ws), 0);
     const byC = {};
-    wk.forEach((s) => { byC[s.c] = (byC[s.c] || 0) + s.d; });
+    wk.forEach((x) => { byC[x.c] = (byC[x.c] || 0) + inWeek(x, ws); });
     const rows = Object.entries(byC).sort((a, b) => b[1] - a[1]);
     const max = rows.length ? rows[0][1] : 1;
     const days = Array.from({ length: 7 }, (_, i) => {
       const a = ws + i * 86400;
-      return { a, d: wk.filter((s) => s.s >= a && s.s < a + 86400).reduce((x, s) => x + s.d, 0) };
+      return { a, d: wk.reduce((x, s) => x + Math.max(0, Math.min(s.s + s.d, a + 86400) - Math.max(s.s, a)), 0) };
     });
     const dmax = Math.max(1, ...days.map((x) => x.d));
     const todayIdx = Math.floor((NOW() - ws) / 86400);
@@ -5405,10 +5522,14 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     setTimeout(() => input.focus(), 0);
   }
   function snippet(text, q) {
-    const i = norm(text).indexOf(norm(q));
-    if (i < 0) return text.slice(0, 120);
-    const s = Math.max(0, i - 40);
-    return (s ? '…' : '') + text.slice(s, i + q.length + 80).replace(/\n/g, ' ') + (i + q.length + 80 < text.length ? '…' : '');
+    const { n, map } = normMap(text || '');
+    const nq = norm(q);
+    const j = n.indexOf(nq);
+    if (j < 0) return text.slice(0, 120);
+    const i = map[j], end = map[j + nq.length];
+    let st = Math.max(0, i - 40);
+    while (st > 0 && /[\u0300-\u036f]/.test(text[st])) st--; // don't start on a lone accent
+    return (st ? '…' : '') + text.slice(st, end + 80).replace(/\n/g, ' ') + (end + 80 < text.length ? '…' : '');
   }
 
   /* ------------------------------------------------------------------ *
@@ -5513,6 +5634,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const doc = await fetchDoc('/course/index.php?categoryid=' + id + '&browse=courses&perpage=500&page=0');
     const list = parseCourseBoxes(doc);
     store.set(key, { t: NOW(), list });
+    const ck = store.get('catKeys', []).filter(isStr);
+    if (!ck.includes(key)) { ck.push(key); store.set('catKeys', ck); }
     return list;
   }
 
@@ -5960,6 +6083,19 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.15.0', items: [{
+      en: 'Search finds and highlights words with or without accents, file text from PDFs keeps its spaces, and text files saved on Windows open correctly.',
+      ka: 'ძიება სიტყვებს აქცენტებით და მათ გარეშეც პოულობს და მონიშნავს, PDF-ების ტექსტში გამოტოვებები აღარ იკარგება და Windows-ზე შენახული ტექსტური ფაილები სწორად იხსნება.',
+      fr: 'La recherche trouve et surligne les mots avec ou sans accents, le texte des PDF garde ses espaces et les fichiers texte enregistrés sous Windows s’ouvrent correctement.',
+      ru: 'Поиск находит и подсвечивает слова с диакритикой и без неё, в тексте из PDF больше не пропадают пробелы, а текстовые файлы из Windows открываются правильно.' }, {
+      en: 'Grades accept 7,5 as well as 7.5, refuse scores above the maximum, and the average now counts points, so a big exam weighs more than a small quiz.',
+      ka: 'ქულებში შეგიძლია ჩაწერო 7,5-იც და 7.5-იც, მაქსიმუმზე მეტი ქულა აღარ მიიღება, საშუალო კი ქულებით ითვლება, ასე რომ დიდი გამოცდა პატარა ქვიზზე მეტს იწონის.',
+      fr: 'Les notes acceptent 7,5 comme 7.5, refusent une note au-dessus du maximum, et la moyenne compte les points : un gros examen pèse plus qu’un petit quiz.',
+      ru: 'В оценках можно писать и 7,5, и 7.5, балл выше максимума не принимается, а среднее теперь считается по баллам, так что большой экзамен весит больше маленького теста.' }, {
+      en: 'Smaller fixes: overdue items show their date, opening a notification lowers the badge at once, Backup now saves everything, Reset all clears everything, and Settings shows how much file text is stored with a button to clear it.',
+      ka: 'პატარა გასწორებები: ვადაგასულ დავალებებს თარიღი უჩანს, შეტყობინების გახსნისას მთვლელი მაშინვე კლებულობს, ექსპორტი ყველაფერს ინახავს, „ყველაფრის გადაყენება“ ყველაფერს შლის, პარამეტრებში კი ჩანს, რამდენი ფაილის ტექსტია შენახული, და მისი წაშლაც შეიძლება.',
+      fr: 'Petites corrections : les tâches en retard affichent leur date, ouvrir une notification baisse le compteur tout de suite, l’export enregistre tout, « Tout réinitialiser » efface tout, et les Paramètres montrent la place prise par le texte des fichiers avec un bouton pour l’effacer.',
+      ru: 'Мелкие исправления: у просроченных заданий видна дата, открытое уведомление сразу уменьшает счётчик, экспорт сохраняет всё, «Сбросить всё» удаляет всё, а в настройках видно, сколько места занимает текст файлов, и его можно очистить.' }] },
     { v: '0.14.1', items: [{
       en: 'Easier to read: accent, status and small grey text now have enough contrast on every theme, including Paper and any custom colour.',
       ka: 'უფრო ადვილად იკითხება: აქცენტის, სტატუსის და პატარა ნაცრისფერ ტექსტს ახლა საკმარისი კონტრასტი აქვს ყველა თემაზე, მათ შორის „ქაღალდზე“ და ნებისმიერ შენს ფერზე.',
@@ -6047,7 +6183,10 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const cur = scriptVersion();
     // A new install gets the tour instead of a list of changes it never saw
     if (FIRST_RUN) { store.set('seenVersion', cur); setTimeout(tour, 700); return; }
-    const seen = store.get('seenVersion', FIRST_NOTED);
+    let seen = store.get('seenVersion', FIRST_NOTED);
+    // A damaged value would list every version; a newer one (after going back a version)
+    // would hide every note from now on. Treat both as "seen up to now".
+    if (!/^\d+(\.\d+){0,3}$/.test(String(seen)) || cmpVer(seen, cur) > 0) { store.set('seenVersion', cur); return; }
     if (cmpVer(seen, cur) >= 0) return;
     if (!CHANGES.some((c) => cmpVer(c.v, seen) > 0 && cmpVer(c.v, cur) <= 0)) { store.set('seenVersion', cur); return; }
     setTimeout(() => whatsNew(seen), 700);
@@ -6128,7 +6267,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       box.replaceChildren(
         h('div', { class: 't-tour-ic' }, icon(ic)),
         h('h2', { id: 't-tour-h' }, t(title)),
-        h('p', { class: 't-tour-b' }, t(body)),
+        h('p', { class: 't-tour-b' }, t(body === 'tourB1' && !isLively() ? 'tourB1m' : body)),
         h('div', { class: 't-tour-f' },
           h('div', { class: 't-tour-dots', 'aria-label': t('tourStep', { a: i + 1, b: steps.length }) },
             steps.map((_, k) => h('i', { class: k === i ? 'on' : null }))),
@@ -6216,6 +6355,18 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const apply = () => { saveSettings(); applyTheme(); render(); };
     const seg = (key, options) => h('div', { class: 't-seg', role: 'group' }, options.map(([v, label]) =>
       h('button', { 'aria-pressed': String(settings[key]) === String(v) ? 'true' : 'false', onclick: () => { settings[key] = v; apply(); } }, label)));
+    // How much text "Search inside files" keeps on this device, with a way to clear it
+    const fsBox = h('div', { class: 't-fs-line' });
+    const fsInfo = () => {
+      if (typeof indexedDB === 'undefined') return;
+      fsLoad().then((m) => {
+        const recs = [...m.values()];
+        const bytes = recs.reduce((a, r) => a + JSON.stringify(r).length * 2, 0);
+        fsBox.replaceChildren(h('span', { class: 't-muted' }, t('fsStore', { n: recs.filter((r) => r.st === 'ok').length, mb: (bytes / 1048576).toFixed(1) })));
+        if (recs.length) fsBox.append(h('button', { class: 't-btn ghost sm', onclick: () => fsClear().then(() => { store.del('fsLast'); toast(t('fsCleared')); fsInfo(); }) }, t('fsClearBtn')));
+      }).catch(() => fsBox.replaceChildren());
+    };
+    fsInfo();
     const row = (label, ...control) => h('div', { class: 't-set' }, h('div', { class: 't-set-l' }, label), h('div', null, ...control));
     const check = (key, label) => h('label', { class: 't-check' },
       h('input', { type: 'checkbox', checked: settings[key] ? true : null, onchange: (e) => { settings[key] = e.target.checked; apply(); } }), h('span', null, label));
@@ -6239,7 +6390,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
           }))),
       row(t('theme'), seg('theme', [['slate', t('themeSlate')], ['midnight', t('themeMidnight')], ['paper', t('themePaper')]])),
       row(t('accent'), h('div', { class: 't-swatches' },
-        ACCENTS.map(([n, c]) => h('button', { class: 't-sw', vars: { '--s': c }, title: n, 'aria-label': n, 'aria-pressed': settings.accent === c ? 'true' : 'false', onclick: () => { settings.accent = c; apply(); } })),
+        ACCENTS.map(([n, c]) => h('button', { class: 't-sw', vars: { '--s': c }, title: swName(c), 'aria-label': swName(c), 'aria-pressed': settings.accent === c ? 'true' : 'false', onclick: () => { settings.accent = c; apply(); } })),
         h('label', { class: 't-sw-custom', title: t('custom'), style: isCustom ? { background: settings.accent, borderStyle: 'solid' } : null }, isCustom ? null : '+', customInput))),
       row(t('textSize'), seg('textSize', [['small', t('small')], ['medium', t('medium')], ['large', t('large')]])),
       row(t('density'), seg('density', [['comfortable', t('comfortable')], ['compact', t('compact')]])),
@@ -6251,22 +6402,26 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       row(t('courses'), check('tidyNames', t('tidyNames')), check('showUnavailable', t('showUnavailable'))),
 
       h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('features')),
-      row(t('features'), [['tasks', t('fTasks')], ['news', t('fNews')], ['preview', t('fPreview')], ['itemNotes', t('fItemNotes')], ['chat', t('fChat')], ['grades', t('fGrades')], ['study', t('fStudy')], ['exercises', t('fEx')], ['fileSearch', t('fFiles')]]
+      row('', [['tasks', t('fTasks')], ['news', t('fNews')], ['preview', t('fPreview')], ['itemNotes', t('fItemNotes')], ['chat', t('fChat')], ['grades', t('fGrades')], ['study', t('fStudy')], ['exercises', t('fEx')], ['fileSearch', t('fFiles')]]
         .map(([k, label]) => h('label', { class: 't-check' },
-          h('input', { type: 'checkbox', checked: feat(k) ? true : null, onchange: (e) => { settings.features = Object.assign({}, settings.features, { [k]: e.target.checked }); saveSettings(); refreshChrome(); } }),
+          h('input', { type: 'checkbox', checked: feat(k) ? true : null, onchange: (e) => {
+            settings.features = Object.assign({}, settings.features, { [k]: e.target.checked }); saveSettings(); refreshChrome();
+            if (k === 'fileSearch' && !e.target.checked && typeof indexedDB !== 'undefined') { fsClear().then(() => { store.del('fsLast'); fsInfo(); }).catch(() => {}); }
+          } }),
           h('span', null, label))), h('div', { class: 't-hint' }, t('featuresHint'))),
 
       h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('otherPages')),
-      row(t('otherPages'), check('restyleOther', t('restyle'))),
+      row('', check('restyleOther', t('restyle'))),
 
       h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('data')),
-      row(t('data'), h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+      row('', h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
         h('button', { class: 't-btn', onclick: exportData }, icon('download'), t('exportData')),
         (() => {
           const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, tabindex: '-1', onchange: importData });
           return h('span', { style: { display: 'contents' } }, h('button', { class: 't-btn', type: 'button', onclick: () => file.click() }, t('importData')), file);
         })(),
         h('button', { class: 't-btn ghost', style: { color: 'var(--bad)' }, onclick: resetAll }, t('reset')))),
+      typeof indexedDB !== 'undefined' ? row(t('fFiles'), fsBox) : null,
       row(t('keepAlive'), h('label', { class: 't-check' },
         h('input', { type: 'checkbox', checked: settings.keepAlive ? true : null, onchange: (e) => { settings.keepAlive = e.target.checked; saveSettings(); keepAliveSync(); } }),
         h('span', null, t('keepAliveOn'))), h('div', { class: 't-hint' }, t('keepAliveHint'))),
@@ -6280,7 +6435,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
 
   function exportData() {
-    const data = { v: 1, settings, pins: [...pins], hiddenCourses: [...hiddenCourses], notes, courseMeta, recentSearches, itemNotes, myGrades, study, exDone };
+    const data = { v: 1, settings, pins: [...pins], hiddenCourses: [...hiddenCourses], notes, courseMeta, recentSearches, itemNotes, myGrades,
+      study: { sessions: study.sessions, running: null }, exDone, opened, savedCats: store.get('savedCats', []),
+      studyLen: store.get('studyLen', 25), studyCourse: store.get('studyCourse', 0) };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'tsu-renovate-backup.json');
   }
   function importData(e) {
@@ -6301,6 +6458,10 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         myGrades: arr(d.myGrades, isObj),
         study: isObj(d.study) && isArr(d.study.sessions) ? { sessions: d.study.sessions.filter((x) => isObj(x) && typeof x.s === 'number' && typeof x.d === 'number'), running: null } : null,
         exDone: isObj(d.exDone) ? cleanMap(d.exDone, isArr) : null,
+        opened: isObj(d.opened) ? cleanMap(d.opened, isArr) : null,
+        savedCats: arr(d.savedCats, (x) => isNumOrStr(x) || isObj(x)),
+        studyLen: typeof d.studyLen === 'number' && d.studyLen >= 0 && d.studyLen <= 600 ? d.studyLen : null,
+        studyCourse: typeof d.studyCourse === 'number' ? d.studyCourse : null,
       };
       if (Object.values(fields).every((v) => v === null)) throw new Error('empty');
       for (const k in fields) if (fields[k] !== null) store.set(k, fields[k]);
@@ -6310,7 +6471,10 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   function resetAll() {
     if (!confirm(t('resetConfirm'))) return;
     ['settings', 'pins', 'hiddenCourses', 'notes', 'courseMeta', 'seen', 'gone', 'recentSearches', 'coursesList', 'lastBgCheck',
-      'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast', 'packs'].forEach(store.del);
+      'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast', 'packs',
+      'logoUrl', 'seenVersion', 'tourDone', 'keepAlive'].forEach(store.del);
+    store.get('catKeys', []).filter(isStr).forEach(store.del);
+    store.del('catKeys');
       if (typeof indexedDB !== 'undefined') fsClear().catch(() => {});
     store.get('cachedCourses', []).filter(isNumOrStr).forEach((id) => store.del(cacheKey(id)));
     store.del('cachedCourses');
