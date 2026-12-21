@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.16.0
+// @version      0.16.1
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -425,7 +425,7 @@
       tourByeB: 'Explore at your own pace. If something doesn’t work, Settings has a Report a problem button.',
       tourNext: 'Next', tourBack: 'Back', tourDone: 'Get started', tourSkip: 'Skip', tourStep: '{a} of {b}', tourRow: 'Tour', tourAgain: 'Show the tour again',
       keepAlive: 'Stay logged in', keepAliveOn: 'Keep me logged in while e-learning is open',
-      keepAliveHint: 'Moodle logs you out after a while without activity. This checks in with the site every 10 minutes while a tab is open. Leave it off on shared computers.',
+      keepAliveHint: 'Moodle logs you out after a while without activity. This checks in with the site every few minutes while a tab is open, and again as soon as you come back to it. Leave it off on shared computers.',
       repBtn: 'Report a problem', repWhat: 'What went wrong?', repPh: 'For example: the Tasks page is empty, but I have an assignment due on Friday.',
       repIncl: 'Added automatically', repPrivacy: 'No names, messages, grades or course contents. Only what is listed here.',
       repCopy: 'Copy report', repCopied: 'Report copied. Paste it wherever you report problems.', repGitHub: 'Open on GitHub', repClose: 'Close',
@@ -444,7 +444,7 @@
       tourByeB: 'დაათვალიერე შენი ტემპით. თუ რამე არ მუშაობს, პარამეტრებში არის ღილაკი „პრობლემის შეტყობინება“.',
       tourNext: 'შემდეგი', tourBack: 'უკან', tourDone: 'დაწყება', tourSkip: 'გამოტოვება', tourStep: '{a} / {b}', tourRow: 'გაცნობა', tourAgain: 'გაცნობის თავიდან ნახვა',
       keepAlive: 'სისტემაში დარჩენა', keepAliveOn: 'არ გამომიყვანო სისტემიდან, სანამ e-learning ღიაა',
-      keepAliveHint: 'Moodle უმოქმედობის შემდეგ სისტემიდან გამოგიყვანს. ეს ყოველ 10 წუთში ეხმიანება საიტს, სანამ ჩანართი ღიაა. საერთო კომპიუტერზე ნუ ჩართავ.',
+      keepAliveHint: 'Moodle უმოქმედობის შემდეგ სისტემიდან გამოგიყვანს. ეს რამდენიმე წუთში ერთხელ ეხმიანება საიტს, სანამ ჩანართი ღიაა, და ისევ, როგორც კი მას დაუბრუნდები. საერთო კომპიუტერზე ნუ ჩართავ.',
       repBtn: 'პრობლემის შეტყობინება', repWhat: 'რა მოხდა?', repPh: 'მაგალითად: დავალებების გვერდი ცარიელია, თუმცა პარასკევს ჩასაბარებელი მაქვს.',
       repIncl: 'ავტომატურად დაემატება', repPrivacy: 'სახელები, შეტყობინებები, ქულები და კურსების შიგთავსი არ ემატება. მხოლოდ ის, რაც აქ ჩანს.',
       repCopy: 'ანგარიშის კოპირება', repCopied: 'ანგარიში დაკოპირდა. ჩასვი იქ, სადაც პრობლემებს აგზავნი.', repGitHub: 'GitHub-ზე გახსნა', repClose: 'დახურვა',
@@ -463,7 +463,7 @@
       tourByeB: 'Explorez à votre rythme. Si quelque chose ne marche pas, les Réglages ont un bouton Signaler un problème.',
       tourNext: 'Suivant', tourBack: 'Retour', tourDone: 'Commencer', tourSkip: 'Passer', tourStep: '{a} sur {b}', tourRow: 'Visite', tourAgain: 'Revoir la visite',
       keepAlive: 'Rester connecté', keepAliveOn: 'Me garder connecté tant qu’e-learning est ouvert',
-      keepAliveHint: 'Moodle vous déconnecte après un moment d’inactivité. Ceci contacte le site toutes les 10 minutes tant qu’un onglet est ouvert. Laissez désactivé sur un ordinateur partagé.',
+      keepAliveHint: 'Moodle vous déconnecte après un moment d’inactivité. Ceci contacte le site toutes les quelques minutes tant qu’un onglet est ouvert, et dès que vous y revenez. Laissez désactivé sur un ordinateur partagé.',
       repBtn: 'Signaler un problème', repWhat: 'Qu’est-ce qui ne va pas ?', repPh: 'Par exemple : la page Tâches est vide, alors que j’ai un devoir pour vendredi.',
       repIncl: 'Ajouté automatiquement', repPrivacy: 'Aucun nom, message, note ni contenu de cours. Seulement ce qui est listé ici.',
       repCopy: 'Copier le rapport', repCopied: 'Rapport copié. Collez-le là où vous signalez les problèmes.', repGitHub: 'Ouvrir sur GitHub', repClose: 'Fermer',
@@ -482,7 +482,7 @@
       tourByeB: 'Осваивайтесь в своём темпе. Если что-то не работает, в Настройках есть кнопка «Сообщить о проблеме».',
       tourNext: 'Далее', tourBack: 'Назад', tourDone: 'Начать', tourSkip: 'Пропустить', tourStep: '{a} из {b}', tourRow: 'Знакомство', tourAgain: 'Показать знакомство снова',
       keepAlive: 'Не выходить', keepAliveOn: 'Не выходить из системы, пока e-learning открыт',
-      keepAliveHint: 'Moodle выходит из системы после бездействия. Это обращается к сайту каждые 10 минут, пока вкладка открыта. На общем компьютере не включайте.',
+      keepAliveHint: 'Moodle выходит из системы после бездействия. Это обращается к сайту каждые несколько минут, пока вкладка открыта, и сразу, как только вы к ней возвращаетесь. На общем компьютере не включайте.',
       repBtn: 'Сообщить о проблеме', repWhat: 'Что пошло не так?', repPh: 'Например: страница заданий пустая, хотя у меня задание на пятницу.',
       repIncl: 'Добавится автоматически', repPrivacy: 'Без имён, сообщений, оценок и содержимого курсов. Только то, что указано здесь.',
       repCopy: 'Скопировать отчёт', repCopied: 'Отчёт скопирован. Вставьте его туда, куда сообщаете о проблемах.', repGitHub: 'Открыть на GitHub', repClose: 'Закрыть',
@@ -6166,6 +6166,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.16.1', items: [{
+      en: 'Stay logged in works more reliably: it no longer gives up after a brief connection drop, catches up when you return to the tab or your computer wakes, and now also works on the original Moodle pages.',
+      ka: '„სისტემაში დარჩენა“ ახლა უფრო საიმედოდ მუშაობს: კავშირის მოკლე გაწყვეტის შემდეგ აღარ ჩერდება, ჩანართზე დაბრუნებისას ან კომპიუტერის გაღვიძებისას ეწევა და ორიგინალი Moodle-ის გვერდებზეც მუშაობს.',
+      fr: '« Rester connecté » est plus fiable : il ne s’arrête plus après une courte coupure, se rattrape quand vous revenez sur l’onglet ou que l’ordinateur se réveille, et fonctionne aussi sur les pages du Moodle d’origine.',
+      ru: '«Не выходить» работает надёжнее: больше не отключается после короткого обрыва связи, наверстывает, когда вы возвращаетесь во вкладку или компьютер выходит из сна, и теперь работает и на страницах исходного Moodle.' }] },
     { v: '0.16.0', items: [{
       en: 'A new guided tour: it lights up each button in turn and explains what it does, including how to open the original Moodle and how to come back. Play it any time from Settings → Tour.',
       ka: 'ახალი გაცნობა: რიგრიგობით ანათებს თითოეულ ღილაკს და ხსნის, რას აკეთებს, მათ შორის როგორ გახსნა ორიგინალი Moodle და როგორ დაბრუნდე. ნებისმიერ დროს ნახავ: პარამეტრები → გაცნობა.',
@@ -6558,18 +6563,46 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
 
   /* ------------------------------------------------------------------ *
-   * Stay logged in: touch the Moodle session every 10 minutes (opt-in)
+   * Stay logged in (opt-in): check in with Moodle often enough that the session never times out.
+   * TSU ends a session after 2 hours without activity. Browsers pause timers in background tabs
+   * and while the computer sleeps, so besides a regular check-in, check in as soon as the tab
+   * is back in view, online again, or a late timer shows time was lost.
    * ------------------------------------------------------------------ */
-  let keepAliveIv = 0;
-  function keepAliveSync() {
-    clearInterval(keepAliveIv); keepAliveIv = 0;
-    if (!settings.keepAlive || !SESSKEY) return;
-    keepAliveIv = setInterval(() => {
-      ajax('core_session_touch', {}).catch((e) => {
-        // Logged out or the session is gone: nothing left to keep alive
-        if (/log|session|sesskey/i.test(String(e && e.message))) { clearInterval(keepAliveIv); keepAliveIv = 0; }
+  const KEEP_EVERY = 5 * 60 * 1000;
+  let keepIv = 0, keepLast = 0, keepBusy = false, keepOff = false, keepHooked = false;
+  async function keepTouch() {
+    if (keepBusy || keepOff || !settings.keepAlive || !SESSKEY) return;
+    keepBusy = true;
+    try {
+      const r = await req('/lib/ajax/service.php?sesskey=' + encodeURIComponent(SESSKEY) + '&info=core_session_touch', {
+        method: 'POST', data: JSON.stringify([{ index: 0, methodname: 'core_session_touch', args: {} }]), headers: { 'Content-Type': 'application/json' },
       });
-    }, 10 * 60 * 1000);
+      let j = null;
+      try { j = JSON.parse(r.responseText); } catch (e) { /* not JSON: try again next time */ }
+      const code = (j && (j.errorcode || (j[0] && j[0].exception && j[0].exception.errorcode))) || '';
+      // Only a real logout ends it; anything else (network, server hiccup) is tried again
+      if (/requirelogin|servicerequireslogin|invalidsesskey|sessionerr|usernotfullysetup/i.test(code)) keepStop();
+      else if (j && !code) keepLast = Date.now();
+    } catch (e) {
+      if (lastFail === 'login') keepStop();
+    } finally { keepBusy = false; }
+  }
+  function keepStop() { keepOff = true; clearInterval(keepIv); keepIv = 0; }
+  const keepDue = () => { if (Date.now() - keepLast >= KEEP_EVERY) keepTouch(); };
+  function keepAliveSync() {
+    clearInterval(keepIv); keepIv = 0;
+    if (!settings.keepAlive || !SESSKEY || keepOff) return;
+    keepLast = Date.now();
+    // A short tick that only acts when a check-in is due: a paused timer catches up when it fires again
+    keepIv = setInterval(keepDue, 60 * 1000);
+    if (!keepHooked) {
+      keepHooked = true;
+      const back = () => { if (keepIv && document.visibilityState === 'visible') keepDue(); };
+      document.addEventListener('visibilitychange', back);
+      addEventListener('focus', back);
+      addEventListener('online', () => { if (keepIv) keepTouch(); });
+      addEventListener('pageshow', back);
+    }
   }
 
   function viewSettings() {
@@ -7044,9 +7077,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
 
   function restyleOtherPage() {
     // Other Moodle pages (forum editor, quiz) can keep the session alive too
-    if (settings.keepAlive && !SESSKEY) {
+    if (settings.keepAlive && !SESSKEY && document.body && document.body.classList.contains('loggedin')) {
       const lo = document.querySelector('a[href*="logout.php?sesskey="]');
-      const m = lo && /sesskey=([^&]+)/.exec(lo.getAttribute('href'));
+      const m = (lo && /sesskey=([^&]+)/.exec(lo.getAttribute('href'))) || /"sesskey":"([^"]+)"/.exec(document.documentElement.innerHTML);
       if (m) { SESSKEY = decodeURIComponent(m[1]); keepAliveSync(); }
     }
     if (!settings.restyleOther) return;
@@ -7067,6 +7100,10 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     // Original Moodle for this tab: one button, bottom-left, to come back
     const showReturn = () => {
       if (!document.body || document.getElementById('tsu-new')) return;
+      if (settings.keepAlive && !SESSKEY && document.body.classList.contains('loggedin')) {
+        const sk = /"sesskey":"([^"]+)"/.exec(document.documentElement.innerHTML);
+        if (sk) { SESSKEY = sk[1]; keepAliveSync(); }
+      }
       const docLang = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2);
       LANG = settings.lang === 'auto' ? (STR[docLang] ? docLang : 'en') : settings.lang;
       const a = document.createElement('a');

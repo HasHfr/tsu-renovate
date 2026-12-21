@@ -117,6 +117,7 @@ if DEMO:
 
 HITS = {'course': 0}
 SENT = []
+TOUCHES = []  # times of session check-ins, read at /__touches
 
 
 def act(cid, mod, name, ftype=None):
@@ -223,6 +224,8 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         p, qs = u.path, urllib.parse.parse_qs(u.query)
+        if p == '/__touches':
+            return self.send(200, json.dumps(TOUCHES), 'application/json')
         if p == '/__shim.js':
             return self.send(200, open(os.path.join(HERE, 'shim.js'), encoding='utf8').read(), 'text/javascript')
         if p.startswith('/__res/'):
@@ -325,6 +328,16 @@ class H(http.server.BaseHTTPRequestHandler):
         reply = lambda data: self.send(200, json.dumps([{'error': False, 'data': data}]), 'application/json')
         if m == 'core_calendar_get_action_events_by_timesort' and 'noevents' in self.headers.get('Referer', ''):
             return reply({'events': []})
+        if m == 'core_session_touch':
+            # ?loggedout in the page address: answer like Moodle does for an ended session;
+            # ?hiccup: a server error page instead of JSON
+            ref = self.headers.get('Referer', '')
+            TOUCHES.append(int(time.time()))
+            if 'hiccup' in ref:
+                return self.send(500, '<html>Server error</html>')
+            if 'loggedout' in ref:
+                return self.send(200, json.dumps([{'error': True, 'exception': {'message': 'Login required', 'errorcode': 'servicerequireslogin'}}]), 'application/json')
+            return reply(True)
         if m == 'core_message_get_conversation_messages':
             msgs = [{'id': 1, 'useridfrom': 1, 'text': '<p>Hi! Are the slides for week 4 uploaded?</p>', 'timecreated': now - 86400 - 3600},
                     {'id': 2, 'useridfrom': ME, 'text': '<p>Yes, they are in the Week 4 folder.<br>Also the lab sheet.</p>', 'timecreated': now - 86400 - 3000},
