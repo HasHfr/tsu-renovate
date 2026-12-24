@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.5
+// @version      0.17.6
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -2538,18 +2538,36 @@
     if (chip && app) app.appendChild(chip);
     if (study.running) studyTick();
     // The Lively "all clear" numbers were drawn before the counts were known
-    document.querySelectorAll('#tsu-main .t-hstats').forEach((el) => el.replaceWith(heroStats()));
+    document.querySelectorAll('#tsu-main .t-hstats').forEach((el) => { const n = heroStats(); if (n.outerHTML !== el.outerHTML) el.replaceWith(n); });
   }
 
-  // The sidebar and tab bar are redrawn whenever a count changes, often while the pill is still
-  // sliding. Keep the same bar and pill and swap only the links, so the slide carries on.
-  function swapNav(oldEl, newEl, indSel) {
-    const ind = oldEl.querySelector(':scope > ' + indSel);
-    if (!ind || !isLively()) { oldEl.replaceWith(newEl); return newEl; }
-    [...oldEl.childNodes].forEach((n) => { if (n !== ind) n.remove(); });
+  // The sidebar and tab bar are rebuilt on every page change and whenever a count changes, often
+  // while the pill is still sliding. Keep the same bar and pill, and change only what differs
+  // (usually which link is current, or a number), so nothing else is thrown away and redrawn.
+  // The links carry no listeners, so keeping an unchanged one is the same as replacing it.
+  function syncAttrs(oldEl, newEl) {
     [...oldEl.attributes].forEach((a) => { if (a.name !== 'inert' && !newEl.hasAttribute(a.name)) oldEl.removeAttribute(a.name); });
-    [...newEl.attributes].forEach((a) => oldEl.setAttribute(a.name, a.value));
-    oldEl.append(...newEl.childNodes);
+    [...newEl.attributes].forEach((a) => { if (oldEl.getAttribute(a.name) !== a.value) oldEl.setAttribute(a.name, a.value); });
+  }
+  function patchKids(oldEl, newEl, keep) {
+    const o = [...oldEl.childNodes].filter((n) => n !== keep), nw = [...newEl.childNodes];
+    if (o.length !== nw.length) { o.forEach((n) => n.remove()); oldEl.append(...nw); return; }
+    o.forEach((n, i) => {
+      const m = nw[i];
+      if (n.nodeType === 3 && m.nodeType === 3) { if (n.data !== m.data) n.data = m.data; return; }
+      if (n.nodeType === 1 && m.nodeType === 1 && n.tagName === m.tagName) {
+        if (n.outerHTML === m.outerHTML) return;
+        syncAttrs(n, m); patchKids(n, m, null); return;
+      }
+      n.replaceWith(m);
+    });
+  }
+  function swapNav(oldEl, newEl, indSel) {
+    if (!oldEl || !oldEl.isConnected || oldEl.tagName !== newEl.tagName) { if (oldEl) oldEl.replaceWith(newEl); return newEl; }
+    const ind = oldEl.querySelector(':scope > ' + indSel);
+    syncAttrs(oldEl, newEl);
+    patchKids(oldEl, newEl, ind && isLively() ? ind : null);
+    if (ind && !isLively()) ind.remove();
     return oldEl;
   }
 
@@ -3025,13 +3043,20 @@
     ].filter(Boolean));
 
     if (r.q && r.q.get('ex')) sessionStorage.setItem('tsu-ex-' + id, '1');
+    // What a drawn copy showed, without its fetch time
+    const courseKey = (d) => JSON.stringify(Object.assign({}, d, { t: 0 }));
+    let drawnKey = '';
     const load = (force) => {
       const doc = initialCourseDoc && initialCourseDoc.id === id ? initialCourseDoc.doc : null;
       initialCourseDoc = null;
       return getCourseContent(id, { force, doc }).then((data) => {
         if (stale(tok)) return;
         if (!c.fullname && data.title) { c.fullname = data.title; titleEl.textContent = courseName(c); setPageTitle(courseName(c)); }
-        content.replaceChildren(renderCourse(id, data, c));
+        // Unchanged since the saved copy on screen: keep it (open sections, scroll, focus stay as they are)
+        const key = courseKey(data);
+        if (key !== drawnKey || !content.querySelector('.t-sec, .t-empty')) content.replaceChildren(renderCourse(id, data, c));
+        else content.querySelector(':scope > .t-err')?.remove();
+        drawnKey = key;
         tools.querySelector('[data-act="dlall"]').onclick = () => {
           const items = data.sections.filter((s) => !s.unavailable).flatMap((s) => s.items.map((it) => Object.assign({ _prefix: safeName(tidy(s.name)) + '/' }, it)));
           downloadItems(items, courseName(c), id);
@@ -3057,7 +3082,7 @@
     };
     // Show cache instantly, then refresh
     const cached = getCached(id);
-    if (cached) content.replaceChildren(renderCourse(id, cached, c));
+    if (cached) { content.replaceChildren(renderCourse(id, cached, c)); drawnKey = courseKey(cached); }
     // A link to one section or item: scroll there once it is on screen
     const jumpTo = r.q && (r.q.get('mod') ? 'mod-' + r.q.get('mod') : r.q.get('sec') ? 'sec-' + r.q.get('sec') : '');
     let jumped = false;
@@ -6571,6 +6596,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.17.6', items: [{
+      en: 'Smoother: the menu no longer redraws on every page, and a course page no longer redraws when nothing changed, so opened sections and your place stay put.',
+      ka: 'უფრო გლუვი: მენიუ აღარ იხატება თავიდან ყოველ გვერდზე, კურსის გვერდი კი აღარ იხატება, თუ არაფერი შეცვლილა, ამიტომ გახსნილი სექციები და ადგილი უცვლელი რჩება.',
+      fr: 'Plus fluide : le menu ne se redessine plus à chaque page, et une page de cours ne se redessine plus si rien n’a changé : les sections ouvertes et votre position restent en place.',
+      ru: 'Плавнее: меню больше не перерисовывается на каждой странице, а страница курса — если ничего не изменилось, поэтому открытые разделы и место остаются на месте.' }] },
     { v: '0.17.4', items: [{
       en: 'Fast start: the dashboard opens sooner, because the browser no longer loads Moodle’s own scripts there. You can turn it off in Settings.',
       ka: 'სწრაფი გახსნა: მთავარი გვერდი უფრო მალე იხსნება, რადგან ბრაუზერი იქ აღარ ტვირთავს Moodle-ის საკუთარ სკრიპტებს. შეგიძლია გამორთო პარამეტრებში.',
