@@ -19,9 +19,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-180.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="base.css?v=15">
-<link rel="stylesheet" href="desktop.css?v=15" media="(min-width: 761px)">
-<link rel="stylesheet" href="mobile.css?v=15" media="(max-width: 760px)">
+<link rel="stylesheet" href="base.css?v=16">
+<link rel="stylesheet" href="desktop.css?v=16" media="(min-width: 761px)">
+<link rel="stylesheet" href="mobile.css?v=16" media="(max-width: 760px)">
 </head>
 <body>
 
@@ -62,7 +62,7 @@
     </div>
     <div class="stage">
       <div class="win d-only"><div class="bar"><span class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>e-learning.tsu.ge</span></div>
-        <img class="zoom" src="img/lively.webp" width="2400" height="1500" alt="The new home screen: the next deadline with a countdown, the next two weeks, courses and tasks"></div>
+        <img class="zoom" src="img/lively.webp?v=16" width="2400" height="1500" alt="The new home screen: the next deadline with a countdown, the next two weeks, courses and tasks"></div>
       <div class="phone m-only"><img class="zoom" src="img/phone-home.webp" width="780" height="1688" alt="The new home screen on a phone, with the next deadline and a countdown"></div>
     </div>
   </div>
@@ -108,12 +108,14 @@
         </div>
         <img class="pic zoom" src="img/vm-install.webp" width="1865" height="989" loading="lazy" alt="Violentmonkey’s install page with the Install button circled at the top left">
       </li>
-      <li class="panel nopic">
+      <li class="panel">
         <div class="txt">
           <h3><span lang="ka">გახსენი e-learning</span><span lang="en">Open e-learning</span></h3>
-          <p><span lang="ka">შედი ჩვეულებრივ. უკვე ღია იყო? განაახლე გვერდი.</span><span lang="en">Log in as usual. Already open? Reload the page.</span></p>
+          <p><span lang="ka">შედი ჩვეულებრივ, შემდეგ აირჩიე ენა და იერსახე. უკვე ღია იყო? განაახლე გვერდი.</span><span lang="en">Log in as usual, then choose your language and look. Already open? Reload the page.</span></p>
           <div class="act"><a class="btn" href="https://e-learning.tsu.ge/login/index.php"><span lang="ka"><span class="nw">e-learning.tsu.ge-ის</span> გახსნა</span><span lang="en">Open e-learning.tsu.ge</span></a></div>
+          <p class="hint"><span lang="ka">ძველი გვერდი გჭირდება? მენიუს ბოლოში დააჭირე <b>ორიგინალი Moodle</b>. უკან <b>ახალ იერსახეზე დაბრუნება</b> დაგაბრუნებს.</span><span lang="en">Need the old site? Click <b>Original Moodle</b> at the bottom of the menu. <b>Back to the new look</b> brings you back.</span></p>
         </div>
+        <img class="pic zoom" src="img/welcome.webp?v=16" width="2400" height="1500" loading="lazy" alt="The welcome window, where you choose a style, theme, accent colour and text size">
       </li>
     </ol>
     </div>
@@ -146,8 +148,9 @@
       <li class="panel nopic">
         <div class="txt">
           <h3><span lang="ka">გახსენი e-learning</span><span lang="en">Open e-learning</span></h3>
-          <p><span lang="ka">შედი ჩვეულებრივ. ნავიგაცია ეკრანის ქვემოთ გამოჩნდება.</span><span lang="en">Log in as usual. The navigation bar appears at the bottom.</span></p>
+          <p><span lang="ka">შედი ჩვეულებრივ, შემდეგ აირჩიე ენა და იერსახე. ნავიგაცია ეკრანის ქვემოთაა.</span><span lang="en">Log in as usual, then choose your language and look. The navigation bar is at the bottom.</span></p>
           <div class="act"><a class="btn" href="https://e-learning.tsu.ge/login/index.php"><span lang="ka"><span class="nw">e-learning.tsu.ge-ის</span> გახსნა</span><span lang="en">Open e-learning.tsu.ge</span></a></div>
+          <p class="hint"><span lang="ka">ძველი გვერდი გჭირდება? <b>მეტი</b> → <b>ორიგინალი Moodle</b>. უკან <b>ახალ იერსახეზე დაბრუნება</b> დაგაბრუნებს.</span><span lang="en">Need the old site? <b>More</b> → <b>Original Moodle</b>. <b>Back to the new look</b> brings you back.</span></p>
         </div>
       </li>
     </ol>
@@ -163,13 +166,13 @@
         <button role="tab" id="t1" aria-controls="g1" aria-selected="true"><b><span lang="ka">მთავარი</span><span lang="en">Home</span></b><span class="cap"><span lang="ka">ორი კვირის ვადები და ყველა კურსი ერთ ეკრანზე.</span><span lang="en">Two weeks of deadlines and every course on one screen.</span></span></button>
         <button role="tab" id="t2" aria-controls="g2" aria-selected="false" tabindex="-1"><b><span lang="ka">კურსი</span><span lang="en">Course</span></b><span class="cap"><span lang="ka">ფაილები ჩამოტვირთვის გარეშე იხსნება, ან ყველა ერთ <span class="nw">ZIP-ად</span>.</span><span lang="en">Files open without downloading, or all at once as a ZIP.</span></span></button>
         <button role="tab" id="t3" aria-controls="g3" aria-selected="false" tabindex="-1"><b><span lang="ka">დავალებები</span><span lang="en">Tasks</span></b><span class="cap"><span lang="ka">ყველა დავალება და ქვიზი ერთ სიაში, ვადებით.</span><span lang="en">Every assignment and quiz in one list, with due dates.</span></span></button>
-        <button role="tab" id="t4" aria-controls="g4" aria-selected="false" tabindex="-1"><b><span lang="ka">პარამეტრები</span><span lang="en">Settings</span></b><span class="cap"><span lang="ka">თემა, ფერი, ტექსტის ზომა და ენა.</span><span lang="en">Theme, colour, text size and language.</span></span></button>
+        <button role="tab" id="t4" aria-controls="g4" aria-selected="false" tabindex="-1"><b><span lang="ka">პარამეტრები</span><span lang="en">Settings</span></b><span class="cap"><span lang="ka">თემა, ფერი, ტექსტის ზომა, ხმები და ენა.</span><span lang="en">Theme, colour, text size, sounds and language.</span></span></button>
       </div>
       <div class="gal">
-        <figure id="g1" role="tabpanel" aria-labelledby="t1" class="on"><picture><source media="(max-width: 760px)" srcset="img/phone-home.webp"><img class="zoom" src="img/home.webp" width="2400" height="1500" loading="lazy" alt="Home: the next two weeks, courses and tasks"></picture></figure>
-        <figure id="g2" role="tabpanel" aria-labelledby="t2"><picture><source media="(max-width: 760px)" srcset="img/phone-course.webp"><img class="zoom" src="img/course.webp" width="2400" height="1500" loading="lazy" alt="A course page with weekly sections and files"></picture></figure>
-        <figure id="g3" role="tabpanel" aria-labelledby="t3" class="wide"><img class="zoom" src="img/tasks.webp" width="2400" height="1500" loading="lazy" alt="All assignments and quizzes from every course in one list"></figure>
-        <figure id="g4" role="tabpanel" aria-labelledby="t4" class="wide"><img class="zoom" src="img/settings.webp" width="2400" height="1500" loading="lazy" alt="Settings: style, theme, colour, text size and language"></figure>
+        <figure id="g1" role="tabpanel" aria-labelledby="t1" class="on"><picture><source media="(max-width: 760px)" srcset="img/phone-home.webp"><img class="zoom" src="img/home.webp?v=16" width="2400" height="1500" loading="lazy" alt="Home: the next two weeks, courses and tasks"></picture></figure>
+        <figure id="g2" role="tabpanel" aria-labelledby="t2"><picture><source media="(max-width: 760px)" srcset="img/phone-course.webp"><img class="zoom" src="img/course.webp?v=16" width="2400" height="1500" loading="lazy" alt="A course page with weekly sections and files"></picture></figure>
+        <figure id="g3" role="tabpanel" aria-labelledby="t3" class="wide"><img class="zoom" src="img/tasks.webp?v=16" width="2400" height="1500" loading="lazy" alt="All assignments and quizzes from every course in one list"></figure>
+        <figure id="g4" role="tabpanel" aria-labelledby="t4" class="wide"><img class="zoom" src="img/settings.webp?v=16" width="2400" height="1500" loading="lazy" alt="Settings: style, theme, colour, text size and language"></figure>
       </div>
     </div>
     <p class="note"><span lang="ka">სურათებზე კურსები და სახელები გამოგონილია. სურათი დაჭერით დიდდება.</span><span lang="en">Courses and names in the pictures are made up. Click or tap a picture to enlarge it.</span></p>
@@ -180,13 +183,14 @@
   <div class="wrap two">
     <div>
       <h2><span lang="ka">რა არის ახალი</span><span lang="en">What’s new</span></h2>
-      <p class="sub"><span lang="ka">ახლანდელი ვერსია: <b>0.13.1</b>. განახლება თავისით მოდის.</span><span lang="en">Current version: <b>0.13.1</b>. Updates arrive on their own.</span></p>
+      <p class="sub"><span lang="ka">ახლანდელი ვერსია: <b>0.17.1</b>. განახლება თავისით მოდის.</span><span lang="en">Current version: <b>0.17.1</b>. Updates arrive on their own.</span></p>
       <p class="thanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><span lang="ka">მადლობა, რომ ჩემს კოდს იყენებ</span><span lang="en">Thank you for using my script</span></span></p>
     </div>
     <ol class="log panel">
-      <li class="now"><span class="v">0.13.1</span><p><span lang="ka">უსაფრთხოების გასწორებები: <span class="nw">Word-ის</span> ფაილების ბმულები ვეღარ გაუშვებს კოდს, დაზიანებული შენახული მონაცემები კი აღარ შეუშლის ხელს გახსნას.</span><span lang="en">Safety fixes: links in Word files can no longer run code, and damaged saved data no longer stops it from opening.</span></p></li>
-      <li><span class="v">0.13.0</span><p><span lang="ka">სისტემაში დარჩენა, ორიგინალი Moodle ერთ დაჭერაში, პრობლემის შეტყობინება და მოკლე გაცნობა.</span><span lang="en">Stay logged in, the original Moodle one click away, a way to report a problem, and a short tour.</span></p></li>
-      <li><span class="v">0.12.0</span><p><span lang="ka">განახლების შემდეგ პატარა ფანჯარა გაჩვენებს, რა შეიცვალა.</span><span lang="en">After each update, a small window shows what changed.</span></p></li>
+      <li class="now"><span class="v">0.17.1</span><p><span lang="ka">დავალებებს ახალ დიზაინში საკუთარი გვერდი აქვს: ვადები, ქულა, უკუკავშირი და ფაილები ერთ ადგილას.</span><span lang="en">Assignments have their own page in the new design, with dates, grade, feedback and files in one place.</span></p></li>
+      <li><span class="v">0.17.0</span><p><span lang="ka">პირველად გახსნისას ენას და იერსახეს ირჩევ, გაცნობა სამი ნაბიჯია, <span class="nw">Moodle-ზე</span> დასაბრუნებელი ღილაკი კი უკეთ ჩანს. დაემატა ჩუმი ხმები, რომლებიც პარამეტრებში ითიშება.</span><span lang="en">Choose your language and look the first time you open it, take a three-step tour, and find the original Moodle button more easily. Adds quiet sounds you can turn off in Settings.</span></p></li>
+      <li><span class="v">0.16.1</span><p><span lang="ka">„სისტემაში დარჩენა“ უფრო საიმედოდ მუშაობს.</span><span lang="en">Stay logged in works more reliably.</span></p></li>
+      <li><span class="v">0.15.0</span><p><span lang="ka">უკეთესი ძებნა ფაილებში და ქულების უფრო ზუსტი საშუალო.</span><span lang="en">Better search inside files, and a more accurate grade average.</span></p></li>
     </ol>
   </div>
 </section>
@@ -202,7 +206,7 @@
       <div><dt><span lang="ka">მუშაობს მხოლოდ <span class="nw">e-learning-ზე</span></span><span lang="en">Runs only on e-learning</span></dt><dd><span lang="ka">სხვა საიტებზე არ ეშვება და მხოლოდ <span class="nw">e-learning.tsu.ge-ს</span> უკავშირდება.</span><span lang="en">It doesn’t run on other sites and only connects to e-learning.tsu.ge.</span></dd></div>
       <div><dt><span lang="ka">პაროლს არ ეხება</span><span lang="en">Leaves your password alone</span></dt><dd><span lang="ka">შესვლის ფორმა პირდაპირ უნივერსიტეტს უგზავნის. სკრიპტი პაროლს არ კითხულობს, არ ინახავს და არსად აგზავნის.</span><span lang="en">The login form goes straight to the university. The script doesn’t read, store or send your password.</span></dd></div>
       <div><dt><span lang="ka">თავისით ახლდება</span><span lang="en">Updates itself</span></dt><dd><span lang="ka">ახალ ვერსიას <span class="nw">GitHub-იდან</span> იღებს, იმავე საჯარო ბმულიდან.</span><span lang="en">New versions come from GitHub, from the same public link.</span></dd></div>
-      <div><dt><span lang="ka">გამორთვა</span><span lang="en">Turning it off</span></dt><dd><span lang="ka"><b>პარამეტრები</b> → <b>ორიგინალი Moodle</b>, ან გამორთე <span class="nw">Violentmonkey-ში</span> (<span class="nw">Tampermonkey-ში</span>).</span><span lang="en"><b>Settings</b> → <b>Original Moodle</b>, or switch it off in Violentmonkey (or Tampermonkey).</span></dd></div>
+      <div><dt><span lang="ka">გამორთვა</span><span lang="en">Turning it off</span></dt><dd><span lang="ka">დააჭირე <b>ორიგინალი Moodle</b> მენიუში (ტელეფონზე: <b>მეტი</b>), ან სულ გამორთე <span class="nw">Violentmonkey-ში</span> (<span class="nw">Tampermonkey-ში</span>).</span><span lang="en">Click <b>Original Moodle</b> in the menu (on a phone, under <b>More</b>), or switch it off completely in Violentmonkey (or Tampermonkey).</span></dd></div>
       <div><dt><span lang="ka">კოდი საჯაროა</span><span lang="en">The code is public</span></dt><dd><a href="https://github.com/HasHfr/tsu-renovate"><span lang="ka">ნახე <span class="nw">GitHub-ზე</span></span><span lang="en">Read it on GitHub</span></a></dd></div>
     </dl>
   </div>
@@ -218,6 +222,6 @@
   <div class="in"><img id="lb-img" alt=""></div>
   <button class="x" id="lb-x" aria-label="Close">×</button>
 </dialog>
-<script src="site.js?v=15"></script>
+<script src="site.js?v=16"></script>
 </body>
 </html>
