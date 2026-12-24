@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.6
+// @version      0.17.7
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -2590,7 +2590,9 @@
       ind.style.height = hgt + 'px';
       ind.style.transform = 'translateY(' + (lastRailY == null ? y : lastRailY) + 'px)';
       ind.style.opacity = '1';
-      requestAnimationFrame(() => requestAnimationFrame(() => { ind.classList.add('go'); ind.style.transform = 'translateY(' + y + 'px)'; }));
+      // Two frames later the page may have changed again (a quick click, or a tab in the background):
+      // slide to wherever the latest call put it, not to where this one was
+      requestAnimationFrame(() => requestAnimationFrame(() => { ind.classList.add('go'); ind.style.transform = 'translateY(' + lastRailY + 'px)'; }));
       lastRailY = y;
     }
     const tabs = [...tabbar.querySelectorAll('a')];
@@ -2606,7 +2608,7 @@
     if (idx >= 0) {
       tind.style.setProperty('--ti', lastTab == null ? idx : lastTab);
       tind.style.opacity = '1';
-      requestAnimationFrame(() => requestAnimationFrame(() => { tind.classList.add('go'); tind.style.setProperty('--ti', idx); }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { tind.classList.add('go'); tind.style.setProperty('--ti', lastTab); }));
       lastTab = idx;
     }
   }
