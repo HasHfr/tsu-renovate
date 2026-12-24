@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.4
+// @version      0.17.5
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -295,7 +295,7 @@
   // Strings for the study, tasks, notes, chat, and grades features
   const STR2 = {
     en: {
-      version: 'Version', wnOpen: 'What’s new', wnTitle: 'What’s new in {v}', wnThanks: 'Thank you for using my script! I hope it makes e-learning a little easier.', wnOk: 'Got it', wnEarlier: 'Earlier updates',
+      version: 'Version', wnOpen: 'What’s new', wnTitle: 'What’s new in {v}', wnThanks: 'Thank you for using my script! I hope it makes e-learning a little easier.', wnOk: 'Got it', wnAll: 'Older versions on GitHub', wnEarlier: 'Earlier updates',
       packBtn: 'Offline copy', packTitle: 'Save an offline copy of this course', packWhat: 'One file with this course’s sections, your notes, exercise checklists and every file. It opens in Firefox with no internet, on a laptop or a phone.', packSize: 'It is about as big as the course files together. Use Wi-Fi on a phone.', packGo: 'Save offline copy', packListing: 'Collecting course files…', packReading: 'Saving files: {a} of {b}', packBuilding: 'Putting the offline copy together…', packDone: 'Offline copy saved. Open it from your downloads, no internet needed.', packSome: 'Offline copy saved without {n} files that couldn’t be downloaded.', packFail: 'Couldn’t make the offline copy. Check that you’re still logged in, then try again.', packLast: 'Last saved {t}.', packNew: '{n} new files since then', packAndroid: 'On Android, open it from Firefox’s Downloads list.', offTitle: 'Offline copy', offSaved: 'Saved {d}', offFilter: 'Filter materials', offNotes: 'Your notes', offOnline: 'Needs internet', offOpen: 'Open', offSave: 'Save to device', offBack: 'Back', offNoView: 'This file can’t be shown here. Save it to your device to open it with another app.', offTooBig: 'Too large to include. Open it online.', offMissing: 'Couldn’t be downloaded when this copy was made.', offPage: '{a} / {b}', offLoading: 'Opening…', offTicks: 'Ticks you make here stay in this copy only.', offEmpty: 'Nothing matches.', offFiles: '{n} files',
       fFiles: 'Search inside files', fsStore: '{n} files read, {mb} MB on this device', fsClearBtn: 'Clear', fsCleared: 'File text cleared', fsPartial: '{n} files searchable so far', fsContinue: 'Continue reading', fsTitle: 'Inside files', fsIntro: 'Search the text of the PDFs, slides and Word files in your courses. Each file is downloaded once and its text stays on this device.', fsStart: 'Read course files', fsUpdate: 'Check for new files', fsStatus: '{n} files searchable, updated {t}', fsSkipped: '{n} have no text to read (scanned or old formats)', fsListing: 'Looking for files in your courses…', fsRunning: 'Reading files: {a} of {b}', fsStop: 'Stop', fsStopped: 'Stopped. Everything read so far is searchable.', fsSlide: 'slide {n}', fsMorePages: '+{n} more', fsOpenAt: 'Open at page {n}', fsOpenSlide: 'Open at slide {n}', ckPdf: 'Reading text from PDFs',
       oldFormat: 'Older .{ext} files can’t be shown in the browser. Download it to open it.', pptNote: 'A simplified view: text, pictures and tables in place, without animations or exact fonts.', sheetMore: 'Showing the first {n} rows. Download the file to see the rest.', sheetEmpty: 'This sheet is empty.', slideN: 'Slide {n}',
@@ -327,7 +327,7 @@
       newMaterials: '{n} new materials', unreadN: '{n} unread', continueWith: 'Continue where you left off', seeAll: 'See all', pickCourse: 'Course', length: 'Length',
     },
     ka: {
-      version: 'ვერსია', wnOpen: 'რა არის ახალი', wnTitle: 'რა არის ახალი: {v}', wnThanks: 'მადლობა, რომ ჩემს კოდს იყენებ! იმედია, e-learning-ს ცოტათი გაგიმარტივებს.', wnOk: 'გასაგებია', wnEarlier: 'წინა განახლებები',
+      version: 'ვერსია', wnOpen: 'რა არის ახალი', wnTitle: 'რა არის ახალი: {v}', wnThanks: 'მადლობა, რომ ჩემს კოდს იყენებ! იმედია, e-learning-ს ცოტათი გაგიმარტივებს.', wnOk: 'გასაგებია', wnAll: 'ძველი ვერსიები GitHub-ზე', wnEarlier: 'წინა განახლებები',
       packBtn: 'ოფლაინ ასლი', packTitle: 'ამ კურსის ოფლაინ ასლის შენახვა', packWhat: 'ერთი ფაილი ამ კურსის განყოფილებებით, შენი ჩანაწერებით, სავარჯიშოების სიებით და ყველა ფაილით. იხსნება Firefox-ში ინტერნეტის გარეშე, ლეპტოპზეც და ტელეფონზეც.', packSize: 'დაახლოებით იმხელაა, რამხელაც კურსის ფაილები ერთად. ტელეფონზე Wi-Fi გამოიყენე.', packGo: 'ოფლაინ ასლის შენახვა', packListing: 'ვაგროვებ კურსის ფაილებს…', packReading: 'ფაილების შენახვა: {a} / {b}', packBuilding: 'ვაწყობ ოფლაინ ასლს…', packDone: 'ოფლაინ ასლი შენახულია. გახსენი ჩამოტვირთვებიდან, ინტერნეტი არ დაგჭირდება.', packSome: 'ოფლაინ ასლი შენახულია {n} ფაილის გარეშე, რომლებიც ვერ ჩამოიტვირთა.', packFail: 'ოფლაინ ასლი ვერ შეიქმნა. შეამოწმე, ისევ შესული ხარ თუ არა, და სცადე თავიდან.', packLast: 'ბოლოს შენახულია {t}.', packNew: 'მას შემდეგ {n} ახალი ფაილი', packAndroid: 'Android-ზე გახსენი Firefox-ის ჩამოტვირთვების სიიდან.', offTitle: 'ოფლაინ ასლი', offSaved: 'შენახულია {d}', offFilter: 'მასალების გაფილტვრა', offNotes: 'შენი ჩანაწერები', offOnline: 'საჭიროებს ინტერნეტს', offOpen: 'გახსნა', offSave: 'მოწყობილობაზე შენახვა', offBack: 'უკან', offNoView: 'ეს ფაილი აქ ვერ გამოჩნდება. შეინახე მოწყობილობაზე და გახსენი სხვა აპით.', offTooBig: 'ძალიან დიდია ჩასართავად. გახსენი ონლაინ.', offMissing: 'ასლის შექმნისას ვერ ჩამოიტვირთა.', offPage: '{a} / {b}', offLoading: 'იხსნება…', offTicks: 'აქ მონიშნული მხოლოდ ამ ასლში რჩება.', offEmpty: 'ვერაფერი მოიძებნა.', offFiles: '{n} ფაილი',
       fFiles: 'ფაილებში ძიება', fsStore: 'წაკითხულია {n} ფაილი, ამ მოწყობილობაზე {mb} MB', fsClearBtn: 'გასუფთავება', fsCleared: 'ფაილების ტექსტი წაიშალა', fsPartial: 'ჯერჯერობით საძიებოა {n} ფაილი', fsContinue: 'კითხვის გაგრძელება', fsTitle: 'ფაილებში', fsIntro: 'მოძებნე ტექსტი შენი კურსების PDF-ებში, სლაიდებსა და Word ფაილებში. თითოეული ფაილი ერთხელ ჩამოიტვირთება და მისი ტექსტი ამ მოწყობილობაზე რჩება.', fsStart: 'კურსის ფაილების წაკითხვა', fsUpdate: 'ახალი ფაილების შემოწმება', fsStatus: 'საძიებოა {n} ფაილი, განახლდა {t}', fsSkipped: '{n} ფაილში წასაკითხი ტექსტი არ არის (დასკანერებული ან ძველი ფორმატი)', fsListing: 'ვეძებ ფაილებს შენს კურსებში…', fsRunning: 'ფაილების კითხვა: {a} / {b}', fsStop: 'შეჩერება', fsStopped: 'შეჩერდა. რაც უკვე წავიკითხე, საძიებოა.', fsSlide: 'სლაიდი {n}', fsMorePages: '+{n} სხვა', fsOpenAt: 'გახსნა {n} გვერდზე', fsOpenSlide: 'გახსნა {n} სლაიდზე', ckPdf: 'PDF-დან ტექსტის წაკითხვა',
       oldFormat: 'ძველი .{ext} ფაილები ბრაუზერში ვერ გამოჩნდება. გასახსნელად ჩამოტვირთე.', pptNote: 'გამარტივებული ხედი: ტექსტი, სურათები და ცხრილები თავის ადგილას, ანიმაციებისა და ზუსტი შრიფტების გარეშე.', sheetMore: 'ნაჩვენებია პირველი {n} სტრიქონი. დანარჩენის სანახავად ჩამოტვირთე ფაილი.', sheetEmpty: 'ეს ფურცელი ცარიელია.', slideN: 'სლაიდი {n}',
@@ -359,7 +359,7 @@
       newMaterials: '{n} ახალი მასალა', unreadN: '{n} წაუკითხავი', continueWith: 'განაგრძე იქიდან, სადაც გაჩერდი', seeAll: 'ყველა', pickCourse: 'კურსი', length: 'ხანგრძლივობა',
     },
     fr: {
-      version: 'Version', wnOpen: 'Nouveautés', wnTitle: 'Nouveautés de la {v}', wnThanks: 'Merci d’utiliser mon script ! J’espère qu’il vous simplifie un peu e-learning.', wnOk: 'Compris', wnEarlier: 'Mises à jour précédentes',
+      version: 'Version', wnOpen: 'Nouveautés', wnTitle: 'Nouveautés de la {v}', wnThanks: 'Merci d’utiliser mon script ! J’espère qu’il vous simplifie un peu e-learning.', wnOk: 'Compris', wnAll: 'Versions plus anciennes sur GitHub', wnEarlier: 'Mises à jour précédentes',
       packBtn: 'Copie hors ligne', packTitle: 'Enregistrer une copie hors ligne de ce cours', packWhat: 'Un seul fichier avec les sections du cours, vos notes, les listes d’exercices et tous les fichiers. Il s’ouvre dans Firefox sans internet, sur ordinateur ou téléphone.', packSize: 'Il pèse à peu près autant que les fichiers du cours réunis. Utilisez le Wi-Fi sur un téléphone.', packGo: 'Enregistrer la copie hors ligne', packListing: 'Récupération des fichiers du cours…', packReading: 'Enregistrement des fichiers : {a} sur {b}', packBuilding: 'Assemblage de la copie hors ligne…', packDone: 'Copie hors ligne enregistrée. Ouvrez-la depuis vos téléchargements, sans internet.', packSome: 'Copie hors ligne enregistrée sans {n} fichiers qui n’ont pas pu être téléchargés.', packFail: 'Impossible de créer la copie hors ligne. Vérifiez que vous êtes toujours connecté, puis réessayez.', packLast: 'Dernier enregistrement {t}.', packNew: '{n} nouveaux fichiers depuis', packAndroid: 'Sur Android, ouvrez-la depuis la liste des téléchargements de Firefox.', offTitle: 'Copie hors ligne', offSaved: 'Enregistrée le {d}', offFilter: 'Filtrer les supports', offNotes: 'Vos notes', offOnline: 'Nécessite internet', offOpen: 'Ouvrir', offSave: 'Enregistrer sur l’appareil', offBack: 'Retour', offNoView: 'Ce fichier ne peut pas s’afficher ici. Enregistrez-le sur l’appareil pour l’ouvrir avec une autre application.', offTooBig: 'Trop volumineux pour être inclus. Ouvrez-le en ligne.', offMissing: 'N’a pas pu être téléchargé lors de la création de cette copie.', offPage: '{a} / {b}', offLoading: 'Ouverture…', offTicks: 'Les cases cochées ici restent dans cette copie seulement.', offEmpty: 'Aucun résultat.', offFiles: '{n} fichiers',
       fFiles: 'Recherche dans les fichiers', fsStore: '{n} fichiers lus, {mb} Mo sur cet appareil', fsClearBtn: 'Effacer', fsCleared: 'Texte des fichiers effacé', fsPartial: '{n} fichiers consultables pour l’instant', fsContinue: 'Continuer la lecture', fsTitle: 'Dans les fichiers', fsIntro: 'Cherchez dans le texte des PDF, diapositives et fichiers Word de vos cours. Chaque fichier est téléchargé une fois et son texte reste sur cet appareil.', fsStart: 'Lire les fichiers des cours', fsUpdate: 'Chercher de nouveaux fichiers', fsStatus: '{n} fichiers consultables, mis à jour {t}', fsSkipped: '{n} sans texte lisible (numérisés ou anciens formats)', fsListing: 'Recherche des fichiers dans vos cours…', fsRunning: 'Lecture des fichiers : {a} sur {b}', fsStop: 'Arrêter', fsStopped: 'Arrêté. Tout ce qui a été lu est consultable.', fsSlide: 'diapo {n}', fsMorePages: '+{n} autres', fsOpenAt: 'Ouvrir à la page {n}', fsOpenSlide: 'Ouvrir à la diapositive {n}', ckPdf: 'Lecture du texte des PDF',
       oldFormat: 'Les anciens fichiers .{ext} ne peuvent pas s’afficher dans le navigateur. Téléchargez-le pour l’ouvrir.', pptNote: 'Vue simplifiée : texte, images et tableaux à leur place, sans animations ni polices exactes.', sheetMore: 'Affichage des {n} premières lignes. Téléchargez le fichier pour voir la suite.', sheetEmpty: 'Cette feuille est vide.', slideN: 'Diapositive {n}',
@@ -391,7 +391,7 @@
       newMaterials: '{n} nouveaux supports', unreadN: '{n} non lus', continueWith: 'Reprendre là où vous en étiez', seeAll: 'Tout voir', pickCourse: 'Cours', length: 'Durée',
     },
     ru: {
-      version: 'Версия', wnOpen: 'Что нового', wnTitle: 'Что нового в {v}', wnThanks: 'Спасибо, что пользуетесь моим скриптом! Надеюсь, с ним e-learning станет немного удобнее.', wnOk: 'Понятно', wnEarlier: 'Прошлые обновления',
+      version: 'Версия', wnOpen: 'Что нового', wnTitle: 'Что нового в {v}', wnThanks: 'Спасибо, что пользуетесь моим скриптом! Надеюсь, с ним e-learning станет немного удобнее.', wnOk: 'Понятно', wnAll: 'Более ранние версии на GitHub', wnEarlier: 'Прошлые обновления',
       packBtn: 'Офлайн-копия', packTitle: 'Сохранить офлайн-копию курса', packWhat: 'Один файл с разделами курса, вашими заметками, списками упражнений и всеми файлами. Открывается в Firefox без интернета, на ноутбуке или телефоне.', packSize: 'Он весит примерно как все файлы курса вместе. На телефоне используйте Wi-Fi.', packGo: 'Сохранить офлайн-копию', packListing: 'Собираю файлы курса…', packReading: 'Сохранение файлов: {a} из {b}', packBuilding: 'Собираю офлайн-копию…', packDone: 'Офлайн-копия сохранена. Откройте её из загрузок, интернет не нужен.', packSome: 'Офлайн-копия сохранена. Не удалось скачать файлов: {n}.', packFail: 'Не удалось создать офлайн-копию. Проверьте, что вы всё ещё вошли, и попробуйте снова.', packLast: 'Последнее сохранение {t}.', packNew: 'с тех пор новых файлов: {n}', packAndroid: 'На Android откройте её из списка загрузок Firefox.', offTitle: 'Офлайн-копия', offSaved: 'Сохранено {d}', offFilter: 'Фильтр материалов', offNotes: 'Ваши заметки', offOnline: 'Нужен интернет', offOpen: 'Открыть', offSave: 'Сохранить на устройство', offBack: 'Назад', offNoView: 'Этот файл нельзя показать здесь. Сохраните его на устройство, чтобы открыть в другом приложении.', offTooBig: 'Слишком большой, чтобы включить. Откройте онлайн.', offMissing: 'Не удалось скачать при создании этой копии.', offPage: '{a} / {b}', offLoading: 'Открываю…', offTicks: 'Отметки, сделанные здесь, остаются только в этой копии.', offEmpty: 'Ничего не найдено.', offFiles: 'файлов: {n}',
       fFiles: 'Поиск внутри файлов', fsStore: 'Прочитано файлов: {n}, {mb} МБ на этом устройстве', fsClearBtn: 'Очистить', fsCleared: 'Текст файлов удалён', fsPartial: 'Пока доступно для поиска файлов: {n}', fsContinue: 'Продолжить чтение', fsTitle: 'Внутри файлов', fsIntro: 'Ищите по тексту PDF, слайдов и файлов Word в ваших курсах. Каждый файл скачивается один раз, а его текст хранится на этом устройстве.', fsStart: 'Прочитать файлы курсов', fsUpdate: 'Проверить новые файлы', fsStatus: 'Доступно для поиска файлов: {n}, обновлено {t}', fsSkipped: 'Без текста для чтения: {n} (сканы или старые форматы)', fsListing: 'Ищу файлы в ваших курсах…', fsRunning: 'Чтение файлов: {a} из {b}', fsStop: 'Остановить', fsStopped: 'Остановлено. Всё прочитанное доступно для поиска.', fsSlide: 'слайд {n}', fsMorePages: 'ещё {n}', fsOpenAt: 'Открыть на странице {n}', fsOpenSlide: 'Открыть на слайде {n}', ckPdf: 'Чтение текста из PDF',
       oldFormat: 'Старые файлы .{ext} нельзя показать в браузере. Скачайте файл, чтобы открыть его.', pptNote: 'Упрощённый вид: текст, картинки и таблицы на своих местах, без анимаций и точных шрифтов.', sheetMore: 'Показано строк: {n}. Скачайте файл, чтобы увидеть остальное.', sheetEmpty: 'Этот лист пуст.', slideN: 'Слайд {n}',
@@ -6622,97 +6622,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       ka: 'ახალი გაცნობა: რიგრიგობით ანათებს თითოეულ ღილაკს და ხსნის, რას აკეთებს, მათ შორის როგორ გახსნა ორიგინალი Moodle და როგორ დაბრუნდე. ნებისმიერ დროს ნახავ: პარამეტრები → გაცნობა.',
       fr: 'Une nouvelle visite guidée : elle éclaire chaque bouton tour à tour et explique son rôle, y compris comment ouvrir le Moodle d’origine et revenir. Relancez-la quand vous voulez : Réglages → Visite.',
       ru: 'Новая экскурсия: по очереди подсвечивает каждую кнопку и объясняет, что она делает, в том числе как открыть исходный Moodle и как вернуться. Запустить её можно в любой момент: Настройки → Знакомство.' }] },
-    { v: '0.15.1', items: [{
-      en: 'Lively on phones: the tab bar no longer bounces when you tap, and the highlight slides smoothly to the new tab in both directions.',
-      ka: '„ცოცხალი“ ტელეფონზე: ქვედა პანელი დაჭერისას აღარ ხტუნავს, მონიშვნა კი ახალ ჩანართზე ორივე მიმართულებით რბილად გადაცურავს.',
-      fr: 'Vivant sur téléphone : la barre d’onglets ne rebondit plus quand vous touchez, et la surbrillance glisse en douceur vers le nouvel onglet dans les deux sens.',
-      ru: '«Живой» на телефоне: панель вкладок больше не подпрыгивает при нажатии, а подсветка плавно переезжает на новую вкладку в обе стороны.' }] },
-    { v: '0.15.0', items: [{
-      en: 'Search finds and highlights words with or without accents, file text from PDFs keeps its spaces, and text files saved on Windows open correctly.',
-      ka: 'ძიება სიტყვებს აქცენტებით და მათ გარეშეც პოულობს და მონიშნავს, PDF-ების ტექსტში გამოტოვებები აღარ იკარგება და Windows-ზე შენახული ტექსტური ფაილები სწორად იხსნება.',
-      fr: 'La recherche trouve et surligne les mots avec ou sans accents, le texte des PDF garde ses espaces et les fichiers texte enregistrés sous Windows s’ouvrent correctement.',
-      ru: 'Поиск находит и подсвечивает слова с диакритикой и без неё, в тексте из PDF больше не пропадают пробелы, а текстовые файлы из Windows открываются правильно.' }, {
-      en: 'Grades accept 7,5 as well as 7.5, refuse scores above the maximum, and the average now counts points, so a big exam weighs more than a small quiz.',
-      ka: 'ქულებში შეგიძლია ჩაწერო 7,5-იც და 7.5-იც, მაქსიმუმზე მეტი ქულა აღარ მიიღება, საშუალო კი ქულებით ითვლება, ასე რომ დიდი გამოცდა პატარა ქვიზზე მეტს იწონის.',
-      fr: 'Les notes acceptent 7,5 comme 7.5, refusent une note au-dessus du maximum, et la moyenne compte les points : un gros examen pèse plus qu’un petit quiz.',
-      ru: 'В оценках можно писать и 7,5, и 7.5, балл выше максимума не принимается, а среднее теперь считается по баллам, так что большой экзамен весит больше маленького теста.' }, {
-      en: 'Smaller fixes: overdue items show their date, opening a notification lowers the badge at once, Backup now saves everything, Reset all clears everything, and Settings shows how much file text is stored with a button to clear it.',
-      ka: 'პატარა გასწორებები: ვადაგასულ დავალებებს თარიღი უჩანს, შეტყობინების გახსნისას მთვლელი მაშინვე კლებულობს, ექსპორტი ყველაფერს ინახავს, „ყველაფრის გადაყენება“ ყველაფერს შლის, პარამეტრებში კი ჩანს, რამდენი ფაილის ტექსტია შენახული, და მისი წაშლაც შეიძლება.',
-      fr: 'Petites corrections : les tâches en retard affichent leur date, ouvrir une notification baisse le compteur tout de suite, l’export enregistre tout, « Tout réinitialiser » efface tout, et les Paramètres montrent la place prise par le texte des fichiers avec un bouton pour l’effacer.',
-      ru: 'Мелкие исправления: у просроченных заданий видна дата, открытое уведомление сразу уменьшает счётчик, экспорт сохраняет всё, «Сбросить всё» удаляет всё, а в настройках видно, сколько места занимает текст файлов, и его можно очистить.' }] },
-    { v: '0.14.1', items: [{
-      en: 'Easier to read: accent, status and small grey text now have enough contrast on every theme, including Paper and any custom colour.',
-      ka: 'უფრო ადვილად იკითხება: აქცენტის, სტატუსის და პატარა ნაცრისფერ ტექსტს ახლა საკმარისი კონტრასტი აქვს ყველა თემაზე, მათ შორის „ქაღალდზე“ და ნებისმიერ შენს ფერზე.',
-      fr: 'Plus lisible : l’accent, les statuts et le petit texte gris ont maintenant assez de contraste sur tous les thèmes, y compris Papier et toute couleur personnalisée.',
-      ru: 'Легче читать: акцентный, статусный и мелкий серый текст теперь достаточно контрастны во всех темах, включая «Бумагу» и любой свой цвет.' }, {
-      en: 'Keyboard and phone: dialogs keep focus inside and give it back when closed, every button can be reached with Tab, buttons are bigger on phones, and nothing scrolls sideways on small screens.',
-      ka: 'კლავიატურა და ტელეფონი: ფანჯრები ფოკუსს შიგნით იჭერს და დახურვისას აბრუნებს, ყველა ღილაკამდე Tab-ით მიხვალ, ტელეფონზე ღილაკები უფრო დიდია და პატარა ეკრანზე გვერდი აღარ იწევა გვერდულად.',
-      fr: 'Clavier et téléphone : les fenêtres gardent le focus et le rendent à la fermeture, tous les boutons sont accessibles avec Tab, les boutons sont plus grands sur téléphone et rien ne défile de côté sur petit écran.',
-      ru: 'Клавиатура и телефон: окна удерживают фокус и возвращают его после закрытия, до любой кнопки можно дойти клавишей Tab, на телефоне кнопки крупнее, а на маленьком экране ничего не уезжает вбок.' }] },
-    { v: '0.14.0', items: [{
-      en: 'Links to a course section or item from Moodle, notifications or posts now open the course at that spot. Unknown pages open Home, and course pages show their name in the browser tab.',
-      ka: 'Moodle-ის, შეტყობინებების ან პოსტების ბმული კურსის ნაწილზე ან მასალაზე ახლა ზუსტად იმ ადგილას ხსნის კურსს. უცნობი გვერდი მთავარს ხსნის, კურსის გვერდებს კი ბრაუზერის ჩანართში სახელი უჩანს.',
-      fr: 'Les liens vers une section ou un élément de cours (depuis Moodle, les notifications ou les messages) ouvrent maintenant le cours au bon endroit. Les pages inconnues ouvrent l’accueil, et les pages de cours affichent leur nom dans l’onglet.',
-      ru: 'Ссылки на раздел или материал курса из Moodle, уведомлений или сообщений теперь открывают курс в нужном месте. Неизвестные страницы открывают главную, а страницы курсов показывают название во вкладке.' }, {
-      en: 'Labels in courses keep their links, images and tables. Quiz reviews show code, formulas, tables and typed answers. Closed quizzes stay in Tasks, and quiz deadlines are shown.',
-      ka: 'კურსებში წარწერები ინარჩუნებს ბმულებს, სურათებს და ცხრილებს. ქვიზის მიმოხილვა აჩვენებს კოდს, ფორმულებს, ცხრილებს და ჩაწერილ პასუხებს. დახურული ქვიზები დავალებებში რჩება და ქვიზის ვადებიც ჩანს.',
-      fr: 'Les étiquettes des cours gardent leurs liens, images et tableaux. Les relectures de quiz affichent le code, les formules, les tableaux et les réponses saisies. Les quiz fermés restent dans Tâches, avec leurs échéances.',
-      ru: 'Надписи в курсах сохраняют ссылки, изображения и таблицы. Просмотр теста показывает код, формулы, таблицы и введённые ответы. Закрытые тесты остаются в «Заданиях», сроки тестов видны.' }, {
-      en: 'Large files no longer stop downloading after a minute on slow connections, and errors say whether the site or your connection is the problem. The study timer works with two tabs open, and textbook exercises are read more accurately.',
-      ka: 'დიდი ფაილები ნელ ინტერნეტზე ერთ წუთში აღარ წყვეტს ჩამოტვირთვას, შეცდომები კი გეუბნება, პრობლემა საიტშია თუ კავშირში. სწავლის ტაიმერი ორ ღია ჩანართშიც სწორად მუშაობს, სახელმძღვანელოს სავარჯიშოები კი უფრო ზუსტად იკითხება.',
-      fr: 'Les gros fichiers ne s’arrêtent plus après une minute sur une connexion lente, et les erreurs indiquent si le problème vient du site ou de votre connexion. Le minuteur d’étude fonctionne avec deux onglets ouverts, et les exercices du manuel sont mieux reconnus.',
-      ru: 'Большие файлы больше не обрываются через минуту на медленном интернете, а ошибки сообщают, в чём проблема: в сайте или в подключении. Таймер учёбы работает при двух открытых вкладках, а упражнения из учебника распознаются точнее.' }] },
-    { v: '0.13.1', items: [{
-      en: 'Safety fixes: links in Word files and in site data can no longer run code, and damaged saved data or a bad backup no longer stops the dashboard from opening.',
-      ka: 'უსაფრთხოების გასწორებები: Word-ის ფაილებსა და საიტის მონაცემებში არსებული ბმულები ვეღარ გაუშვებს კოდს, ხოლო დაზიანებული შენახული მონაცემები ან ცუდი ასლი აღარ შეუშლის ხელს მთავარი გვერდის გახსნას.',
-      fr: 'Correctifs de sécurité : les liens des fichiers Word et des données du site ne peuvent plus exécuter de code, et des données enregistrées abîmées ou une mauvaise sauvegarde n’empêchent plus le tableau de bord de s’ouvrir.',
-      ru: 'Исправления безопасности: ссылки в файлах Word и в данных сайта больше не могут запускать код, а повреждённые сохранённые данные или неудачная резервная копия больше не мешают открыть панель.' }, {
-      en: 'A course page that fails to load no longer marks all its materials as removed. Progress rings show the right amount in Firefox. Files with % or Georgian letters in their names download correctly.',
-      ka: 'კურსის გვერდი, რომელიც ვერ ჩაიტვირთა, აღარ მონიშნავს მის ყველა მასალას წაშლილად. პროგრესის რგოლები Firefox-ში სწორად ჩანს. ფაილები, რომელთა სახელშიც % ან ქართული ასოებია, სწორად ჩამოიტვირთება.',
-      fr: 'Une page de cours qui ne se charge pas ne marque plus tous ses documents comme supprimés. Les anneaux de progression sont justes dans Firefox. Les fichiers dont le nom contient % ou des lettres géorgiennes se téléchargent correctement.',
-      ru: 'Страница курса, которая не загрузилась, больше не помечает все материалы как удалённые. Кольца прогресса в Firefox показываются правильно. Файлы с % или грузинскими буквами в названии скачиваются корректно.' }] },
-    { v: '0.13.0', items: [{
-      en: 'Stay logged in: an option in Settings that keeps Moodle from logging you out while e-learning is open.',
-      ka: 'სისტემაში დარჩენა: პარამეტრებში ჩართვადი ფუნქცია, რომ Moodle-მა არ გამოგიყვანოს, სანამ e-learning ღიაა.',
-      fr: 'Rester connecté : une option dans les Réglages pour que Moodle ne vous déconnecte pas tant qu’e-learning est ouvert.',
-      ru: 'Не выходить: настройка, чтобы Moodle не выходил из системы, пока e-learning открыт.' }, {
-      en: 'Original Moodle is one click away (sidebar or More), and a “Back to the new look” button brings you back.',
-      ka: 'ორიგინალი Moodle ერთ დაჭერაშია (გვერდითა მენიუ ან „მეტი“), ხოლო ღილაკი „ახალ იერსახეზე დაბრუნება“ უკან დაგაბრუნებს.',
-      fr: 'Le Moodle d’origine est à un clic (barre latérale ou Plus), et un bouton « Revenir au nouveau look » vous ramène.',
-      ru: 'Исходный Moodle в одном нажатии (боковое меню или «Ещё»), а кнопка «Вернуться к новому виду» вернёт обратно.' }, {
-      en: 'Report a problem: Settings → Report a problem copies a short report with no personal data.',
-      ka: 'პრობლემის შეტყობინება: პარამეტრები → პრობლემის შეტყობინება აკოპირებს მოკლე ანგარიშს, პირადი მონაცემების გარეშე.',
-      fr: 'Signaler un problème : Réglages → Signaler un problème copie un court rapport sans données personnelles.',
-      ru: 'Сообщить о проблеме: Настройки → Сообщить о проблеме копирует короткий отчёт без личных данных.' }, {
-      en: 'New installs start with a three-step tour. See it again: Settings → Tour.',
-      ka: 'ახალ მომხმარებლებს სამნაბიჯიანი გაცნობა ხვდებათ. თავიდან სანახავად: პარამეტრები → გაცნობა.',
-      fr: 'Les nouvelles installations commencent par une visite en trois étapes. Pour la revoir : Réglages → Visite.',
-      ru: 'Новые установки начинаются со знакомства из трёх шагов. Показать снова: Настройки → Знакомство.' }] },
-    { v: '0.12.0', items: [{
-      en: 'After each update, this window shows what changed. To see it again: Settings → Version.',
-      ka: 'ყოველი განახლების შემდეგ ეს ფანჯარა გაჩვენებს, რა შეიცვალა. თავიდან სანახავად: პარამეტრები → ვერსია.',
-      fr: 'Après chaque mise à jour, cette fenêtre montre ce qui a changé. Pour la revoir : Réglages → Version.',
-      ru: 'После каждого обновления это окно показывает, что изменилось. Открыть снова: Настройки → Версия.' }] },
-    { v: '0.11.1', items: [{
-      en: 'Day headings in the two-week strip no longer overlap.',
-      ka: 'ორკვირიან ზოლში დღეების სათაურები აღარ ედება ერთმანეთს.',
-      fr: 'Les titres des jours de la bande de deux semaines ne se chevauchent plus.',
-      ru: 'Заголовки дней в двухнедельной полосе больше не наезжают друг на друга.' }] },
-    { v: '0.11.0', items: [{
-      en: 'Offline copy of a course: one file with its sections, your notes, exercise checklists and every file. It opens without internet.',
-      ka: 'კურსის ოფლაინ ასლი: ერთი ფაილი განყოფილებებით, შენი ჩანაწერებით, სავარჯიშოების სიებით და ყველა ფაილით. იხსნება ინტერნეტის გარეშე.',
-      fr: 'Copie hors ligne d’un cours : un seul fichier avec ses sections, vos notes, les listes d’exercices et tous les fichiers. Elle s’ouvre sans internet.',
-      ru: 'Офлайн-копия курса: один файл с разделами, вашими заметками, списками упражнений и всеми файлами. Открывается без интернета.' }] },
-    { v: '0.10.0', items: [{
-      en: 'Search inside the text of your course PDFs, slides and Word files.',
-      ka: 'ძიება კურსების PDF-ების, სლაიდებისა და Word-ის ფაილების ტექსტში.',
-      fr: 'Recherche dans le texte des PDF, diapositives et fichiers Word de vos cours.',
-      ru: 'Поиск по тексту PDF, слайдов и файлов Word в ваших курсах.' }] },
-    { v: '0.9.0', items: [{
-      en: 'Word, Excel and PowerPoint files open right in the site.',
-      ka: 'Word, Excel და PowerPoint ფაილები პირდაპირ საიტზე იხსნება.',
-      fr: 'Les fichiers Word, Excel et PowerPoint s’ouvrent directement dans le site.',
-      ru: 'Файлы Word, Excel и PowerPoint открываются прямо на сайте.' }] },
+    // Older versions: see the commit history on GitHub (link at the end of the full list)
   ];
   // The first version that had this note: anyone on an older one sees what came after it
   const FIRST_NOTED = '0.11.1';
@@ -6782,7 +6692,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         h('h2', { id: 't-wn-h' }, t('wnTitle', { v: cur })),
         h('div', { class: 't-wn-body' },
           fresh.map((c) => group(c, fresh.length > 1)),
-          older.length ? h('details', { class: 't-wn-old' }, h('summary', null, t('wnEarlier')), older.map((c) => group(c, true))) : null),
+          older.length ? h('details', { class: 't-wn-old' }, h('summary', null, t('wnEarlier')), older.map((c) => group(c, true)),
+            h('p', null, h('a', { href: 'https://github.com/HasHfr/tsu-renovate/commits/main/tsu-renovate.user.js', target: '_blank', rel: 'noopener' }, t('wnAll')))) : null),
         h('p', { class: 't-wn-thanks' }, icon('heart'), h('span', null, t('wnThanks'))),
         h('div', { class: 't-wn-f' }, ok)));
     document.getElementById('tsu').appendChild(wrap);
