@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.1
+// @version      0.17.2
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -491,6 +491,42 @@
 
   let LANG = 'en';
   const LOCALES = { en: 'en-GB', ka: 'ka-GE', fr: 'fr-FR', ru: 'ru-RU' };
+  // Chrome ships without Georgian Intl data and would silently use English instead
+  const KA_INTL = Intl.DateTimeFormat.supportedLocalesOf('ka').length > 0;
+  function intl(kind, opt) {
+    return LANG === 'ka' && !KA_INTL ? kaIntl(kind, opt) : new Intl[kind](LOCALES[LANG], opt);
+  }
+  /* Georgian stand-in for the Intl formatters, covering the options used here and giving the same text as Firefox.
+     Offline copies embed this function too, so it must not use anything outside itself. */
+  function kaIntl(kind, opt) {
+    const two = (n) => String(n).padStart(2, '0');
+    if (kind === 'DateTimeFormat') {
+      const DAYS = ['კვირა', 'ორშაბათი', 'სამშაბათი', 'ოთხშაბათი', 'ხუთშაბათი', 'პარასკევი', 'შაბათი'];
+      const MONTHS = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+      const SHORT = ['იან', 'თებ', 'მარ', 'აპრ', 'მაი', 'ივნ', 'ივლ', 'აგვ', 'სექ', 'ოქტ', 'ნოე', 'დეკ'];
+      return { format: (d) => {
+        const time = two(d.getHours()) + ':' + two(d.getMinutes());
+        if (!opt) return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + time + ':' + two(d.getSeconds());
+        const out = [];
+        if (opt.weekday) out.push(DAYS[d.getDay()].slice(0, { narrow: 1, short: 3 }[opt.weekday]));
+        if (opt.day) out.push(d.getDate() + ' ' + (opt.month === 'long' ? MONTHS : SHORT)[d.getMonth()] + (opt.year ? '. ' + d.getFullYear() : ''));
+        if (opt.hour) out.push(time);
+        return out.join(', ');
+      } };
+    }
+    if (kind === 'RelativeTimeFormat') {
+      const WORDS = { minute: { 0: 'ამ წუთში' }, hour: { 0: 'ამ საათში' }, day: { '-2': 'გუშინწინ', '-1': 'გუშინ', 0: 'დღეს', 1: 'ხვალ', 2: 'ზეგ' } };
+      const AGO = { minute: 'წუთის', hour: 'საათის', day: 'დღის' };
+      const IN = { minute: 'წუთში', hour: 'საათში', day: 'დღეში' };
+      return { format: (n, unit) => WORDS[unit][n] || (n < 0 ? -n + ' ' + AGO[unit] + ' წინ' : n + ' ' + IN[unit]) };
+    }
+    // Numbers: decimal comma, and a no-break space between thousands from five digits up
+    const num = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, useGrouping: Math.abs(n) >= 10000 }).format(n).replace(/[.,]/g, (c) => (c === '.' ? ',' : '\u00a0'));
+    if (opt.style !== 'unit') return { format: num };
+    const formatToParts = (n) => [{ type: 'integer', value: num(n) }, ...(opt.unit === 'day' ? [{ type: 'literal', value: ' ' }] : []),
+      { type: 'unit', value: { minute: 'წთ', hour: 'სთ', day: 'დღე' }[opt.unit] }];
+    return { formatToParts, format: (n) => formatToParts(n).map((p) => p.value).join('') };
+  }
   function t(key, vars) {
     // "1 file", not "1 files": a key ending in 1 holds the singular where a language needs one
     if (vars && +vars.n === 1 && STR[LANG] && STR[LANG][key + '1']) key += '1';
@@ -2066,13 +2102,13 @@
     return (meta && meta.color) || COURSE_COLORS[Math.abs(+id) % COURSE_COLORS.length];
   }
   function fmtDate(ts, opt) {
-    return new Intl.DateTimeFormat(LOCALES[LANG], opt || { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts * 1000));
+    return intl('DateTimeFormat', opt || { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts * 1000));
   }
   function fmtRel(ts) {
     const diff = ts - NOW();
     const abs = Math.abs(diff);
     if (abs < 60) return t('justNow');
-    const rtf = new Intl.RelativeTimeFormat(LOCALES[LANG], { numeric: 'auto' });
+    const rtf = intl('RelativeTimeFormat', { numeric: 'auto' });
     if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute');
     if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
     if (abs < 86400 * 30) return rtf.format(Math.round(diff / 86400), 'day');
@@ -2586,7 +2622,7 @@
     main.append(
       topbar(t('home')),
       h('h1', { class: 't-h1' }, greeting()),
-      h('p', { class: 't-sub' }, new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }).format(today)),
+      h('p', { class: 't-sub' }, intl('DateTimeFormat', { weekday: 'long', day: 'numeric', month: 'long' }).format(today)),
     );
     const left = h('div', { class: 't-home-main' });
     const side = h('aside', { class: 't-side' });
@@ -2660,7 +2696,7 @@
     for (let i = 0; i < 14; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
       const list = byDay[dayKey(d)] || [];
-      const label = i === 0 ? t('today') : i === 1 ? t('tomorrow') : new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'short' }).format(d);
+      const label = i === 0 ? t('today') : i === 1 ? t('tomorrow') : intl('DateTimeFormat', { weekday: 'short' }).format(d);
       cols.push(h('div', { class: 't-day' + (i === 0 ? ' today' : '') },
         h('div', { class: 't-day-h' }, h('b', null, label), h('span', null, d.getDate())), list.map(evEl)));
     }
@@ -2671,7 +2707,7 @@
       const d = new Date(start); d.setDate(start.getDate() + i);
       const list = byDay[dayKey(d)];
       if (!list) continue;
-      const label = i === 0 ? t('today') : i === 1 ? t('tomorrow') : new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'short' }).format(d);
+      const label = i === 0 ? t('today') : i === 1 ? t('tomorrow') : intl('DateTimeFormat', { weekday: 'long', day: 'numeric', month: 'short' }).format(d);
       agenda.append(h('h3', null, label), ...list.map(evEl));
     }
     return h('div', null, h('div', { class: 't-strip' }, cols), agenda);
@@ -2720,8 +2756,8 @@
     const meter = h('div', { class: 't-meter', 'aria-label': t('thisWeek') },
       days.map((x, i) => h('div', { class: 't-meter-col' + (i === 0 ? ' today' : ''), title: x.n ? String(x.n) : '' },
         h('i', { style: { height: Math.min(56, 6 + x.n * 16) + 'px' }, vars: { '--d': i } }),
-        h('span', null, new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'narrow' }).format(x.d)))));
-    const unit = (n, u) => new Intl.NumberFormat(LOCALES[LANG], { style: 'unit', unit: u, unitDisplay: 'narrow' }).formatToParts(n);
+        h('span', null, intl('DateTimeFormat', { weekday: 'narrow' }).format(x.d)))));
+    const unit = (n, u) => intl('NumberFormat', { style: 'unit', unit: u, unitDisplay: 'narrow' }).formatToParts(n);
     const clock = h('div', { class: 't-clock', 'aria-live': 'off' });
     const tick = () => {
       if (!next) return;
@@ -3198,7 +3234,7 @@
   function fmtDur(sec) {
     const m = Math.round((sec || 0) / 60);
     const hh = Math.floor(m / 60), mm = m % 60;
-    const u = (n, unit) => new Intl.NumberFormat(LOCALES[LANG], { style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
+    const u = (n, unit) => intl('NumberFormat', { style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
     if (!hh) return u(mm, 'minute');
     return mm ? u(hh, 'hour') + ' ' + u(mm, 'minute') : u(hh, 'hour');
   }
@@ -3208,7 +3244,7 @@
     const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
     return (hh ? hh + ':' + p(mm) : p(mm)) + ':' + p(ss);
   }
-  const fmtNum = (n) => new Intl.NumberFormat(LOCALES[LANG], { maximumFractionDigits: 2 }).format(n);
+  const fmtNum = (n) => intl('NumberFormat', { maximumFractionDigits: 2 }).format(n);
   function weekStart() {
     const d = new Date(); d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -3220,7 +3256,7 @@
     const diff = Math.round((d - today) / 86400000);
     if (diff === 0) return t('today');
     if (diff === -1) return t('yesterday');
-    return new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+    return intl('DateTimeFormat', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
   }
   const plainClick = (e) => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
   function cmidFromUrl(u) { const m = /\/mod\/(?:assign|workshop|quiz)\/view\.php\?(?:[^#]*&)?id=(\d+)/.exec(u || ''); return m ? +m[1] : 0; }
@@ -3898,7 +3934,7 @@
         '<script type="text/plain" id="lib-pdf">', await lib('pdfjs'), '</script>\n',
         '<script type="text/plain" id="lib-pdfw">', await lib('pdfworker'), '</script>\n',
         ...parts,
-        '<script>(', packMain.toString(), ')();</script>\n</body></html>\n',
+        '<script>', kaIntl.toString(), '\n(', packMain.toString(), ')();</script>\n</body></html>\n',
       ], { type: 'text/html' });
       const d0 = new Date();
       const day = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
@@ -4130,12 +4166,14 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
 
     // Course page
     const app = document.getElementById('app');
+    const savedOn = new Date(D.saved * 1000);
+    const savedAt = D.lang === 'ka' && !Intl.DateTimeFormat.supportedLocalesOf('ka').length ? kaIntl('DateTimeFormat').format(savedOn) : savedOn.toLocaleString(D.lang);
     const list = h('div');
     const filter = h('input', { class: 'filter', type: 'search', placeholder: T('offFilter'), 'aria-label': T('offFilter') });
     const total = D.sections.reduce((n, s) => n + s.items.reduce((m, it) => m + (it.files ? it.files.filter((f) => f.st === 'ok').length : 0), 0), 0);
     app.append(h('div', { class: 'wrap' },
       h('div', { class: 'head' }, h('h1', null, D.course.name),
-        h('p', null, T('offTitle'), '. ', T('offSaved', { d: new Date(D.saved * 1000).toLocaleString(D.lang) }), '. ', T('offFiles', { n: total }), '. ',
+        h('p', null, T('offTitle'), '. ', T('offSaved', { d: savedAt }), '. ', T('offFiles', { n: total }), '. ',
           h('a', { href: D.course.url }, D.course.full || D.course.name))),
       D.notes ? h('section', { class: 'notes' }, h('h2', null, T('offNotes')), md(D.notes)) : null,
       filter, list));
@@ -5692,7 +5730,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       h('div', { class: 't-panel t-sweek' },
         h('div', { class: 't-wbars', 'aria-label': t('weekTotal') }, days.map((x, i) => h('div', { class: 't-wbar' + (i === todayIdx ? ' today' : ''), title: fmtDur(x.d) },
           h('i', { vars: { '--h': Math.round((x.d / dmax) * 100) + '%' } }),
-          h('span', null, new Intl.DateTimeFormat(LOCALES[LANG], { weekday: 'narrow' }).format(new Date(x.a * 1000)))))),
+          h('span', null, intl('DateTimeFormat', { weekday: 'narrow' }).format(new Date(x.a * 1000)))))),
         rows.length ? h('div', { class: 't-sbycourse' }, rows.map(([c, d]) => h('div', { class: 't-sbc', vars: { '--c': +c ? courseColor(+c) : 'var(--acc)' } },
           h('div', { class: 't-sbc-h' }, h('span', null, courseLabel(+c)), h('b', null, fmtDur(d))),
           h('div', { class: 't-mbar' }, h('i', { vars: { '--p': Math.round((d / max) * 100) + '%' } })))))
@@ -6416,6 +6454,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.17.2', items: [{
+      en: 'In Georgian, dates, weekdays and times now show in Georgian in Chrome too, not in English.',
+      ka: 'თარიღები, კვირის დღეები და დრო ახლა Chrome-შიც ქართულად ჩანს და არა ინგლისურად.',
+      fr: 'En géorgien, les dates, les jours et les heures s’affichent maintenant en géorgien dans Chrome aussi, et non plus en anglais.',
+      ru: 'На грузинском языке даты, дни недели и время теперь и в Chrome показываются по-грузински, а не по-английски.' }] },
     { v: '0.17.1', items: [{
       en: 'Assignments have their own page in the new design: status, dates, grade, feedback, instructions and your files in one place.',
       ka: 'დავალებებს ახალ დიზაინში საკუთარი გვერდი აქვს: სტატუსი, ვადები, ქულა, უკუკავშირი, პირობა და შენი ფაილები ერთ ადგილას.',
