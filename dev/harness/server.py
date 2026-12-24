@@ -26,6 +26,8 @@ LANG = os.environ.get('PLANG', 'en')
 PORT = int(os.environ.get('PORT', '8765'))
 # DELAY=0.4 makes every page and data request take that many seconds, like a slow server
 DELAY = float(os.environ.get('DELAY', '0'))
+# KEEPJS=1 keeps Moodle's <script src> tags (as stand-ins) instead of removing them
+KEEPJS = os.environ.get('KEEPJS') == '1'
 now = int(time.time())
 SAMPLES = os.environ.get('SAMPLES', '')
 SAMPLE_FILES = sorted(f for f in os.listdir(SAMPLES) if not f.endswith('.csv')) if SAMPLES else []
@@ -69,7 +71,11 @@ CATALOG = find(lambda f: f.startswith('ყველა კურსი') and f.e
 
 def page(name):
     html = open(os.path.join(PAGES, name), encoding='utf8').read()
-    html = re.sub(r'<script[^>]+src=[^>]*>\s*</script>', '', html)
+    if KEEPJS:
+        # Keep Moodle's script files as stand-ins served after DELAY, which note that they ran
+        html = re.sub(r'(<script[^>]+src=["\'])[^"\']+(["\'])', lambda m: m.group(1) + '/__moodle.js?n=' + str(id(m)) + m.group(2), html)
+    else:
+        html = re.sub(r'<script[^>]+src=[^>]*>\s*</script>', '', html)
     # Anything the saved page would load (styles, fonts, images, frames) comes from this
     # server instead of the real site. Plain links stay as they are; nothing follows them.
     real = r'https?://(?:www\.)?(?:e-learning\.)?tsu\.ge'
@@ -272,6 +278,9 @@ class H(http.server.BaseHTTPRequestHandler):
             time.sleep(DELAY)
         u = urllib.parse.urlparse(self.path)
         p, qs = u.path, urllib.parse.parse_qs(u.query)
+        if p == '/__moodle.js':
+            time.sleep(DELAY)
+            return self.send(200, '(window.__moodleRan = window.__moodleRan || []).push(Math.round(performance.now()));', 'text/javascript')
         if p == '/__touches':
             return self.send(200, json.dumps(TOUCHES), 'application/json')
         if p == '/__shim.js':
@@ -294,7 +303,11 @@ class H(http.server.BaseHTTPRequestHandler):
                                     'Invalid login, please try again</div></div><form class="login-form"', 1)
             return self.send(200, html)
         if p in ('/my/', '/my', '/my/index.php'):
-            return self.send(200, page('dashboard-en.html' if LANG == 'en' else 'dashboard.html'))
+            html = page('dashboard-en.html' if LANG == 'en' else 'dashboard.html')
+            if 'nottaken' in u.query:
+                # A dashboard the script won't take over (looks logged out): tests putting Moodle back
+                html = re.sub(r'(<body\b[^>]*\bclass="[^"]*?)\bloggedin\b', r'\1notloggedin', html, count=1)
+            return self.send(200, html)
         if p == '/my/courses.php':
             return self.send(200, page('courses.html'))
         if p == '/course/view.php':

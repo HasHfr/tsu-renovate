@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.3
+// @version      0.17.4
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -53,6 +53,7 @@
     restyleOther: true,
     sounds: true,            // short interface sounds
     keepAlive: false,        // ping Moodle so the session doesn't time out
+    fastStart: true,         // on the dashboard, don't load Moodle's own scripts and styles
     features: { tasks: true, news: true, preview: true, itemNotes: true, chat: true, grades: true, study: true, exercises: true, fileSearch: true },
   };
   // What a stored value is, so a value of the wrong kind (from a bad import, an old version or
@@ -433,7 +434,7 @@
       welDone: 'Done', welAgain: 'Open the welcome setup', sounds: 'Sounds',
       soundsOn: 'Play short sounds for clicks, messages and timers',
       tourNext: 'Next', tourBack: 'Back', tourDone: 'Get started', tourSkip: 'Skip', tourStep: '{a} of {b}', tourRow: 'Tour', tourAgain: 'Show the tour again',
-      keepAlive: 'Stay logged in', keepAliveOn: 'Keep me logged in while e-learning is open',
+      keepAlive: 'Stay logged in', fastStart: 'Fast start', fastStartOn: 'Open the dashboard without loading Moodle’s own scripts', fastStartHint: 'The dashboard appears sooner because the browser skips files this look doesn’t use. Turn it off if the dashboard ever fails to load.', keepAliveOn: 'Keep me logged in while e-learning is open',
       keepAliveHint: 'Moodle logs you out after a while without activity. This checks in with the site every few minutes while a tab is open, and again as soon as you come back to it. Leave it off on shared computers.',
       repBtn: 'Report a problem', repWhat: 'What went wrong?', repPh: 'For example: the Tasks page is empty, but I have an assignment due on Friday.',
       repIncl: 'Added automatically', repPrivacy: 'No names, messages, grades or course contents. Only what is listed here.',
@@ -450,7 +451,7 @@
       welDone: 'მზადაა', welAgain: 'საწყისი პარამეტრების გახსნა', sounds: 'ხმები',
       soundsOn: 'მოკლე ხმები დაჭერისას, შეტყობინებისას და ტაიმერისას',
       tourNext: 'შემდეგი', tourBack: 'უკან', tourDone: 'დაწყება', tourSkip: 'გამოტოვება', tourStep: '{a} / {b}', tourRow: 'გაცნობა', tourAgain: 'გაცნობის თავიდან ნახვა',
-      keepAlive: 'სისტემაში დარჩენა', keepAliveOn: 'არ გამომიყვანო სისტემიდან, სანამ e-learning ღიაა',
+      keepAlive: 'სისტემაში დარჩენა', fastStart: 'სწრაფი გახსნა', fastStartOn: 'მთავარი გვერდი Moodle-ის საკუთარი სკრიპტების ჩატვირთვის გარეშე გაიხსნას', fastStartHint: 'მთავარი გვერდი უფრო მალე ჩანს, რადგან ბრაუზერი ტოვებს ფაილებს, რომლებსაც ეს იერსახე არ იყენებს. გამორთე, თუ მთავარი გვერდი ოდესმე არ ჩაიტვირთება.', keepAliveOn: 'არ გამომიყვანო სისტემიდან, სანამ e-learning ღიაა',
       keepAliveHint: 'Moodle უმოქმედობის შემდეგ სისტემიდან გამოგიყვანს. ეს რამდენიმე წუთში ერთხელ ეხმიანება საიტს, სანამ ჩანართი ღიაა, და ისევ, როგორც კი მას დაუბრუნდები. საერთო კომპიუტერზე ნუ ჩართავ.',
       repBtn: 'პრობლემის შეტყობინება', repWhat: 'რა მოხდა?', repPh: 'მაგალითად: დავალებების გვერდი ცარიელია, თუმცა პარასკევს ჩასაბარებელი მაქვს.',
       repIncl: 'ავტომატურად დაემატება', repPrivacy: 'სახელები, შეტყობინებები, ქულები და კურსების შიგთავსი არ ემატება. მხოლოდ ის, რაც აქ ჩანს.',
@@ -467,7 +468,7 @@
       welDone: 'Terminé', welAgain: 'Ouvrir la configuration de départ', sounds: 'Sons',
       soundsOn: 'Jouer de courts sons pour les clics, messages et minuteurs',
       tourNext: 'Suivant', tourBack: 'Retour', tourDone: 'Commencer', tourSkip: 'Passer', tourStep: '{a} sur {b}', tourRow: 'Visite', tourAgain: 'Revoir la visite',
-      keepAlive: 'Rester connecté', keepAliveOn: 'Me garder connecté tant qu’e-learning est ouvert',
+      keepAlive: 'Rester connecté', fastStart: 'Démarrage rapide', fastStartOn: 'Ouvrir l’accueil sans charger les scripts de Moodle', fastStartHint: 'L’accueil s’affiche plus tôt car le navigateur saute les fichiers que ce look n’utilise pas. Désactivez-le si l’accueil ne se charge plus.', keepAliveOn: 'Me garder connecté tant qu’e-learning est ouvert',
       keepAliveHint: 'Moodle vous déconnecte après un moment d’inactivité. Ceci contacte le site toutes les quelques minutes tant qu’un onglet est ouvert, et dès que vous y revenez. Laissez désactivé sur un ordinateur partagé.',
       repBtn: 'Signaler un problème', repWhat: 'Qu’est-ce qui ne va pas ?', repPh: 'Par exemple : la page Tâches est vide, alors que j’ai un devoir pour vendredi.',
       repIncl: 'Ajouté automatiquement', repPrivacy: 'Aucun nom, message, note ni contenu de cours. Seulement ce qui est listé ici.',
@@ -484,7 +485,7 @@
       welDone: 'Готово', welAgain: 'Открыть начальную настройку', sounds: 'Звуки',
       soundsOn: 'Короткие звуки при нажатиях, сообщениях и по таймеру',
       tourNext: 'Далее', tourBack: 'Назад', tourDone: 'Начать', tourSkip: 'Пропустить', tourStep: '{a} из {b}', tourRow: 'Знакомство', tourAgain: 'Показать знакомство снова',
-      keepAlive: 'Не выходить', keepAliveOn: 'Не выходить из системы, пока e-learning открыт',
+      keepAlive: 'Не выходить', fastStart: 'Быстрый запуск', fastStartOn: 'Открывать главную без загрузки собственных скриптов Moodle', fastStartHint: 'Главная появляется быстрее, потому что браузер пропускает файлы, которые этот вид не использует. Выключите, если главная перестанет загружаться.', keepAliveOn: 'Не выходить из системы, пока e-learning открыт',
       keepAliveHint: 'Moodle выходит из системы после бездействия. Это обращается к сайту каждые несколько минут, пока вкладка открыта, и сразу, как только вы к ней возвращаетесь. На общем компьютере не включайте.',
       repBtn: 'Сообщить о проблеме', repWhat: 'Что пошло не так?', repPh: 'Например: страница заданий пустая, хотя у меня задание на пятницу.',
       repIncl: 'Добавится автоматически', repPrivacy: 'Без имён, сообщений, оценок и содержимого курсов. Только то, что указано здесь.',
@@ -6570,6 +6571,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.17.4', items: [{
+      en: 'Fast start: the dashboard opens sooner, because the browser no longer loads Moodle’s own scripts there. You can turn it off in Settings.',
+      ka: 'სწრაფი გახსნა: მთავარი გვერდი უფრო მალე იხსნება, რადგან ბრაუზერი იქ აღარ ტვირთავს Moodle-ის საკუთარ სკრიპტებს. შეგიძლია გამორთო პარამეტრებში.',
+      fr: 'Démarrage rapide : l’accueil s’ouvre plus tôt, car le navigateur n’y charge plus les scripts de Moodle. Vous pouvez le désactiver dans les Réglages.',
+      ru: 'Быстрый запуск: главная открывается быстрее, потому что браузер больше не загружает там собственные скрипты Moodle. Можно выключить в настройках.' }] },
     { v: '0.17.3', items: [{
       en: 'Faster: Home shows your deadlines and notifications straight away when you come back, and loads about twice as fast the first time. Upcoming tasks appear while they are still being checked.',
       ka: 'უფრო სწრაფი: დაბრუნებისას მთავარი გვერდი ვადებს და შეტყობინებებს მაშინვე აჩვენებს, პირველად კი დაახლოებით ორჯერ სწრაფად იტვირთება. მომავალი დავალებები ჩანს, სანამ ჯერ კიდევ მოწმდება.',
@@ -7232,6 +7238,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       row(t('keepAlive'), h('label', { class: 't-check' },
         h('input', { type: 'checkbox', checked: settings.keepAlive ? true : null, onchange: (e) => { settings.keepAlive = e.target.checked; saveSettings(); keepAliveSync(); } }),
         h('span', null, t('keepAliveOn'))), h('div', { class: 't-hint' }, t('keepAliveHint'))),
+      row(t('fastStart'), h('label', { class: 't-check' },
+        h('input', { type: 'checkbox', checked: settings.fastStart !== false ? true : null, onchange: (e) => { settings.fastStart = e.target.checked; saveSettings(); sessionStorage.removeItem('tsu-nofast'); } }),
+        h('span', null, t('fastStartOn'))), h('div', { class: 't-hint' }, t('fastStartHint'))),
       row(t('ckTitle'), h('a', { class: 't-btn', href: '#/check' }, icon('check'), t('ckOpen')), h('div', { class: 't-hint' }, t('ckHint'))),
       row(t('repBtn'), h('button', { class: 't-btn', onclick: reportProblem }, icon('flag'), t('repBtn'))),
       row(t('tourRow'), h('div', { class: 't-wn-row' }, h('button', { class: 't-btn', onclick: tour }, icon('compass'), t('tourAgain')),
@@ -7695,6 +7704,53 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     return;
   }
 
+  /* Fast start, dashboard only. The new view replaces Moodle's page, but the browser still waits
+   * for Moodle's styles and five blocking scripts (one, MathJax, from another site) before the
+   * script can draw. Hold them back while the page is read: script files and inline scripts get
+   * a type the browser won't run (they stay in the page: the session key is read from them),
+   * stylesheets a rel it won't load. Everything held is listed, in order, so it can be put back
+   * if the dashboard isn't taken over after all. A failure also turns fast start off for the tab. */
+  const held = [];
+  let holdObs = null;
+  const fastStart = isTakeover && settings.fastStart !== false && /^\/my(\/|\/index\.php|\/courses\.php)?$/.test(path)
+    && sessionStorage.getItem('tsu-nofast') !== '1';
+  if (fastStart) {
+    const hold = (el) => {
+      if (el.tagName === 'SCRIPT') {
+        const src = el.getAttribute('src') || '';
+        if (/\/__(shim|user)\.js$/.test(src)) return; // the test site's own loader
+        if (el.type && !/^(text|application)\/(x-)?javascript$|^module$/i.test(el.type)) return; // templates, JSON
+        held.push({ el, type: el.getAttribute('type') });
+        el.setAttribute('type', 'text/tsu-held');
+        el.addEventListener('beforescriptexecute', (e) => e.preventDefault(), { once: true }); // Firefox
+      } else if (el.tagName === 'LINK' && /(^|\s)stylesheet(\s|$)/i.test(el.rel)) {
+        held.push({ el, rel: el.getAttribute('rel') });
+        el.setAttribute('rel', 'tsu-held');
+      }
+    };
+    holdObs = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) hold(n); })));
+    holdObs.observe(document, { childList: true, subtree: true });
+    document.querySelectorAll('script, link').forEach(hold);
+    document.addEventListener('DOMContentLoaded', () => { holdObs.disconnect(); speedMark('parsed'); }, { once: true });
+  }
+  // Put back everything fast start held, in the original order (script files one after another)
+  async function releaseHeld(why) {
+    if (!held.length) return;
+    if (holdObs) holdObs.disconnect();
+    if (why) sessionStorage.setItem('tsu-nofast', '1');
+    const list = held.splice(0);
+    list.filter((x) => x.rel).forEach((x) => x.el.setAttribute('rel', x.rel));
+    for (const x of list.filter((y) => !y.rel)) {
+      const n = document.createElement('script');
+      [...x.el.attributes].forEach((a) => { if (a.name !== 'type') n.setAttribute(a.name, a.value); });
+      if (x.type) n.setAttribute('type', x.type);
+      if (x.el.getAttribute('src')) {
+        n.async = false;
+        await new Promise((res) => { n.onload = n.onerror = res; x.el.replaceWith(n); });
+      } else { n.textContent = x.el.textContent; x.el.replaceWith(n); }
+    }
+  }
+
   if (isTakeover) {
     // Hide Moodle immediately to avoid a flash of the old page
     applyTheme();
@@ -7703,8 +7759,13 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     // Whatever goes wrong while starting, never leave the page hidden: a failed start falls back
     // to the ordinary Moodle page instead of a blank screen.
     const safeMount = () => {
-      try { mount(); } catch (e) { noteError(e && e.message); console.error('[tsu-renovate]', e); }
-      finally { const b = document.getElementById('tsu-boot'); if (b) b.remove(); }
+      let failed = false;
+      try { mount(); } catch (e) { failed = true; noteError(e && e.message); console.error('[tsu-renovate]', e); }
+      finally {
+        const b = document.getElementById('tsu-boot'); if (b) b.remove();
+        // Moodle's page is staying: it needs what fast start held back
+        if (held.length && (failed || !document.getElementById('tsu'))) releaseHeld(failed ? 'failed' : '');
+      }
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeMount, { once: true });
     else safeMount();
