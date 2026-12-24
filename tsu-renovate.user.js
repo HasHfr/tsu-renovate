@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.16.1
+// @version      0.17.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -45,6 +45,7 @@
     tidyNames: true,
     bgCheckHours: 6,         // 0 = off
     restyleOther: true,
+    sounds: true,            // short interface sounds
     keepAlive: false,        // ping Moodle so the session doesn't time out
     features: { tasks: true, news: true, preview: true, itemNotes: true, chat: true, grades: true, study: true, exercises: true, fileSearch: true },
   };
@@ -413,16 +414,14 @@
   };
   const STR3 = {
     en: {
-      tourHi: 'Welcome to the new look', tourHiB: 'This is the same TSU e-learning with a cleaner layout on top. Your courses, files and grades stay exactly where they are. Here’s a one-minute look around.',
-      tourStart: 'Show me around', tourHomeB: 'Your starting point: deadlines for the next two weeks, your courses and what’s due.',
-      tourHomeBl: 'Your starting point: a countdown to the next deadline, the next two weeks, your courses and what’s due.', tourCoursesB: 'Every course you’re enrolled in. Open one to see its sections, preview files without downloading them, or download a whole section at once.',
-      tourTasksB: 'Assignments and quizzes from all your courses in one list, soonest first. Overdue and closed ones are kept apart.', tourInboxB: 'Notifications and messages. The number on the icon is how many you haven’t read.',
-      tourSearchB: 'Search courses and materials, and even the text inside PDF, Word and PowerPoint files. Press / anywhere to jump here.', tourToolsT: 'Your tools',
-      tourToolsB: 'Extras Moodle doesn’t have: {list}.', tourMoreB: 'Everything that doesn’t fit in the bar: {list}.',
-      tourMoodleT: 'The original Moodle, always within reach', tourMoodleB: 'If something looks wrong, or you need a page this look doesn’t cover, this opens Moodle’s own pages in the same tab.',
-      tourMoodleBack: 'To come back, use this button in the bottom-left corner of any Moodle page:', tourImportant: 'Remember this one',
-      tourSettingsB: 'Switch between Minimal and Lively, and pick the theme, colour, text size and language. You can replay this tour from here too.', tourByeT: 'You’re all set',
-      tourByeB: 'Explore at your own pace. If something doesn’t work, Settings has a Report a problem button.',
+      tourMenuT: 'Everything is in this menu', tourMenuB: 'Courses, tasks, inbox and your tools. Press / on any page to search.', tourMenuBm: 'Your main pages are here. Search, tools and Settings are under More.',
+      tourMoodleT: 'This opens the original Moodle', tourMoodleB: 'Use it if something looks wrong or a page is missing here. It opens Moodle’s own pages in this tab.', tourBackT: 'And this brings you back',
+      tourBackB: 'On Moodle’s pages, look for this button in the bottom-left corner.', tourImportant: 'Remember this one', welHi: 'Welcome',
+      welHiB: 'This is your usual TSU e-learning with a new look. Your courses, files and grades haven’t changed.', welLook: 'Choose your look', welLookB: 'The page changes as you pick.',
+      welUse: 'A few last choices', welUseB: 'You can change all of this later in Settings.', welKeep: 'Keeps you logged in while e-learning is open. Leave it off on shared computers.',
+      welTidy: 'Tidy course names', welTidyB: 'Shows spaces instead of underscores.', welGo: 'Continue',
+      welDone: 'Done', welAgain: 'Open the welcome setup', sounds: 'Sounds',
+      soundsOn: 'Play short sounds for clicks, messages and timers',
       tourNext: 'Next', tourBack: 'Back', tourDone: 'Get started', tourSkip: 'Skip', tourStep: '{a} of {b}', tourRow: 'Tour', tourAgain: 'Show the tour again',
       keepAlive: 'Stay logged in', keepAliveOn: 'Keep me logged in while e-learning is open',
       keepAliveHint: 'Moodle logs you out after a while without activity. This checks in with the site every few minutes while a tab is open, and again as soon as you come back to it. Leave it off on shared computers.',
@@ -432,16 +431,14 @@
       repErrors: 'Recent errors', repNone: 'none',
     },
     ka: {
-      tourHi: 'კეთილი იყოს შენი მობრძანება ახალ იერსახეში', tourHiB: 'ეს იგივე თსუ e-learning-ია, უბრალოდ უფრო სუფთა განლაგებით. შენი კურსები, ფაილები და ქულები ისევ თავის ადგილზეა. მოდი, ერთ წუთში დაგათვალიერებინებ.',
-      tourStart: 'დამათვალიერებინე', tourHomeB: 'საწყისი წერტილი: მომდევნო ორი კვირის ვადები, შენი კურსები და რა უნდა ჩააბარო.',
-      tourHomeBl: 'საწყისი წერტილი: შემდეგ ვადამდე ათვლა, მომდევნო ორი კვირა, შენი კურსები და რა უნდა ჩააბარო.', tourCoursesB: 'ყველა კურსი, რომელზეც ხარ ჩაწერილი. გახსენი რომელიმე: ნახავ განყოფილებებს, ფაილებს გადმოწერის გარეშე დაათვალიერებ ან მთელ განყოფილებას ერთად გადმოწერ.',
-      tourTasksB: 'ყველა კურსის დავალებები და ქვიზები ერთ სიაში, უახლოესი ზემოთ. ვადაგასული და დახურული ცალკეა.', tourInboxB: 'შეტყობინებები და მესიჯები. ხატულაზე რიცხვი წაუკითხავების რაოდენობაა.',
-      tourSearchB: 'მოძებნე კურსები, მასალები და ტექსტიც კი PDF, Word და PowerPoint ფაილების შიგნით. აქ მოსახვედრად ნებისმიერ ადგილას დააჭირე /.', tourToolsT: 'შენი ხელსაწყოები',
-      tourToolsB: 'დამატებები, რაც Moodle-ს არ აქვს: {list}.', tourMoreB: 'ყველაფერი, რაც პანელში არ ჩაეტია: {list}.',
-      tourMoodleT: 'ორიგინალი Moodle ყოველთვის ხელთაა', tourMoodleB: 'თუ რამე არასწორად ჩანს ან ისეთი გვერდი გჭირდება, რასაც ახალი იერსახე არ ფარავს, ეს Moodle-ის საკუთარ გვერდებს იმავე ჩანართში გახსნის.',
-      tourMoodleBack: 'დასაბრუნებლად Moodle-ის ნებისმიერ გვერდზე ქვედა მარცხენა კუთხეში ეს ღილაკი დააჭირე:', tourImportant: 'ეს დაიმახსოვრე',
-      tourSettingsB: 'აქ გადართავ მინიმალურ და ცოცხალ სტილებს შორის და აირჩევ თემას, ფერს, ტექსტის ზომას და ენას. ამ გაცნობის თავიდან ნახვაც აქედან შეგიძლია.', tourByeT: 'სულ ესაა',
-      tourByeB: 'დაათვალიერე შენი ტემპით. თუ რამე არ მუშაობს, პარამეტრებში არის ღილაკი „პრობლემის შეტყობინება“.',
+      tourMenuT: 'ყველაფერი ამ მენიუშია', tourMenuB: 'კურსები, დავალებები, შეტყობინებები და შენი ხელსაწყოები. საძიებლად ნებისმიერ გვერდზე დააჭირე /.', tourMenuBm: 'მთავარი გვერდები აქ არის. ძიებას, ხელსაწყოებს და პარამეტრებს გვერდზე „მეტი“ იპოვი.',
+      tourMoodleT: 'ეს ორიგინალ Moodle-ს ხსნის', tourMoodleB: 'გამოიყენე, თუ რამე არასწორად ჩანს ან გვერდი აქ არ არის. Moodle-ის საკუთარი გვერდები ამავე ჩანართში გაიხსნება.', tourBackT: 'ეს კი უკან დაგაბრუნებს',
+      tourBackB: 'Moodle-ის გვერდებზე ეს ღილაკი ქვედა მარცხენა კუთხეშია.', tourImportant: 'ეს დაიმახსოვრე', welHi: 'კეთილი იყოს შენი მობრძანება',
+      welHiB: 'ეს შენთვის ნაცნობი თსუ e-learning-ია, ახალი იერსახით. შენი კურსები, ფაილები და ქულები არ შეცვლილა.', welLook: 'აირჩიე იერსახე', welLookB: 'გვერდი არჩევისთანავე იცვლება.',
+      welUse: 'ბოლო რამდენიმე არჩევანი', welUseB: 'ყველაფერს მოგვიანებით პარამეტრებში შეცვლი.', welKeep: 'სისტემიდან არ გამოხვალ, სანამ e-learning ღიაა. საერთო კომპიუტერზე ნუ ჩართავ.',
+      welTidy: 'კურსების სუფთა სახელები', welTidyB: 'ქვედა ტირეების ნაცვლად გამოტოვებებს აჩვენებს.', welGo: 'გაგრძელება',
+      welDone: 'მზადაა', welAgain: 'საწყისი პარამეტრების გახსნა', sounds: 'ხმები',
+      soundsOn: 'მოკლე ხმები დაჭერისას, შეტყობინებისას და ტაიმერისას',
       tourNext: 'შემდეგი', tourBack: 'უკან', tourDone: 'დაწყება', tourSkip: 'გამოტოვება', tourStep: '{a} / {b}', tourRow: 'გაცნობა', tourAgain: 'გაცნობის თავიდან ნახვა',
       keepAlive: 'სისტემაში დარჩენა', keepAliveOn: 'არ გამომიყვანო სისტემიდან, სანამ e-learning ღიაა',
       keepAliveHint: 'Moodle უმოქმედობის შემდეგ სისტემიდან გამოგიყვანს. ეს რამდენიმე წუთში ერთხელ ეხმიანება საიტს, სანამ ჩანართი ღიაა, და ისევ, როგორც კი მას დაუბრუნდები. საერთო კომპიუტერზე ნუ ჩართავ.',
@@ -451,16 +448,14 @@
       repErrors: 'ბოლო შეცდომები', repNone: 'არ არის',
     },
     fr: {
-      tourHi: 'Bienvenue dans le nouveau look', tourHiB: 'C’est le même TSU e-learning, avec une présentation plus claire. Vos cours, fichiers et notes restent à leur place. Voici un tour d’une minute.',
-      tourStart: 'Faire le tour', tourHomeB: 'Votre point de départ : les échéances des deux prochaines semaines, vos cours et ce qui est à rendre.',
-      tourHomeBl: 'Votre point de départ : un compte à rebours jusqu’à la prochaine échéance, les deux prochaines semaines, vos cours et ce qui est à rendre.', tourCoursesB: 'Tous les cours où vous êtes inscrit. Ouvrez-en un pour voir ses sections, prévisualiser les fichiers sans les télécharger ou télécharger toute une section d’un coup.',
-      tourTasksB: 'Les devoirs et quiz de tous vos cours dans une seule liste, les plus proches d’abord. Ceux en retard et fermés sont à part.', tourInboxB: 'Notifications et messages. Le chiffre sur l’icône indique combien ne sont pas lus.',
-      tourSearchB: 'Cherchez dans les cours, les supports et même le texte des fichiers PDF, Word et PowerPoint. Appuyez sur / n’importe où pour venir ici.', tourToolsT: 'Vos outils',
-      tourToolsB: 'Des extras que Moodle n’a pas : {list}.', tourMoreB: 'Tout ce qui ne tient pas dans la barre : {list}.',
-      tourMoodleT: 'Le Moodle d’origine, toujours à portée', tourMoodleB: 'Si quelque chose ne s’affiche pas bien, ou s’il vous faut une page que ce look ne couvre pas, ceci ouvre les pages de Moodle dans le même onglet.',
-      tourMoodleBack: 'Pour revenir, utilisez ce bouton en bas à gauche de n’importe quelle page Moodle :', tourImportant: 'À retenir',
-      tourSettingsB: 'Passez de Minimal à Vivant, choisissez le thème, la couleur, la taille du texte et la langue. Vous pouvez aussi relancer cette visite ici.', tourByeT: 'C’est parti',
-      tourByeB: 'Explorez à votre rythme. Si quelque chose ne marche pas, les Réglages ont un bouton Signaler un problème.',
+      tourMenuT: 'Tout est dans ce menu', tourMenuB: 'Cours, tâches, messages et vos outils. Appuyez sur / sur n’importe quelle page pour chercher.', tourMenuBm: 'Vos pages principales sont ici. La recherche, les outils et les réglages sont sous Plus.',
+      tourMoodleT: 'Ceci ouvre le Moodle d’origine', tourMoodleB: 'À utiliser si quelque chose s’affiche mal ou s’il manque une page ici. Les pages de Moodle s’ouvrent dans cet onglet.', tourBackT: 'Et ceci vous ramène ici',
+      tourBackB: 'Sur les pages de Moodle, cherchez ce bouton en bas à gauche.', tourImportant: 'À retenir', welHi: 'Bienvenue',
+      welHiB: 'C’est votre TSU e-learning habituel, avec un nouveau look. Vos cours, fichiers et notes n’ont pas changé.', welLook: 'Choisissez votre look', welLookB: 'La page change à chaque choix.',
+      welUse: 'Quelques derniers choix', welUseB: 'Tout se change plus tard dans les Réglages.', welKeep: 'Vous garde connecté tant qu’e-learning est ouvert. Laissez désactivé sur un ordinateur partagé.',
+      welTidy: 'Noms de cours épurés', welTidyB: 'Affiche des espaces au lieu des tirets bas.', welGo: 'Continuer',
+      welDone: 'Terminé', welAgain: 'Ouvrir la configuration de départ', sounds: 'Sons',
+      soundsOn: 'Jouer de courts sons pour les clics, messages et minuteurs',
       tourNext: 'Suivant', tourBack: 'Retour', tourDone: 'Commencer', tourSkip: 'Passer', tourStep: '{a} sur {b}', tourRow: 'Visite', tourAgain: 'Revoir la visite',
       keepAlive: 'Rester connecté', keepAliveOn: 'Me garder connecté tant qu’e-learning est ouvert',
       keepAliveHint: 'Moodle vous déconnecte après un moment d’inactivité. Ceci contacte le site toutes les quelques minutes tant qu’un onglet est ouvert, et dès que vous y revenez. Laissez désactivé sur un ordinateur partagé.',
@@ -470,16 +465,14 @@
       repErrors: 'Erreurs récentes', repNone: 'aucune',
     },
     ru: {
-      tourHi: 'Добро пожаловать в новый вид', tourHiB: 'Это тот же TSU e-learning, только с более удобной оболочкой. Ваши курсы, файлы и оценки остаются на своих местах. Вот короткая экскурсия на минуту.',
-      tourStart: 'Показать', tourHomeB: 'Отправная точка: сроки на две недели вперёд, ваши курсы и что нужно сдать.',
-      tourHomeBl: 'Отправная точка: отсчёт до ближайшего срока, две недели вперёд, ваши курсы и что нужно сдать.', tourCoursesB: 'Все курсы, на которые вы записаны. Откройте любой: разделы, просмотр файлов без скачивания или загрузка целого раздела разом.',
-      tourTasksB: 'Задания и тесты всех курсов в одном списке, ближайшие сверху. Просроченные и закрытые вынесены отдельно.', tourInboxB: 'Уведомления и сообщения. Число на значке показывает, сколько непрочитанных.',
-      tourSearchB: 'Поиск по курсам, материалам и даже по тексту внутри PDF, Word и PowerPoint. Нажмите / где угодно, чтобы перейти сюда.', tourToolsT: 'Ваши инструменты',
-      tourToolsB: 'То, чего нет в Moodle: {list}.', tourMoreB: 'Всё, что не поместилось в панель: {list}.',
-      tourMoodleT: 'Исходный Moodle всегда под рукой', tourMoodleB: 'Если что-то выглядит не так или нужна страница, которой нет в новом виде, эта кнопка откроет страницы самого Moodle в той же вкладке.',
-      tourMoodleBack: 'Чтобы вернуться, нажмите эту кнопку в левом нижнем углу любой страницы Moodle:', tourImportant: 'Запомните',
-      tourSettingsB: 'Переключайтесь между «Минимальным» и «Живым» стилем, выбирайте тему, цвет, размер текста и язык. Здесь же можно снова пройти эту экскурсию.', tourByeT: 'Готово',
-      tourByeB: 'Осваивайтесь в своём темпе. Если что-то не работает, в Настройках есть кнопка «Сообщить о проблеме».',
+      tourMenuT: 'Всё в этом меню', tourMenuB: 'Курсы, задания, сообщения и ваши инструменты. Нажмите / на любой странице, чтобы искать.', tourMenuBm: 'Главные страницы здесь. Поиск, инструменты и настройки найдёте в разделе «Ещё».',
+      tourMoodleT: 'Это открывает исходный Moodle', tourMoodleB: 'Пригодится, если что-то выглядит не так или здесь нет нужной страницы. Страницы Moodle откроются в этой же вкладке.', tourBackT: 'А это вернёт вас обратно',
+      tourBackB: 'На страницах Moodle ищите эту кнопку в левом нижнем углу.', tourImportant: 'Запомните', welHi: 'Добро пожаловать',
+      welHiB: 'Это ваш обычный TSU e-learning в новом виде. Курсы, файлы и оценки не изменились.', welLook: 'Выберите внешний вид', welLookB: 'Страница меняется сразу после выбора.',
+      welUse: 'Последние настройки', welUseB: 'Всё это можно изменить позже в Настройках.', welKeep: 'Вы остаётесь в системе, пока открыт e-learning. На общем компьютере не включайте.',
+      welTidy: 'Аккуратные названия курсов', welTidyB: 'Показывает пробелы вместо подчёркиваний.', welGo: 'Продолжить',
+      welDone: 'Готово', welAgain: 'Открыть начальную настройку', sounds: 'Звуки',
+      soundsOn: 'Короткие звуки при нажатиях, сообщениях и по таймеру',
       tourNext: 'Далее', tourBack: 'Назад', tourDone: 'Начать', tourSkip: 'Пропустить', tourStep: '{a} из {b}', tourRow: 'Знакомство', tourAgain: 'Показать знакомство снова',
       keepAlive: 'Не выходить', keepAliveOn: 'Не выходить из системы, пока e-learning открыт',
       keepAliveHint: 'Moodle выходит из системы после бездействия. Это обращается к сайту каждые несколько минут, пока вкладка открыта, и сразу, как только вы к ней возвращаетесь. На общем компьютере не включайте.',
@@ -622,6 +615,9 @@
   .t-rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;}
   .t-rail-foot a{padding:6px 12px;font-size:13px;color:var(--faint);border-radius:var(--r-sm);}
   .t-rail-foot a:hover{color:var(--text);}
+  .t-rail-foot .t-classic{display:flex;align-items:center;gap:8px;margin:4px 0;padding:8px 12px;color:var(--text);border:1px solid var(--line);}
+  .t-rail-foot .t-classic:hover{border-color:var(--acc);}
+  .t-rail-foot .t-classic svg{width:15px;height:15px;color:var(--acc-text);}
 
   /* Main */
   .t-main{min-width:0;padding:40px clamp(20px,4vw,56px) 96px;max-width:1120px;width:100%;}
@@ -1410,15 +1406,57 @@
   .t-tour-top{display:flex;align-items:center;gap:10px;}
   .t-tour-n{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
   .t-tour-key{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--acc);color:var(--on-acc);}
-  .t-tour-back{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px dashed var(--line);}
-  .t-tour-back p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5;}
-  .t-tour-mock{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:19px;background:var(--acc);color:var(--on-acc);font-weight:600;font-size:14px;
-    box-shadow:0 8px 20px -8px var(--acc);}
-  .t-tour-mock svg{width:16px;height:16px;}
+  .t-tour-pill{position:fixed;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:21px;
+    background:var(--acc);color:var(--on-acc);font-weight:600;font-size:14px;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s;}
+  .t-tour-pill.on{opacity:1;visibility:visible;transition:opacity .35s ease .15s;}
+  .t-tour-pill svg{width:16px;height:16px;}
+  .t-tour-path{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--faint);}
+  .t-tour-path span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--text);}
+  .t-tour-path i{font-style:normal;}
+  .t-tour-path svg{width:15px;height:15px;color:var(--acc-text);}
   .t-tour .t-tour-f{margin-top:20px;}
   @keyframes tourIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
   @keyframes tourRing{0%{transform:scale(1);opacity:1}70%{transform:scale(1.08);opacity:0}100%{opacity:0}}
+  /* Welcome: centred hello, then docked to the side so the page behind shows each choice */
+  .t-wel{position:fixed;inset:0;z-index:100;--te:cubic-bezier(.22,.8,.24,1);background:rgba(4,6,12,0);transition:background .4s ease;}
+  .t-wel.on{background:rgba(4,6,12,.72);}
+  .t-wel.on.side{background:rgba(4,6,12,.18);}
+  .t-wel-card{position:absolute;top:50%;left:50%;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;
+    translate:-50% -50%;opacity:0;scale:.96;background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -16px rgba(0,0,0,.6);
+    transition:left .5s var(--te),opacity .3s ease,scale .35s var(--te);}
+  .t-wel.on .t-wel-card{opacity:1;scale:1;}
+  .t-wel-body{padding:24px 24px 8px;overflow:auto;flex:1;min-height:0;}
+  .t-wel-body.turn{animation:tourIn .4s var(--te) both;}
+  .t-wel-body h2{margin:0 0 6px;font-size:calc(var(--fs)*1.45);line-height:1.25;letter-spacing:-.01em;}
+  .t-wel-g{margin-top:20px;}
+  .t-wel-g h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--muted);}
+  .t-wel-langs,.t-wel-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .t-wel-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .t-wel-o{display:flex;flex-direction:column;gap:4px;min-height:44px;justify-content:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text);font-size:14px;
+    transition:border-color .2s,box-shadow .2s;}
+  .t-wel-two .t-wel-o{justify-content:flex-start;}
+  .t-wel-o:hover{border-color:var(--faint)!important;}
+  .t-wel-o[aria-pressed="true"]{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc);}
+  .t-wel-o small{color:var(--muted);font-size:12.5px;line-height:1.35;}
+  .t-wel-mini{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid;border-radius:8px;margin-bottom:4px;}
+  .t-wel-mini i{height:5px;border-radius:3px;width:55%;}
+  .t-wel-mini i:first-child{height:12px;width:100%;}
+  .t-wel-mini i:last-child{width:80%;opacity:.6;}
+  .t-wel-ts{margin:16px 0 8px;}
+  .t-wel-t{padding:12px 0;border-top:1px solid var(--line);}
+  .t-wel-t:first-child{border-top:0;}
+  .t-wel-t b{display:block;font-weight:600;}
+  .t-wel-t small{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px;}
+  .t-wel-f{display:flex;align-items:center;gap:8px;padding:14px 24px 18px;}
+  .t-wel-f .t-tour-n{margin:0 auto 0 0;}
+  @media (min-width:900px){ .t-wel.side .t-wel-card{left:calc(100% - 254px);} }
+  @media (max-width:760px){
+    .t-wel-card{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));translate:-50% 0;max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));}
+    .t-wel-body{padding:20px 18px 8px;} .t-wel-f{padding:12px 18px 16px;}
+  }
   @media (prefers-reduced-motion:reduce){
+    .t-wel,.t-wel-card,.t-tour-pill{transition:none;}
+    .t-wel-body.turn{animation:none;}
     .t-tour-hole,.t-tour-card,.t-tour-prog i{transition:none;}
     .t-tour-body,.t-tour-hole.lit::after{animation:none;}
   }
@@ -2202,7 +2240,7 @@
     if (failed) {
       const list = failedNames.slice(0, 4).map((x) => tidy(String(x))).join(', ') + (failedNames.length > 4 ? '…' : '');
       p.done(t('downloadFail', { n: failed }) + (list ? '. ' + t('failedFiles', { f: list }) : ''), 9000);
-    } else p.done(t('downloadDone', { n: ok.length }));
+    } else { p.done(t('downloadDone', { n: ok.length })); sfx('good'); }
   }
 
   /* ------------------------------------------------------------------ *
@@ -2223,6 +2261,61 @@
   const onLeave = (fn) => leaveHooks.push(fn);
   const isLively = () => settings.variant === 'lively';
   const buzz = () => { if (isLively() && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* ignore */ } };
+  // Interface sounds, made on the spot (no files to load). Each note: frequency, start, length,
+  // loudness, and optionally the frequency it glides to.
+  const SFX = {
+    tap: [[480, 0, 0.05, 0.5, 360]],
+    nav: [[420, 0, 0.08, 0.5, 600]],
+    on: [[523, 0, 0.07, 0.5], [784, 0.06, 0.12, 0.5]],
+    off: [[587, 0, 0.07, 0.45], [392, 0.06, 0.11, 0.45]],
+    step: [[587, 0, 0.09, 0.5], [880, 0.05, 0.14, 0.35]],
+    key: [[659, 0, 0.1, 0.6], [988, 0.09, 0.1, 0.6], [1319, 0.18, 0.3, 0.5]],
+    good: [[659, 0, 0.09, 0.5], [880, 0.07, 0.09, 0.5], [1175, 0.14, 0.22, 0.45]],
+    bad: [[262, 0, 0.1, 0.7], [196, 0.1, 0.18, 0.7]],
+    hello: [[523, 0, 0.5, 0.4], [659, 0.08, 0.5, 0.4], [784, 0.16, 0.5, 0.4], [1047, 0.24, 0.7, 0.4]],
+    timer: [[784, 0, 0.25, 0.9], [1047, 0.18, 0.4, 0.9], [784, 0.7, 0.25, 0.9], [1047, 0.88, 0.6, 0.9]],
+  };
+  let sfxCtx = null, sfxAt = 0, sfxIdle = 0;
+  function sfx(name) {
+    if (!settings.sounds) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    // Browsers allow sound only after the first click or key press
+    if (!AC || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+    const asked = sfxAt = performance.now();
+    const play = () => {
+      const t0 = sfxCtx.currentTime + 0.005;
+      SFX[name].forEach(([f, at, len, vol, to]) => {
+        const o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, t0 + at);
+        if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + at + len);
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(vol * 0.12, t0 + at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+        o.connect(g); g.connect(sfxCtx.destination);
+        o.start(t0 + at); o.stop(t0 + at + len + 0.02);
+      });
+    };
+    try {
+      if (!sfxCtx) sfxCtx = new AC();
+      if (sfxCtx.state === 'running') play();
+      else sfxCtx.resume().then(() => { if (performance.now() - asked < 500) play(); }).catch(() => {});
+      // Let go of the audio device when nothing has played for a while
+      clearTimeout(sfxIdle);
+      sfxIdle = setTimeout(() => { sfxCtx.suspend().catch(() => {}); }, 5000);
+    } catch (e) { /* no audio here */ }
+  }
+  // One listener gives every button its click; an action with its own sound plays that instead
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted || !e.target.closest) return; // sfx() checks the setting, so switching sounds on is heard
+    const el = e.target.closest('a[href], button, summary, input[type="checkbox"]');
+    if (!el || el.disabled || !el.closest('#tsu:not(.g)')) return;
+    const asked = performance.now();
+    const name = el.type === 'checkbox' ? (el.checked ? 'on' : 'off')
+      : el.matches('.t-nav, .t-tabbar a, .t-moretile') ? 'nav'
+        : el.getAttribute('aria-pressed') === 'false' ? 'on' : 'tap';
+    setTimeout(() => { if (sfxAt < asked) sfx(name); }, 0);
+  }, true);
   const popEl = (el) => { if (!el || !isLively()) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
   function monogram(name) {
     const words = (name || '').replace(/[_\-–.,:()]+/g, ' ').split(/\s+/).filter((w) => w && !/^(of|and|the|in|for|to|da|და|и|et|de|la|le|des|\d+)$/i.test(w));
@@ -2293,7 +2386,7 @@
       h('div', { class: 't-rail-foot' },
         r.name !== 'study' ? studyChip() : null,
         USERNAME ? h('a', { href: ROOT + '/user/profile.php' }, USERNAME) : null,
-        h('a', { href: classicHref() }, t('classic')),
+        h('a', { class: 't-classic', href: classicHref(), title: t('classicHint') }, icon('external'), t('classic')),
         h('a', { href: ROOT + '/login/logout.php?sesskey=' + encodeURIComponent(SESSKEY) }, t('logout')),
       ),
     );
@@ -2348,7 +2441,7 @@
     const ind = oldEl.querySelector(':scope > ' + indSel);
     if (!ind || !isLively()) { oldEl.replaceWith(newEl); return newEl; }
     [...oldEl.childNodes].forEach((n) => { if (n !== ind) n.remove(); });
-    [...oldEl.attributes].forEach((a) => { if (!newEl.hasAttribute(a.name)) oldEl.removeAttribute(a.name); });
+    [...oldEl.attributes].forEach((a) => { if (a.name !== 'inert' && !newEl.hasAttribute(a.name)) oldEl.removeAttribute(a.name); });
     [...newEl.attributes].forEach((a) => oldEl.setAttribute(a.name, a.value));
     oldEl.append(...newEl.childNodes);
     return oldEl;
@@ -5158,11 +5251,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         e.preventDefault();
         const s = num(sIn.value), m = num(mIn.value);
         if (!nameIn.value.trim()) { nameIn.focus(); return; }
-        if (!(m > 0 && m <= 100000)) { mIn.setAttribute('aria-invalid', 'true'); mIn.focus(); toast(t('gradeBad')); return; }
-        if (!(s >= 0 && s <= m)) { sIn.setAttribute('aria-invalid', 'true'); sIn.focus(); toast(t('gradeBad')); return; }
+        if (!(m > 0 && m <= 100000)) { mIn.setAttribute('aria-invalid', 'true'); mIn.focus(); sfx('bad'); toast(t('gradeBad')); return; }
+        if (!(s >= 0 && s <= m)) { sIn.setAttribute('aria-invalid', 'true'); sIn.focus(); sfx('bad'); toast(t('gradeBad')); return; }
         sIn.removeAttribute('aria-invalid'); mIn.removeAttribute('aria-invalid');
         myGrades.push({ id: Date.now(), c: +courseSel.value, n: nameIn.value.trim(), s, m, t: NOW() });
-        persistGrades(); buzz(); nameIn.value = ''; sIn.value = ''; draw(); nameIn.focus();
+        persistGrades(); buzz(); sfx('good'); nameIn.value = ''; sIn.value = ''; draw(); nameIn.focus();
       },
     },
     h('label', null, h('span', null, t('pickCourse')), courseSel),
@@ -5275,10 +5368,10 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       try {
         const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         await ajax('core_message_send_messages_to_conversation', { conversationid: convid, messages: [{ text: esc }] });
-        pending.classList.remove('pending'); buzz();
+        pending.classList.remove('pending'); buzz(); sfx('good');
         load(false);
       } catch (e) {
-        pending.classList.add('fail'); ta.value = text; toast(t('sendFail'));
+        pending.classList.add('fail'); ta.value = text; sfx('bad'); toast(t('sendFail'));
       } finally { sendBtn.disabled = false; ta.focus(); }
     };
   }
@@ -5383,7 +5476,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     persistStudy();
     if (finished) {
       const msg = t('focusDone', { t: fmtDur(d), c: courseLabel(r.c) });
-      toast(msg, 8000);
+      toast(msg, 8000); sfx('timer');
       try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { /* ignore */ }
       try { if (window.Notification && Notification.permission === 'granted') new Notification('TSU', { body: msg }); } catch (e) { /* ignore */ }
     }
@@ -6166,6 +6259,19 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.17.0', items: [{
+      en: 'Short, quiet sounds for clicks, messages and timers. Turn them off in Settings → Sounds.',
+      ka: 'მოკლე, ჩუმი ხმები დაჭერისას, შეტყობინებისას და ტაიმერისას. გამორთვა: პარამეტრები → ხმები.',
+      fr: 'De courts sons discrets pour les clics, messages et minuteurs. Pour les couper : Réglages → Sons.',
+      ru: 'Короткие тихие звуки при нажатиях, сообщениях и по таймеру. Отключить: Настройки → Звуки.' }, {
+      en: 'The Original Moodle link in the side menu is now a clear button.',
+      ka: 'გვერდით მენიუში ორიგინალი Moodle-ის ბმული ახლა კარგად შესამჩნევი ღილაკია.',
+      fr: 'Le lien vers le Moodle d’origine dans le menu latéral est maintenant un bouton bien visible.',
+      ru: 'Ссылка на исходный Moodle в боковом меню теперь заметная кнопка.' }, {
+      en: 'New installs start with a welcome to choose the language and look, and the tour is down to three steps. Open either from Settings → Tour.',
+      ka: 'ახალი მომხმარებელი ჯერ ენას და იერსახეს ირჩევს, გაცნობა კი სამ ნაბიჯამდე შემოკლდა. ორივე აქ არის: პარამეტრები → გაცნობა.',
+      fr: 'Les nouvelles installations commencent par le choix de la langue et du look, et la visite ne fait plus que trois étapes. Les deux sont dans Réglages → Visite.',
+      ru: 'При первой установке можно сразу выбрать язык и внешний вид, а знакомство сократилось до трёх шагов. И то и другое: Настройки → Знакомство.' }] },
     { v: '0.16.1', items: [{
       en: 'Stay logged in works more reliably: it no longer gives up after a brief connection drop, catches up when you return to the tab or your computer wakes, and now also works on the original Moodle pages.',
       ka: '„სისტემაში დარჩენა“ ახლა უფრო საიმედოდ მუშაობს: კავშირის მოკლე გაწყვეტის შემდეგ აღარ ჩერდება, ჩანართზე დაბრუნებისას ან კომპიუტერის გაღვიძებისას ეწევა და ორიგინალი Moodle-ის გვერდებზეც მუშაობს.',
@@ -6279,8 +6385,10 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
 
   function maybeWhatsNew() {
     const cur = scriptVersion();
-    // A new install gets the tour instead of a list of changes it never saw
-    if (FIRST_RUN) { store.set('seenVersion', cur); setTimeout(tour, 700); return; }
+    // A new install gets the welcome instead of a list of changes it never saw
+    // The welcome comes back until it is finished or skipped, even if the tab is closed halfway
+    if (FIRST_RUN) store.set('setupPending', true);
+    if (FIRST_RUN || store.get('setupPending', false)) { store.set('seenVersion', cur); setTimeout(() => welcome(true), 700); return; }
     let seen = store.get('seenVersion', FIRST_NOTED);
     // A damaged value would list every version; a newer one (after going back a version)
     // would hide every note from now on. Treat both as "seen up to now".
@@ -6297,13 +6405,20 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const back = document.activeElement;
     const others = [...document.getElementById('tsu').children].filter((el) => el !== wrap && !el.inert);
     others.forEach((el) => { el.inert = true; });
+    // The menu may be redrawn while the dialog is open: lock the new one too
+    const watch = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((el) => {
+      if (el.nodeType !== 1 || el === wrap || el.inert || el.matches('.t-wn-wrap, .t-tour, .t-wel')) return;
+      el.inert = true; others.push(el);
+    })));
+    watch.observe(document.getElementById('tsu'), { childList: true });
     return () => {
+      watch.disconnect();
       others.forEach((el) => { el.inert = false; });
       if (back && back.isConnected && typeof back.focus === 'function') back.focus({ preventScroll: true });
     };
   }
   function whatsNew(since) {
-    if (document.querySelector('.t-wn-wrap, .t-tour')) return;
+    if (document.querySelector('.t-wn-wrap, .t-tour, .t-wel.on')) return;
     const cur = scriptVersion();
     const list = CHANGES.filter((c) => cmpVer(c.v, cur) <= 0 && (!since || cmpVer(c.v, since) > 0));
     const fresh = since ? list : list.slice(0, 1);
@@ -6351,44 +6466,121 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
 
   /* ------------------------------------------------------------------ *
+   * First-time welcome: language, look and a few habits. Every choice applies at once, so the
+   * real page behind the card is the preview. Then the tour. Settings → Tour opens it again.
+   * ------------------------------------------------------------------ */
+  function welcome(first) {
+    if (document.querySelector('.t-wn-wrap, .t-tour, .t-wel.on')) return;
+    const LAST = 2;
+    let i = 0, shown = -1, alive = true;
+    const card = h('div', { class: 't-wel-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 't-wel-h' });
+    const wrap = h('div', { class: 't-wel' }, card);
+    document.getElementById('tsu').appendChild(wrap);
+    const release = holdFocus(wrap);
+    setTimeout(() => wrap.classList.add('on'), 30);
+    const close = () => {
+      if (!alive) return;
+      alive = false;
+      store.del('setupPending');
+      document.removeEventListener('keydown', onKey);
+      wrap.classList.remove('on');
+      setTimeout(() => wrap.remove(), 300);
+      release();
+      if (first) tour();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    document.addEventListener('keydown', onKey);
+    const go = (k) => { i = k; sfx(k > shown ? 'step' : 'tap'); draw(); };
+    const set = (k, v, page) => {
+      settings[k] = v; saveSettings(); applyTheme();
+      if (page || route().name === 'settings') render();
+      draw();
+    };
+    const pick = (k, v, attrs, ...kids) => h('button', Object.assign({ type: 'button', 'data-k': k + v, 'aria-pressed': String(settings[k] === v) }, attrs), ...kids);
+    const group = (label, ...kids) => h('div', { class: 't-wel-g', role: 'group', 'aria-label': label }, h('h3', null, label), ...kids);
+    const toggle = (k, label, hint, after) => h('label', { class: 't-check t-wel-t' },
+      h('input', { type: 'checkbox', 'data-k': k, checked: settings[k] ? true : null, onchange: (e) => { settings[k] = e.target.checked; saveSettings(); if (after) after(); } }),
+      h('span', null, h('b', null, label), h('small', null, hint)));
+
+    const pages = [
+      () => [
+        h('h2', { id: 't-wel-h' }, t('welHi')), h('p', { class: 't-tour-b' }, t('welHiB')),
+        group(t('language'), h('div', { class: 't-wel-langs' },
+          [['ka', 'ქართული'], ['en', 'English'], ['fr', 'Français'], ['ru', 'Русский']].map(([l, name]) =>
+            h('button', { type: 'button', class: 't-wel-o', lang: l, 'data-k': 'lang' + l, 'aria-pressed': String(LANG === l), onclick: () => set('lang', l, true) }, name)))),
+      ],
+      () => [
+        h('h2', { id: 't-wel-h' }, t('welLook')), h('p', { class: 't-tour-b' }, t('welLookB')),
+        group(t('style'), h('div', { class: 't-wel-two' }, [['minimal', 'minimalHint'], ['lively', 'livelyHint']].map(([v, hint]) =>
+          pick('variant', v, { class: 't-wel-o', onclick: () => set('variant', v, true) }, h('b', null, t(v)), h('small', null, t(hint)))))),
+        group(t('theme'), h('div', { class: 't-wel-three' }, [['slate', 'themeSlate'], ['midnight', 'themeMidnight'], ['paper', 'themePaper']].map(([v, name]) => {
+          const c = THEMES[v];
+          return pick('theme', v, { class: 't-wel-o', onclick: () => set('theme', v) },
+            h('span', { class: 't-wel-mini', 'aria-hidden': 'true', style: { background: c.bg, borderColor: c.line } },
+              h('i', { style: { background: c.panel } }), h('i', { style: { background: settings.accent } }), h('i', { style: { background: c.muted } })),
+            t(name));
+        }))),
+        group(t('accent'), h('div', { class: 't-swatches' }, ACCENTS.map(([, c]) =>
+          pick('accent', c, { class: 't-sw', vars: { '--s': c }, title: swName(c), 'aria-label': swName(c), onclick: () => set('accent', c) })))),
+        group(t('textSize'), h('div', { class: 't-seg' }, ['small', 'medium', 'large'].map((v) => pick('textSize', v, { onclick: () => set('textSize', v) }, t(v))))),
+      ],
+      () => [
+        h('h2', { id: 't-wel-h' }, t('welUse')), h('p', { class: 't-tour-b' }, t('welUseB')),
+        h('div', { class: 't-wel-ts' },
+          toggle('sounds', t('sounds'), t('soundsOn')),
+          toggle('keepAlive', t('keepAlive'), t('welKeep'), keepAliveSync),
+          toggle('tidyNames', t('welTidy'), t('welTidyB'), render)),
+      ],
+    ];
+    function draw() {
+      const had = document.activeElement && card.contains(document.activeElement) && document.activeElement.getAttribute('data-k');
+      const top = card.scrollTop, turned = shown !== i;
+      shown = i;
+      const next = h('button', { class: 't-btn primary', 'data-k': 'next', onclick: () => {
+        if (i < LAST) go(i + 1); else { if (!first) sfx('good'); close(); }
+      } }, t(i < LAST ? 'tourNext' : first ? 'welGo' : 'welDone'));
+      card.setAttribute('lang', LANG);
+      card.replaceChildren(
+        h('div', { class: 't-tour-prog', 'aria-hidden': 'true' }, h('i', { vars: { '--p': Math.round((i + 1) / (LAST + 1) * 100) + '%' } })),
+        h('div', { class: 't-wel-body' + (turned ? ' turn' : '') }, pages[i]()),
+        h('div', { class: 't-wel-f' },
+          h('span', { class: 't-tour-n' }, t('tourStep', { a: i + 1, b: LAST + 1 })),
+          i ? h('button', { class: 't-btn ghost', 'data-k': 'back', onclick: () => go(i - 1) }, t('tourBack'))
+            : h('button', { class: 't-btn ghost', 'data-k': 'skip', onclick: close }, t('tourSkip')),
+          next));
+      wrap.classList.toggle('side', i > 0);
+      card.scrollTop = turned ? 0 : top;
+      const again = !turned && had && [...card.querySelectorAll('[data-k]')].find((el) => el.getAttribute('data-k') === had);
+      (again || next).focus({ preventScroll: true });
+    }
+    draw();
+  }
+
+  /* ------------------------------------------------------------------ *
    * Guided tour: a spotlight walks over the real buttons, a card explains each one.
    * Runs once per install; Settings → Tour plays it again.
    * ------------------------------------------------------------------ */
   function tour() {
-    if (document.querySelector('.t-wn-wrap, .t-tour')) return;
+    if (document.querySelector('.t-wn-wrap, .t-tour, .t-wel.on')) return;
     const narrow = () => matchMedia('(max-width:760px)').matches;
     const startHash = location.hash;
     let moved = false;
-    const navEl = (href) => (narrow()
-      ? document.querySelector('.t-tabbar a[href="' + href + '"]')
-      : document.querySelector('.t-rail .t-nav[href="' + href + '"]'));
-    const n = navItems();
-    const inTab = new Set(tabKeys());
-    const toolList = n.tools.filter(([k]) => k !== 'settings').map((x) => x[3]).join(', ');
-    const moreList = [...n.main, ...n.tools].filter(([k]) => !inTab.has(k)).map((x) => x[3]).join(', ');
-    // Steps: what to light up (a function returning elements), and when it applies
+    // Three steps: the menu, the way to the original Moodle, and the way back
     const steps = [
-      { ic: 'sparkle', title: t('tourHi'), body: t('tourHiB'), first: true },
-      { ic: 'home', title: t('home'), body: t(isLively() ? 'tourHomeBl' : 'tourHomeB'), at: () => [navEl('#/')] },
-      { ic: 'courses', title: t('courses'), body: t('tourCoursesB'), at: () => [navEl('#/courses')] },
-      feat('tasks') && { ic: 'tasks', title: t('tasks'), body: t('tourTasksB'), at: () => [navEl('#/tasks')] },
-      { ic: 'inbox', title: t('inbox'), body: t('tourInboxB'), at: () => [navEl('#/inbox')] },
-      { ic: 'search', title: t('search'), body: t('tourSearchB'), wide: true, at: () => [navEl('#/search')] },
-      { ic: 'grid', title: t('tourToolsT'), body: t('tourToolsB', { list: toolList }), wide: true,
-        at: () => n.tools.filter(([k]) => k !== 'settings').map(([, href]) => navEl(href)) },
-      { ic: 'menu', title: t('more'), body: t('tourMoreB', { list: moreList }), slim: true, at: () => [document.querySelector('.t-tabbar a[href="#/more"]')] },
-      { ic: 'external', title: t('tourMoodleT'), body: t('tourMoodleB'), key: true, page: () => (narrow() ? '#/more' : null),
+      { ic: 'compass', title: t('tourMenuT'), body: () => t(narrow() ? 'tourMenuBm' : 'tourMenuB'),
+        at: () => [...document.querySelectorAll(narrow() ? '.t-tabbar a' : '.t-rail .t-nav')] },
+      { ic: 'external', title: t('tourMoodleT'), body: () => t('tourMoodleB'), key: true, path: true, page: () => (narrow() ? '#/more' : null),
         at: () => [narrow() ? document.querySelector('.t-moretile[href*="classic=1"]') : document.querySelector('.t-rail-foot a[href*="classic=1"]')] },
-      { ic: 'settings', title: t('settings'), body: t('tourSettingsB'), page: () => (narrow() ? '#/more' : null),
-        at: () => [narrow() ? document.querySelector('.t-moretile[href="#/settings"]') : navEl('#/settings')] },
-      { ic: 'check', title: t('tourByeT'), body: t('tourByeB'), last: true },
-    ].filter((x) => x && !(x.wide && narrow()) && !(x.slim && !narrow()));
+      { ic: 'back', title: t('tourBackT'), body: () => t('tourBackB'), key: true, pill: true, at: () => [pill] },
+    ];
 
     let i = 0, alive = true, drawN = 0;
     const hole = h('div', { class: 't-tour-hole' });
     const card = h('div', { class: 't-tour-card still', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 't-tour-h', 'aria-describedby': 't-tour-d' });
     const say = h('div', { class: 't-sr', 'aria-live': 'polite' });
-    const wrap = h('div', { class: 't-tour' }, h('div', { class: 't-tour-block' }), hole, card, say);
+    // The same button, in the same corner, as on Moodle's own pages
+    const pill = h('span', { class: 't-tour-pill', 'aria-hidden': 'true' }, icon('sparkle'), t('backToNew'));
+    const wrap = h('div', { class: 't-tour' }, h('div', { class: 't-tour-block' }), pill, hole, card, say);
     document.getElementById('tsu').appendChild(wrap);
     const release = holdFocus(wrap);
     requestAnimationFrame(() => wrap.classList.add('on'));
@@ -6412,7 +6604,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         if (m) { m.tabIndex = -1; m.focus({ preventScroll: true }); }
       }, 400);
     };
-    const go = (d) => { const k = i + d; if (k < 0) return; if (k >= steps.length) { close(); return; } i = k; draw(); };
+    const go = (d) => { const k = i + d; if (k < 0) return; if (k >= steps.length) { sfx('hello'); close(); return; } i = k; draw(); };
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); close(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
@@ -6467,6 +6659,9 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     async function draw() {
       const my = ++drawN;
       const st = steps[i];
+      const last = i === steps.length - 1;
+      sfx(last || st.key ? 'key' : 'step');
+      pill.classList.toggle('on', !!st.pill);
       const want = st.page && st.page();
       if (want && location.hash !== want) { moved = true; location.hash = want; }
       else if (!want && moved && location.hash !== startHash) location.hash = startHash;
@@ -6478,8 +6673,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       }
       lit = els;
       hole.classList.toggle('key', !!st.key);
-      const next = h('button', { class: 't-btn primary', onclick: () => go(1) }, st.first ? t('tourStart') : st.last ? t('tourDone') : t('tourNext'));
-      const pct = Math.round(i / (steps.length - 1) * 100);
+      const next = h('button', { class: 't-btn primary', onclick: () => go(1) }, last ? t('tourDone') : t('tourNext'));
+      const pct = Math.round((i + 1) / steps.length * 100);
       card.replaceChildren(
         h('div', { class: 't-tour-prog', 'aria-hidden': 'true' }, h('i', { vars: { '--p': pct + '%' } })),
         h('div', { class: 't-tour-body' },
@@ -6488,20 +6683,19 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
             st.key ? h('span', { class: 't-tour-key' }, t('tourImportant')) : null,
             h('span', { class: 't-tour-n' }, t('tourStep', { a: i + 1, b: steps.length }))),
           h('h2', { id: 't-tour-h' }, st.title),
-          h('p', { class: 't-tour-b', id: 't-tour-d' }, st.body),
-          st.key ? h('div', { class: 't-tour-back' },
-            h('p', null, t('tourMoodleBack')),
-            h('span', { class: 't-tour-mock', 'aria-hidden': 'true' }, icon('sparkle'), t('backToNew'))) : null,
+          h('p', { class: 't-tour-b', id: 't-tour-d' }, st.body()),
+          st.path && narrow() ? h('div', { class: 't-tour-path' },
+            h('span', null, icon('menu'), t('more')), h('i', { 'aria-hidden': 'true' }, '→'), h('span', null, icon('external'), t('classic'))) : null,
           h('div', { class: 't-tour-f' },
-            st.first || st.last ? h('span') : h('button', { class: 't-btn ghost', onclick: () => go(-1) }, t('tourBack')),
+            i ? h('button', { class: 't-btn ghost', onclick: () => go(-1) }, t('tourBack')) : h('span'),
             h('div', { class: 't-tour-btns' },
-              st.last ? null : h('button', { class: 't-btn ghost', onclick: close }, t('tourSkip')),
+              last ? null : h('button', { class: 't-btn ghost', onclick: close }, t('tourSkip')),
               next))));
       card.classList.toggle('mid', !lit.length);
       place();
       // The first card appears in place; after that the card glides between spots
       if (card.classList.contains('still')) setTimeout(() => card.classList.remove('still'), 80);
-      say.textContent = st.title + '. ' + st.body;
+      say.textContent = st.title + '. ' + st.body();
       next.focus({ preventScroll: true });
     }
     draw();
@@ -6649,6 +6843,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       row(t('textSize'), seg('textSize', [['small', t('small')], ['medium', t('medium')], ['large', t('large')]])),
       row(t('density'), seg('density', [['comfortable', t('comfortable')], ['compact', t('compact')]])),
       row(t('corners'), seg('corners', [['soft', t('soft')], ['square', t('square')]])),
+      row(t('sounds'), h('label', { class: 't-check' },
+        h('input', { type: 'checkbox', checked: settings.sounds ? true : null, onchange: (e) => { settings.sounds = e.target.checked; saveSettings(); } }), h('span', null, t('soundsOn')))),
       row(t('language'), seg('lang', [['auto', t('langAuto')], ['ka', 'ქართული'], ['en', 'English'], ['fr', 'Français'], ['ru', 'Русский']]), h('div', { class: 't-hint' }, t('langHint'))),
 
       h('h2', { class: 't-h2', style: { marginTop: '40px' } }, t('materials')),
@@ -6681,7 +6877,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         h('span', null, t('keepAliveOn'))), h('div', { class: 't-hint' }, t('keepAliveHint'))),
       row(t('ckTitle'), h('a', { class: 't-btn', href: '#/check' }, icon('check'), t('ckOpen')), h('div', { class: 't-hint' }, t('ckHint'))),
       row(t('repBtn'), h('button', { class: 't-btn', onclick: reportProblem }, icon('flag'), t('repBtn'))),
-      row(t('tourRow'), h('button', { class: 't-btn', onclick: tour }, icon('compass'), t('tourAgain'))),
+      row(t('tourRow'), h('div', { class: 't-wn-row' }, h('button', { class: 't-btn', onclick: tour }, icon('compass'), t('tourAgain')),
+        h('button', { class: 't-btn', onclick: () => welcome(false) }, icon('sparkle'), t('welAgain')))),
       row(t('classic'), h('a', { class: 't-btn', href: classicHref() }, icon('external'), t('classic')), h('div', { class: 't-hint' }, t('classicHint'))),
       row(t('version'), h('div', { class: 't-wn-row' }, h('b', null, scriptVersion()),
         h('button', { class: 't-btn', onclick: () => whatsNew(null) }, icon('sparkle'), t('wnOpen')))),
@@ -6726,7 +6923,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     if (!confirm(t('resetConfirm'))) return;
     ['settings', 'pins', 'hiddenCourses', 'notes', 'courseMeta', 'seen', 'gone', 'recentSearches', 'coursesList', 'lastBgCheck',
       'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast', 'packs',
-      'logoUrl', 'seenVersion', 'tourDone', 'keepAlive'].forEach(store.del);
+      'logoUrl', 'seenVersion', 'tourDone', 'setupPending', 'keepAlive'].forEach(store.del);
     store.get('catKeys', []).filter(isStr).forEach(store.del);
     store.del('catKeys');
       if (typeof indexedDB !== 'undefined') fsClear().catch(() => {});
@@ -7064,7 +7261,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
 
     window.addEventListener('hashchange', render);
     document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && !/input|textarea|select/i.test((e.target.tagName || '')) && !e.target.isContentEditable) { e.preventDefault(); go('#/search'); }
+      if (e.key === '/' && !document.querySelector('.t-wel, .t-tour, .t-wn-wrap') && !/input|textarea|select/i.test((e.target.tagName || '')) && !e.target.isContentEditable) { e.preventDefault(); go('#/search'); }
     });
     render();
     maybeWhatsNew();
