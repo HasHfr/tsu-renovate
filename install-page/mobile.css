@@ -1,34 +1,42 @@
 /* Phone layout: loaded only on screens up to 760px wide */
-.d-only,.nav{display:none!important}
+.d-only,.nav,.arrows{display:none!important}
 .wrap{max-width:560px}
-.hero{padding-top:40px}
-h1{font-size:36px}
-h2{font-size:26px}
+h1{font-size:clamp(26px,8.8vw,36px);letter-spacing:-.01em}
+h2{font-size:28px}
 .sub{font-size:17px}
-.cta{margin-top:24px}
-.cta .btn{width:100%}
-.cta .meta{width:100%;text-align:center;font-size:14px}
-.phone{width:min(260px,64vw);margin:40px auto 0;border-radius:32px;padding:8px;background:var(--panel);border:1px solid var(--line-2)}
-.phone img{border-radius:24px;cursor:zoom-in}
-
-.dev{display:flex;margin-top:32px}.dev button{flex:1 1 0;justify-content:center;padding:0 8px;font-size:15px}
-.steps>li{grid-template-columns:40px minmax(0,1fr);gap:8px 16px;padding:20px 16px}
-.steps .pic{grid-column:2}
-.steps .btn{min-height:48px;width:100%;padding:0 12px;text-align:center}
-.steps .act{flex-direction:column}
 .sec{padding-block:64px}
-@media(max-width:340px){.wrap{padding-inline:16px}.steps>li{grid-template-columns:minmax(0,1fr);padding:16px}.steps .tick,.steps>li::before{grid-row:auto}.steps .pic{grid-column:1}}
+.lang button{height:44px}
 
-/* Screens: four names in a row, then the picture and its one-line caption */
-.tour-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:var(--r)}
-.tour-list button{min-height:44px;padding:8px;border-radius:var(--r-sm);text-align:center}
-.tour-list button b{font-size:15px}
-.tour-list .cap{display:none}
-.tour-cap{margin-top:12px;text-align:center;color:var(--ink);font-size:15px;min-height:48px}
-.gal{margin-top:16px}
-.gal>figure:not(.wide) img{width:min(260px,64vw);margin:0 auto;border-radius:24px}
-.gal>figure.wide img{border-radius:var(--r)}
-#tour .note{text-align:center}
-.ff-a{width:100%}.ff-a .btn{flex:1 1 100%;min-height:48px}
-.log{padding:4px 16px}.log li{grid-template-columns:48px minmax(0,1fr);gap:12px}
-.gal>figure{align-self:center}
+.hero{padding-top:32px}
+.intro .sub{margin-top:16px}
+.intro .btn{width:100%;margin-top:24px}
+.cmp{margin:32px auto 64px;max-width:360px}
+.cmp-v{aspect-ratio:390/600;border-radius:24px}
+.cmp figcaption{font-size:14px}
+
+.pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pick button{padding:8px 16px;font-size:17px}
+.pick button small{font-size:13px;line-height:1.3}
+.player{margin-top:24px}
+.dots button span{display:none}
+.step{padding-top:16px;gap:24px;align-content:start}
+.step h3{font-size:24px}
+.step .say{font-size:17px;margin-top:8px}
+.step .act{margin-top:16px}
+.step .btn{min-height:48px}
+.step .act .btn{width:100%}
+.step>.txt{display:contents}
+.step .top-t{order:1}.step .scene{order:2}.step .moves{order:3;margin-top:0}
+.moves .btn:last-child{flex:1}
+.scene.ph .view{max-width:264px}
+.end .top-t{order:0}
+.view{border-radius:12px}
+
+.split{display:grid;gap:32px}
+.split .sub{margin-top:12px}
+.strip{gap:16px;margin-top:24px}
+.strip figure{width:min(72vw,300px)}
+.strip img{border-radius:20px}
+#screens{padding-top:0}
+summary{font-size:17px}
+.log li{grid-template-columns:52px minmax(0,1fr);gap:12px;font-size:15px}
