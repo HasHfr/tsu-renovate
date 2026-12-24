@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.7
+// @version      0.17.8
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -6598,6 +6598,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.17.8', items: [{
+      en: 'Fixed: the dashboard shows its own font again. Since 0.17.4, fast start had been blocking it.',
+      ka: 'გასწორდა: მთავარ გვერდს ისევ თავისი შრიფტი აქვს. 0.17.4 ვერსიიდან მას სწრაფი გახსნა ბლოკავდა.',
+      fr: 'Corrigé : l’accueil retrouve sa propre police. Depuis la version 0.17.4, le démarrage rapide la bloquait.',
+      ru: 'Исправлено: главная снова показывается своим шрифтом. С версии 0.17.4 его блокировал быстрый запуск.' }] },
     { v: '0.17.6', items: [{
       en: 'Smoother: the menu no longer redraws on every page, and a course page no longer redraws when nothing changed, so opened sections and your place stay put.',
       ka: 'უფრო გლუვი: მენიუ აღარ იხატება თავიდან ყოველ გვერდზე, კურსის გვერდი კი აღარ იხატება, თუ არაფერი შეცვლილა, ამიტომ გახსნილი სექციები და ადგილი უცვლელი რჩება.',
@@ -7666,7 +7671,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         held.push({ el, type: el.getAttribute('type') });
         el.setAttribute('type', 'text/tsu-held');
         el.addEventListener('beforescriptexecute', (e) => e.preventDefault(), { once: true }); // Firefox
-      } else if (el.tagName === 'LINK' && /(^|\s)stylesheet(\s|$)/i.test(el.rel)) {
+      } else if (el.tagName === 'LINK' && el.id !== 'tsu-font' && /(^|\s)stylesheet(\s|$)/i.test(el.rel)) { // not our own font
         held.push({ el, rel: el.getAttribute('rel') });
         el.setAttribute('rel', 'tsu-held');
       }
