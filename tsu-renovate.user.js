@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.2
+// @version      0.17.3
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -29,6 +29,12 @@
 
   const ROOT = location.origin;
   const NOW = () => Math.floor(Date.now() / 1000);
+
+  // Speed: times in ms since the browser started loading the page. Kept in memory only,
+  // shown in Settings → Report a problem. No addresses with ids, no content.
+  const SPEED = { marks: {}, views: [], reqs: [] };
+  const speedMark = (k) => { if (!(k in SPEED.marks)) SPEED.marks[k] = Math.round(performance.now()); };
+  speedMark('script');
 
   /* ------------------------------------------------------------------ *
    * Storage
@@ -301,7 +307,7 @@
       review: 'Review', yourAnswer: 'Your answer', teacherComment: 'Teacher’s comment', questionN: 'Question {n}', closedL: 'Closed', notOpenL: 'Not open yet', correctAnswer: 'Correct answer', noReview: 'This review isn’t available. Open it in Moodle instead.',
       yesterday: 'Yesterday', allDone: 'Nothing to do right now.', nothingNew: 'Nothing new yet.', notifyEnd: 'Notify me when it ends',
       tasks: 'Tasks', news: 'What’s new', grades: 'Grades', study: 'Study', notesAll: 'Notes', more: 'More',
-      tasksSub: 'Assignments, quizzes and workshops from all your courses.', todo: 'To do', submittedL: 'Submitted', gradedL: 'Graded', draftL: 'Draft',
+      tasksSub: 'Assignments, quizzes and workshops from all your courses.', todo: 'To do', checkingL: 'Checking…', submittedL: 'Submitted', gradedL: 'Graded', draftL: 'Draft',
       tasksEmpty: 'No assignments, quizzes or workshops found in your courses.', refresh: 'Refresh', updatedAgo: 'Updated {t}', checkingN: 'Checking {a} of {b} courses…',
       workshops: 'Workshops', yourTasks: 'Your tasks', gradeL: 'Grade', phaseL: 'Phase',
       gradesSub: 'Grades found in your assignments and workshops, plus any you add yourself.', addGrade: 'Add grade', gradeName: 'What was it?', score: 'Score', outOf: 'Out of',
@@ -333,7 +339,7 @@
       review: 'მიმოხილვა', yourAnswer: 'შენი პასუხი', teacherComment: 'ლექტორის კომენტარი', questionN: 'კითხვა {n}', closedL: 'დახურულია', notOpenL: 'ჯერ არ გახსნილა', correctAnswer: 'სწორი პასუხი', noReview: 'მიმოხილვა მიუწვდომელია. გახსენი Moodle-ში.',
       yesterday: 'გუშინ', allDone: 'ახლა გასაკეთებელი არაფერია.', nothingNew: 'ჯერ ახალი არაფერია.', notifyEnd: 'შემატყობინე დასრულებისას',
       tasks: 'დავალებები', news: 'სიახლეები', grades: 'ქულები', study: 'სწავლა', notesAll: 'ჩანაწერები', more: 'მეტი',
-      tasksSub: 'დავალებები, ქვიზები და ვორქშოპები ყველა კურსიდან.', todo: 'გასაკეთებელი', submittedL: 'გაგზავნილი', gradedL: 'შეფასებული', draftL: 'მონახაზი',
+      tasksSub: 'დავალებები, ქვიზები და ვორქშოპები ყველა კურსიდან.', todo: 'გასაკეთებელი', checkingL: 'მოწმდება…', submittedL: 'გაგზავნილი', gradedL: 'შეფასებული', draftL: 'მონახაზი',
       tasksEmpty: 'შენს კურსებში დავალებები, ქვიზები და ვორქშოპები ვერ მოიძებნა.', refresh: 'განახლება', updatedAgo: 'განახლდა {t}', checkingN: 'მოწმდება {a} / {b} კურსი…',
       workshops: 'ვორქშოპები', yourTasks: 'შენი ამოცანები', gradeL: 'ქულა', phaseL: 'ეტაპი',
       gradesSub: 'დავალებებსა და ვორქშოპებში ნაპოვნი ქულები და ის, რასაც თავად დაამატებ.', addGrade: 'ქულის დამატება', gradeName: 'რა იყო?', score: 'ქულა', outOf: 'მაქსიმუმი',
@@ -365,7 +371,7 @@
       review: 'Relecture', yourAnswer: 'Votre réponse', teacherComment: 'Commentaire de l’enseignant', questionN: 'Question {n}', closedL: 'Fermé', notOpenL: 'Pas encore ouvert', correctAnswer: 'Bonne réponse', noReview: 'Cette relecture n’est pas disponible. Ouvrez-la dans Moodle.',
       yesterday: 'Hier', allDone: 'Rien à faire pour le moment.', nothingNew: 'Rien de nouveau pour l’instant.', notifyEnd: 'Me prévenir à la fin',
       tasks: 'Tâches', news: 'Nouveautés', grades: 'Notes obtenues', study: 'Étude', notesAll: 'Notes', more: 'Plus',
-      tasksSub: 'Devoirs, tests et ateliers de tous vos cours.', todo: 'À faire', submittedL: 'Remis', gradedL: 'Évalué', draftL: 'Brouillon',
+      tasksSub: 'Devoirs, tests et ateliers de tous vos cours.', todo: 'À faire', checkingL: 'Vérification…', submittedL: 'Remis', gradedL: 'Évalué', draftL: 'Brouillon',
       tasksEmpty: 'Aucun devoir, test ni atelier dans vos cours.', refresh: 'Actualiser', updatedAgo: 'Mis à jour {t}', checkingN: 'Vérification de {a} cours sur {b}…',
       workshops: 'Ateliers', yourTasks: 'Vos tâches', gradeL: 'Note', phaseL: 'Phase',
       gradesSub: 'Les notes trouvées dans vos devoirs et ateliers, plus celles que vous ajoutez.', addGrade: 'Ajouter une note', gradeName: 'De quoi s’agissait-il ?', score: 'Score', outOf: 'Sur',
@@ -397,7 +403,7 @@
       review: 'Просмотр', yourAnswer: 'Ваш ответ', teacherComment: 'Комментарий преподавателя', questionN: 'Вопрос {n}', closedL: 'Закрыт', notOpenL: 'Ещё не открыт', correctAnswer: 'Правильный ответ', noReview: 'Просмотр недоступен. Откройте его в Moodle.',
       yesterday: 'Вчера', allDone: 'Сейчас делать нечего.', nothingNew: 'Пока ничего нового.', notifyEnd: 'Уведомить по окончании',
       tasks: 'Задания', news: 'Новое', grades: 'Оценки', study: 'Учёба', notesAll: 'Заметки', more: 'Ещё',
-      tasksSub: 'Задания, тесты и семинары из всех ваших курсов.', todo: 'Сделать', submittedL: 'Отправлено', gradedL: 'Оценено', draftL: 'Черновик',
+      tasksSub: 'Задания, тесты и семинары из всех ваших курсов.', todo: 'Сделать', checkingL: 'Проверяется…', submittedL: 'Отправлено', gradedL: 'Оценено', draftL: 'Черновик',
       tasksEmpty: 'В ваших курсах нет заданий, тестов и семинаров.', refresh: 'Обновить', updatedAgo: 'Обновлено {t}', checkingN: 'Проверка курсов: {a} из {b}…',
       workshops: 'Семинары', yourTasks: 'Ваши задачи', gradeL: 'Оценка', phaseL: 'Этап',
       gradesSub: 'Оценки из заданий и семинаров, а также добавленные вами.', addGrade: 'Добавить оценку', gradeName: 'За что?', score: 'Баллы', outOf: 'Из',
@@ -1769,6 +1775,9 @@
   let lastFail = '';
   const failWith = (kind, msg) => { lastFail = kind; return new Error(msg); };
   function req(url, opt = {}) {
+    const t0 = performance.now();
+    const what = (/[?&]info=([\w]+)/.exec(url) || [])[1] || url.replace(/^https?:\/\/[^/]+/, '').split('?')[0].replace(/\d+/g, '#');
+    const done = (ok) => { SPEED.reqs.push({ what, ms: Math.round(performance.now() - t0), ok }); if (SPEED.reqs.length > 80) SPEED.reqs.shift(); };
     return new Promise((resolve, reject) => {
       // Files can be large and phones slow: instead of a fixed limit, give up only
       // when nothing has arrived for a minute
@@ -1786,17 +1795,30 @@
         onprogress: stall ? kick : undefined,
         onload: (r) => {
           end();
+          done(r.status >= 200 && r.status < 400);
           if (r.status >= 200 && r.status < 400) resolve(r);
           else reject(failWith(r.status >= 500 ? 'server' : r.status === 401 || r.status === 403 ? 'login' : 'server', 'HTTP ' + r.status));
         },
-        onerror: () => { end(); reject(failWith('net', 'Network error')); },
-        ontimeout: () => { end(); reject(failWith('net', 'Timeout')); },
+        onerror: () => { end(); done(false); reject(failWith('net', 'Network error')); },
+        ontimeout: () => { end(); done(false); reject(failWith('net', 'Timeout')); },
       });
       kick();
     });
   }
 
-  async function ajax(methodname, args) {
+  // Two parts of the page often ask for the same data at the same moment (start-up and Home both
+  // want notifications). While a read is on its way, a second identical read shares its answer.
+  // Only reads: anything that changes something always goes out on its own.
+  const inflight = new Map();
+  function ajax(methodname, args) {
+    if (!/_get_|_count$|^core_course_get/.test(methodname)) return ajaxNow(methodname, args);
+    const key = methodname + JSON.stringify(args);
+    if (inflight.has(key)) return inflight.get(key);
+    const p = ajaxNow(methodname, args).finally(() => inflight.delete(key));
+    inflight.set(key, p);
+    return p;
+  }
+  async function ajaxNow(methodname, args) {
     const r = await req('/lib/ajax/service.php?sesskey=' + encodeURIComponent(SESSKEY) + '&info=' + methodname, {
       method: 'POST',
       data: JSON.stringify([{ index: 0, methodname, args }]),
@@ -1967,7 +1989,21 @@
     try { return await fresh(); } catch (e) { if (cached) { mem.courses = cached.list; return cached.list; } throw e; }
   }
 
-  async function getDeadlines() {
+  // The last deadlines, for showing at once while fresh ones load (up to a day old)
+  function savedDeadlines() {
+    const c = store.get('deadlinesCache');
+    if (!c || !Array.isArray(c.evs) || typeof c.t !== 'number' || NOW() - c.t > 86400) return null;
+    return c.evs.filter((e) => e && typeof e.time === 'number' && typeof e.name === 'string')
+      .map((e) => Object.assign({}, e, { overdue: e.time < NOW() }));
+  }
+  let deadlinesRun = null;
+  function getDeadlines() {
+    if (deadlinesRun) return deadlinesRun;
+    deadlinesRun = getDeadlinesNow().then((evs) => { store.set('deadlinesCache', { t: NOW(), evs }); return evs; })
+      .finally(() => { deadlinesRun = null; });
+    return deadlinesRun;
+  }
+  async function getDeadlinesNow() {
     const from = NOW() - 14 * 86400;
     const d = await ajax('core_calendar_get_action_events_by_timesort', {
       timesortfrom: from, timesortto: NOW() + 15 * 86400, limitnum: 50, limittononsuspendedevents: true,
@@ -1981,7 +2017,19 @@
     }));
   }
 
+  // The last notifications (the few Home shows), for showing at once while fresh ones load
+  function savedNotifications() {
+    const c = store.get('notifCache');
+    if (!c || typeof c.t !== 'number' || NOW() - c.t > 86400 || !Array.isArray(c.list)) return null;
+    const list = c.list.filter((n) => n && typeof n.subject === 'string' && typeof n.url === 'string' && typeof n.time === 'number');
+    return { unread: Math.max(0, +c.unread || 0), list };
+  }
   async function getNotifications() {
+    const n = await getNotificationsNow();
+    store.set('notifCache', { t: NOW(), unread: n.unread, list: n.list.slice(0, 5) });
+    return n;
+  }
+  async function getNotificationsNow() {
     const d = await ajax('message_popup_get_popup_notifications', { useridto: USERID, newestfirst: true, limit: 30, offset: 0 });
     return {
       unread: d.unreadcount || 0,
@@ -2580,6 +2628,7 @@
       r.name = 'home';
     }
     pageTitle = '';
+    speedView(r.name, renderToken);
     try { views[r.name](r, renderToken); } catch (e) {
       noteError(e && e.message); console.error('[tsu-renovate]', e);
       main.replaceChildren(h('div', { class: 't-err' }, h('span', null, t('error')),
@@ -2591,6 +2640,26 @@
       tasks: t('tasks'), news: t('news'), grades: t('grades'), study: t('study'), notes: t('notesAll'), chat: t('messages'), thread: t('thread'), more: t('more'), review: t('review'), quiz: t('quiz'), assign: t('assign'), check: t('ckTitle') }[r.name] || 'TSU') + ' · e-learning';
   }
   const stale = (tok) => tok !== renderToken;
+  // A page counts as ready once nothing in it is still loading ([aria-busy]); gives up after 30 s
+  let speedObs = null;
+  function speedView(name, tok) {
+    const t0 = performance.now();
+    if (speedObs) speedObs.disconnect();
+    let timer = 0;
+    const check = () => {
+      if (stale(tok)) { speedObs.disconnect(); clearTimeout(timer); return; }
+      if (main.querySelector('[aria-busy="true"]')) return;
+      speedObs.disconnect(); clearTimeout(timer);
+      const ms = Math.round(performance.now() - t0);
+      SPEED.views.push({ name, ms, first: !SPEED.views.length });
+      if (SPEED.views.length > 40) SPEED.views.shift();
+      speedMark('firstReady');
+    };
+    speedObs = new MutationObserver(check);
+    speedObs.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy'] });
+    timer = setTimeout(() => speedObs.disconnect(), 30000);
+    setTimeout(check, 0);
+  }
   // Redraw the same page without jumping back to the top
   const redraw = () => { const y = window.scrollY; render(); requestAnimationFrame(() => window.scrollTo(0, y)); };
   // A view can name its page (a course, a thread) for the browser tab
@@ -2637,11 +2706,25 @@
       h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, t('dueSoon'))),
       h('div', { class: 't-panel' }, skeleton(2)));
     left.append(dueBox);
-    const loadDue = () => getDeadlines().then((evs) => {
-      if (stale(tok)) return;
+    let heroEl = hero, shownKey = '';
+    const showDue = (evs) => {
+      // Skip redrawing when nothing changed, so the countdown and layout don't jump
+      const key = JSON.stringify(evs.map((e) => [e.id, e.time, e.name]));
+      if (key === shownKey) return;
+      shownKey = key;
       dueBox.lastChild.replaceChildren(renderDeadlines(evs));
-      if (hero) { hero.replaceWith(lvHero(evs)); if (!evs.length) dueBox.remove(); }
-    }).catch(() => { if (!stale(tok)) { dueBox.lastChild.replaceChildren(errorBox(loadDue)); if (hero) hero.remove(); } });
+      if (heroEl) { const nh = lvHero(evs); heroEl.replaceWith(nh); heroEl = nh; }
+      if (!evs.length && hero) dueBox.hidden = true; else dueBox.hidden = false;
+    };
+    // Show the last known deadlines straight away; fresh ones replace them when they arrive
+    const saved = savedDeadlines();
+    if (saved) showDue(saved);
+    const loadDue = () => getDeadlines().then((evs) => { if (!stale(tok)) showDue(evs); })
+      .catch(() => {
+        if (stale(tok) || saved) return; // keep showing the saved ones
+        dueBox.lastChild.replaceChildren(errorBox(loadDue));
+        if (heroEl) { heroEl.remove(); heroEl = null; }
+      });
     loadDue();
 
     // Courses
@@ -2666,12 +2749,17 @@
     side.append(widget(t('notifications'), '#/inbox', inboxBody));
     side.append(h('a', { class: 't-row t-panel', href: '#/info', style: { marginBottom: '32px' } }, icon('building'),
       h('div', { class: 't-row-main' }, h('span', { class: 't-row-title' }, t('university')), h('span', { class: 't-row-sub' }, t('uniSub'))), icon('chev')));
+    const showInbox = (n) => {
+      const list = n.list.slice(0, 5);
+      inboxBody.replaceChildren(list.length ? notifList(list) : h('div', { class: 't-empty' }, t('noNotifications')));
+    };
+    const savedN = savedNotifications();
+    if (savedN) showInbox(savedN);
     const loadInbox = () => getNotifications().then((n) => {
       if (stale(tok)) return;
       counts.notif = n.unread; refreshChrome();
-      const list = n.list.slice(0, 5);
-      inboxBody.replaceChildren(list.length ? notifList(list) : h('div', { class: 't-empty' }, t('noNotifications')));
-    }).catch(() => { if (!stale(tok)) inboxBody.replaceChildren(errorBox(loadInbox)); });
+      showInbox(n);
+    }).catch(() => { if (!stale(tok) && !savedN) inboxBody.replaceChildren(errorBox(loadInbox)); });
     loadInbox();
   }
 
@@ -4773,12 +4861,19 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     const open = tasks.filter((x) => !x.done && !x.info).length;
     return { st: grade ? 'graded' : open ? 'todo' : 'submitted', grade, phase, tasks: tasks.filter((x) => !x.info).map(({ tx, done }) => ({ tx, done })), dates: activityDates(doc) };
   }
+  // While tasks load for the first time, listeners get the list so far: items not yet checked
+  // carry st 'checking'. Lets Home show upcoming work before every page has been read.
+  const tasksPreviewSubs = new Set();
+  let tasksPreview = null;
+  const onTasksPreview = (fn) => { tasksPreviewSubs.add(fn); if (tasksPreview) fn(tasksPreview); return () => tasksPreviewSubs.delete(fn); };
   let tasksRun = null;
   function getTasks(force, onProgress) {
     if (tasksRun) return tasksRun;
     tasksRun = (async () => {
+      // The calendar doesn't depend on the course pages: ask for it now
+      const evsP = getDeadlines().catch(() => []);
       const courses = (await getCourses()).filter((c) => !hiddenCourses.has(c.id));
-      const datas = await pool(courses, 2, (c) => courseData(c.id));
+      const datas = await pool(courses, 3, (c) => courseData(c.id));
       const found = [];
       const loaded = new Set();
       if (courses.length && datas.every((d) => !d || d.error)) throw new Error('No course could be read');
@@ -4789,8 +4884,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
           if (it.mod === 'assign' || it.mod === 'workshop' || it.mod === 'quiz') found.push({ it, c: courses[i].id, sec: s.name });
         }));
       });
-      let evs = [];
-      try { evs = await getDeadlines(); } catch (e) { /* optional */ }
+      const evs = await evsP;
       const due = {};
       const opens = {};
       evs.forEach((e) => {
@@ -4800,13 +4894,26 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       });
       const stale3h = (id) => !tasksStore.items[id] || NOW() - tasksStore.items[id].t > 3 * 3600;
       const todo = found.filter((f) => force || stale3h(f.it.id));
-      await pool(todo, 3, async (f) => {
+      const emit = () => {
+        if (!tasksPreviewSubs.size) return;
+        tasksPreview = found.map((f) => {
+          const known = tasksStore.items[f.it.id];
+          const x = known ? Object.assign({}, known) : { id: f.it.id, c: f.c, n: f.it.name, mod: f.it.mod, sec: f.sec, st: 'checking',
+            url: f.it.url || (ROOT + '/mod/' + f.it.mod + '/view.php?id=' + f.it.id) };
+          if (due[f.it.id]) x.due = due[f.it.id];
+          return x;
+        });
+        tasksPreviewSubs.forEach((fn) => { try { fn(tasksPreview); } catch (e) { /* a closed page */ } });
+      };
+      emit();
+      await pool(todo, 4, async (f) => {
         const doc = await fetchDoc('/mod/' + f.it.mod + '/view.php?id=' + f.it.id);
         const info = f.it.mod === 'assign' ? parseAssignDoc(doc) : f.it.mod === 'quiz' ? parseQuizDoc(doc) : parseWorkshopDoc(doc);
         tasksStore.items[f.it.id] = Object.assign({}, tasksStore.items[f.it.id], {
           id: f.it.id, c: f.c, n: f.it.name, mod: f.it.mod, sec: f.sec, t: NOW(),
           url: f.it.url || (ROOT + '/mod/' + f.it.mod + '/view.php?id=' + f.it.id),
         }, info);
+        emit();
       }, onProgress);
       const keep = new Set(found.map((f) => f.it.id));
       Object.keys(tasksStore.items).forEach((k) => { const x = tasksStore.items[k]; if (loaded.has(x.c) && !keep.has(+k)) delete tasksStore.items[k]; });
@@ -4814,10 +4921,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       tasksStore.t = NOW();
       persistTasks();
       return Object.values(tasksStore.items);
-    })().finally(() => { tasksRun = null; });
+    })().finally(() => { tasksRun = null; tasksPreview = null; });
     return tasksRun;
   }
   function taskStatus(x) {
+    if (x.st === 'checking') return [t('checkingL'), ''];
     if (x.st === 'graded') return [t('gradedL'), 'good'];
     if (x.st === 'submitted') return [t('submittedL'), 'ok'];
     if (x.st === 'draft') return [t('draftL'), 'warn'];
@@ -5393,6 +5501,14 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
   function tasksWidget(tok) {
     const body = h('div', { class: 't-panel t-pad' });
+    // Before anything is known, list what is due soon and mark it as being checked
+    const unsub = onTasksPreview((list) => {
+      if (stale(tok)) { unsub(); return; }
+      if (tasksStore.t) return; // the saved list is already showing
+      const l = list.filter((x) => (x.st === 'checking' ? x.due && x.due > NOW() - 14 * 86400 : isTodo(x)))
+        .sort((a, b) => (a.due || 9e9) - (b.due || 9e9)).slice(0, 5);
+      if (l.length) body.replaceChildren(h('div', { class: 't-list' }, l.map((x) => taskRow(x, true))));
+    });
     const draw = () => {
       const l = Object.values(tasksStore.items).filter(isTodo).sort((a, b) => (a.due || 9e9) - (b.due || 9e9)).slice(0, 5);
       body.replaceChildren(l.length ? h('div', { class: 't-list' }, l.map((x) => taskRow(x, true)))
@@ -6454,6 +6570,15 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.17.3', items: [{
+      en: 'Faster: Home shows your deadlines and notifications straight away when you come back, and loads about twice as fast the first time. Upcoming tasks appear while they are still being checked.',
+      ka: 'უფრო სწრაფი: დაბრუნებისას მთავარი გვერდი ვადებს და შეტყობინებებს მაშინვე აჩვენებს, პირველად კი დაახლოებით ორჯერ სწრაფად იტვირთება. მომავალი დავალებები ჩანს, სანამ ჯერ კიდევ მოწმდება.',
+      fr: 'Plus rapide : l’accueil affiche tout de suite vos échéances et notifications quand vous revenez, et se charge environ deux fois plus vite la première fois. Les tâches à venir apparaissent pendant leur vérification.',
+      ru: 'Быстрее: при возвращении главная сразу показывает сроки и уведомления, а в первый раз загружается примерно вдвое быстрее. Ближайшие задания видны, пока они ещё проверяются.' }, {
+      en: 'Settings → Report a problem now includes loading times, so slow pages can be tracked down.',
+      ka: 'პარამეტრები → პრობლემის შეტყობინება ახლა ჩატვირთვის დროსაც შეიცავს, რომ ნელი გვერდები ადვილად მოიძებნოს.',
+      fr: 'Réglages → Signaler un problème inclut maintenant les temps de chargement, pour repérer les pages lentes.',
+      ru: 'Настройки → «Сообщить о проблеме» теперь включает время загрузки, чтобы находить медленные страницы.' }] },
     { v: '0.17.2', items: [{
       en: 'In Georgian, dates, weekdays and times now show in Georgian in Chrome too, not in English.',
       ka: 'თარიღები, კვირის დღეები და დრო ახლა Chrome-შიც ქართულად ჩანს და არა ინგლისურად.',
@@ -6924,6 +7049,27 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   window.addEventListener('error', (e) => { if (/user\.js|-extension:\/\//.test(e.filename || '')) noteError(e.message); });
   window.addEventListener('unhandledrejection', (e) => noteError(e.reason && (e.reason.message || e.reason)));
 
+  function speedSummary() {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const m = SPEED.marks;
+    const parts = [];
+    if (nav) parts.push('Moodle page loaded ' + Math.round(nav.domContentLoadedEventEnd) + ' ms');
+    parts.push('script ' + m.script + ' ms');
+    if (m.mount != null) parts.push('new view ' + m.mount + ' ms');
+    if (m.firstReady != null) parts.push('first page ready ' + m.firstReady + ' ms');
+    const byView = {};
+    SPEED.views.filter((v) => !v.first).forEach((v) => (byView[v.name] = byView[v.name] || []).push(v.ms));
+    const med = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const views = Object.entries(byView).map(([k, a]) => k + ' ' + med(a) + ' ms');
+    return parts.join(', ') + (views.length ? '; pages: ' + views.join(', ') : '');
+  }
+  function speedRequests() {
+    const r = SPEED.reqs;
+    if (!r.length) return '-';
+    const ms = r.map((x) => x.ms).sort((a, b) => a - b);
+    const slow = r.slice().sort((a, b) => b.ms - a.ms).slice(0, 5).map((x) => x.what + ' ' + x.ms + ' ms' + (x.ok ? '' : ' (failed)'));
+    return r.length + ', median ' + ms[Math.floor(ms.length / 2)] + ' ms; slowest: ' + slow.join(', ');
+  }
   function reportDetails() {
     const gm = typeof GM_info !== 'undefined' ? GM_info : null;
     const off = Object.keys(DEFAULTS.features).filter((f) => !feat(f));
@@ -6937,6 +7083,8 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       ['Look', [settings.variant, settings.theme, settings.textSize, settings.density].join(', ')],
       ['Features off', off.length ? off.join(', ') : '-'],
       ['Stay logged in', settings.keepAlive ? 'on' : 'off'],
+      ['Speed', speedSummary()],
+      ['Requests', speedRequests()],
       [t('repErrors'), recentErrors.length ? recentErrors.join(' | ') : t('repNone')],
     ];
   }
@@ -7132,7 +7280,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     if (!confirm(t('resetConfirm'))) return;
     ['settings', 'pins', 'hiddenCourses', 'notes', 'courseMeta', 'seen', 'gone', 'recentSearches', 'coursesList', 'lastBgCheck',
       'opened', 'itemNotes', 'feed', 'myGrades', 'study', 'tasks', 'studyLen', 'studyCourse', 'catTree', 'savedCats', 'exDone', 'fsLast', 'packs',
-      'logoUrl', 'seenVersion', 'tourDone', 'setupPending', 'keepAlive'].forEach(store.del);
+      'logoUrl', 'seenVersion', 'tourDone', 'setupPending', 'keepAlive', 'deadlinesCache', 'notifCache'].forEach(store.del);
     store.get('catKeys', []).filter(isStr).forEach(store.del);
     store.del('catKeys');
       if (typeof indexedDB !== 'undefined') fsClear().catch(() => {});
@@ -7416,6 +7564,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
   }
 
   function mount() {
+    speedMark('mount');
     const html = document.documentElement.innerHTML;
     readSession(html);
     const loggedIn = document.body && document.body.classList.contains('loggedin') && SESSKEY && USERID;

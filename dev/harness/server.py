@@ -24,6 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGES, SCRIPT = sys.argv[1], sys.argv[2]
 LANG = os.environ.get('PLANG', 'en')
 PORT = int(os.environ.get('PORT', '8765'))
+# DELAY=0.4 makes every page and data request take that many seconds, like a slow server
+DELAY = float(os.environ.get('DELAY', '0'))
 now = int(time.time())
 SAMPLES = os.environ.get('SAMPLES', '')
 SAMPLE_FILES = sorted(f for f in os.listdir(SAMPLES) if not f.endswith('.csv')) if SAMPLES else []
@@ -266,6 +268,8 @@ class H(http.server.BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if DELAY and not self.path.startswith('/__'):
+            time.sleep(DELAY)
         u = urllib.parse.urlparse(self.path)
         p, qs = u.path, urllib.parse.parse_qs(u.query)
         if p == '/__touches':
@@ -351,6 +355,8 @@ class H(http.server.BaseHTTPRequestHandler):
         return self.send(404, 'not found')
 
     def do_POST(self):
+        if DELAY and not self.path.startswith('/__'):
+            time.sleep(DELAY)
         n = int(self.headers.get('Content-Length', 0))
         if self.path.startswith('/__save/'):
             # Dev only: lets a test write a downloaded file (an offline copy) into SAVE_DIR
