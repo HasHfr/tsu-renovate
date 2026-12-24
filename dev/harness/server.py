@@ -160,6 +160,50 @@ def assign_page(i):
             f'<tr><th>Grading status</th><td class="{a[2]} cell c1">{a[3]}</td></tr><tr><th>Time remaining</th><td>6 days</td></tr></table></div>{a[4]}</body></html>')
 
 
+def assign_full(i, qs):
+    """A whole assignment page: the saved site frame around Moodle 4.5's assignment markup."""
+    U = 'https://e-learning.tsu.ge'
+    a = ASSIGN.get(i, ASSIGN[990002])
+    link = lambda area, name: (f'<li><div><div class="fileuploadsubmission"><img class="icon" src="/x.png"> <a target="_blank" href="{U}/pluginfile.php/55/{area}/7/'
+                               f'{urllib.parse.quote(name)}?forcedownload=1">{name}</a></div><div class="fileuploadsubmissiontime">18 December 2026, 10:12 PM</div></div></li>')
+    tree = lambda area, name: f'<div id="assign_files_tree{len(name)}"><ul>{link(area, name)}</ul></div>'
+    btn = lambda act, label: (f'<div class="singlebutton"><form method="get" action="{U}/mod/assign/view.php"><input type="hidden" name="id" value="{i}">'
+                              f'<input type="hidden" name="action" value="{act}"><button type="submit" class="btn btn-secondary">{label}</button></form></div>')
+    row = lambda k, v, c='': f'<tr><th class="cell c0" scope="row">{k}</th><td class="{c} cell c1 lastcol">{v}</td></tr>'
+    has = a[0] != 'submissionstatusnew'
+    act = qs.get('action', ['view'])[0]
+    if act in ('editsubmission', 'submit', 'removesubmissionconfirm'):
+        nxt = {'editsubmission': 'savesubmission', 'submit': 'confirmsubmit', 'removesubmissionconfirm': 'removesubmission'}[act]
+        inner = (f'<h2>Homework</h2><form class="mform" method="post" action="{U}/mod/assign/view.php"><input type="hidden" name="id" value="{i}">'
+                 f'<input type="hidden" name="action" value="{nxt}"><div class="form-group row fitem"><div class="col-md-3">Online text</div><div class="col-md-9"><textarea class="form-control" rows="6"></textarea></div></div>'
+                 '<div class="form-group row fitem"><div class="col-md-3">File submissions</div><div class="col-md-9"><div class="filemanager"><div class="fp-content">You can drag and drop files here to add them.</div></div></div></div>'
+                 '<input type="submit" class="btn btn-primary" value="Save changes"> <input type="submit" class="btn btn-secondary" value="Cancel"></form>')
+    elif 'teacher' in qs:
+        inner = f'<div class="gradingsummary"><a class="btn" href="{U}/mod/assign/view.php?id={i}&action=grading">View all submissions</a></div>'
+    else:
+        inner = ('<span id="user-notifications">' + ('<div class="alert alert-success">Submission saved.<button>×</button></div>' if 'saved' in qs else '') + '</span>'
+                 '<div data-region="activity-dates" class="activity-dates"><div><strong>Opened:</strong> Monday, 1 December 2026, 12:00 AM</div><div><strong>Due:</strong> Sunday, 27 December 2026, 11:59 PM</div></div>'
+                 '<div id="intro" class="activity-description"><div class="no-overflow"><p>Write a program that reads a list of numbers and prints them <strong>sorted</strong>.</p><ul><li>Use functions</li><li>No built-in sort</li></ul><pre>def sort(xs):\n    ...</pre></div>'
+                 + tree('mod_assign/introattachment', 'Homework 4 instructions.pdf') + '</div>'
+                 + ('' if a[0] == 'submissionstatussubmitted' else btn('editsubmission', 'Edit submission' if has else 'Add submission'))
+                 + (btn('submit', 'Submit assignment') + btn('removesubmissionconfirm', 'Remove submission') if a[0] == 'submissionstatusdraft' else '')
+                 + '<div class="submissionstatustable"><h3>Submission status</h3><div class="box boxaligncenter submissionsummarytable"><table class="generaltable table-bordered"><tbody>'
+                 + row('Submission status', a[1], a[0]) + row('Grading status', a[3], a[2]) + row('Time remaining', '3 days 2 hours')
+                 + (row('Last modified', 'Friday, 18 December 2026, 10:12 PM') + row('File submissions', tree('assignsubmission_file/submission_files', 'my-homework.pdf'))
+                    + row('Online text', '<div class="box plugincontentsummary summary_assignsubmission_onlinetext_7"><a class="expandsummaryicon" href="#">+</a><p>I used insertion...</p></div>'
+                          '<div class="box plugincontentfull hidefull full_assignsubmission_onlinetext_7"><p>I used insertion sort because the lists are short. The full text ends here.</p></div>') if has else '')
+                 + row('Submission comments', '<div class="mdl-left"><a class="comment-link" href="#"><span>Comments (2)</span></a></div>')
+                 + '</tbody></table></div></div>')
+        if a[2] == 'submissiongraded':
+            inner += ('<div class="feedback"><h3>Feedback</h3><div class="box feedbacktable"><table class="generaltable"><tbody>' + row('Grade', '8.00 / 10.00') + row('Graded on', 'Saturday, 19 December 2026, 1:00 PM')
+                      + row('Graded by', f'<a href="{U}/user/view.php?id=5"><img src="/x.png" class="userpicture"></a> <a href="{U}/user/view.php?id=5">Nino Beridze</a>')
+                      + row('Feedback comments', '<p>Good work. Handle the <em>empty list</em> too.</p>') + row('Feedback files', tree('assignfeedback_file/feedback_files', 'notes.pdf')) + '</tbody></table></div></div>')
+    html = page(QUIZ_VIEW).replace('mod-quiz', 'mod-assign')
+    html = re.sub(r'<title>.*?</title>', '<title>Introduction to Programming: Homework 4_reading files | e-learning.tsu.ge</title>', html, count=1, flags=re.S)
+    m = re.search(r'<section[^>]*id="region-main"[^>]*>', html)
+    return html[:m.end()] + inner + html[html.index('</section>', m.end()):]
+
+
 WORKSHOP = ('<html><body><div data-region="activity-dates"><div><strong>Submissions deadline:</strong> Tuesday, 15 December 2026</div></div>'
             '<div class="userplan"><dl><dt class="phase10">Setup phase</dt><dd class="phase10"><ul class="tasks"><li class="info">Workshop description</li></ul></dd>'
             '<dt class="phase20">Submission phase</dt><dd class="phase20"><ul class="tasks"><li class="completed">Submit your work</li></ul></dd>'
@@ -269,7 +313,7 @@ class H(http.server.BaseHTTPRequestHandler):
             html = re.sub(r'(<li[^>]*data-for="section")', lambda m: extra_section() + m.group(1), html, count=1)
             return self.send(200, html)
         if p == '/mod/assign/view.php':
-            return self.send(200, assign_page(int(qs['id'][0])))
+            return self.send(200, assign_full(int(qs['id'][0]), qs))
         if p == '/mod/workshop/view.php':
             return self.send(200, WORKSHOP)
         if p in ('/mod/quiz/view.php', '/mod/quiz/attempt.php'):

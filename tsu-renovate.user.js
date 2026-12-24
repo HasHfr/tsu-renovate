@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.0
+// @version      0.17.1
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -296,6 +296,7 @@
       ckTitle: 'Self-check', ckSub: 'Tests every part of the dashboard against the live site, using the same code the app uses.', ckOpen: 'Run self-check', ckHint: 'Run this when something looks wrong, or after the university updates the site.', ckRunAgain: 'Run again', ckCopy: 'Copy report', ckCopied: 'Report copied', ckRunning: 'Checking {a} of {b}…', ckSummary: '{p} working, {w} to look at, {f} broken, {s} not tested', ckPass: 'Works', ckWarn: 'Look at this', ckFail: 'Broken', ckSkip: 'Not tested', ckFound: '{n} found', ckNone: 'None in your courses, so it couldn’t be tested', ckEmpty: 'The page loaded, but nothing could be read from it', ckTimeout: 'No answer after {n} seconds', ckReportHint: 'The report lists results and page addresses only, no names or messages. Send it along with a description of what looks wrong.', ckSession: 'Signed-in session', ckCourses: 'Your course list', ckCourse: 'Reading a course page', ckDeadlines: 'Upcoming deadlines', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'Assignment status', ckQuiz: 'Quiz grade and dates', ckReview: 'Quiz attempt review', ckWorkshop: 'Workshop phase', ckFolder: 'Folder contents', ckForum: 'Course announcements', ckThread: 'Forum discussion', ckEx: 'Textbook exercises', ckFront: 'University front page', ckCatalog: 'Course catalog', ckZip: 'Zip downloads', ckOffice: 'Office previews', ckStorage: 'Saving your data',
       exTab: 'Exercises', exMaterials: 'Materials', exPage: 'p. {n}', exLeft: '{n} left', exMarkAll: 'Mark all done', exClear: 'Clear', exHideDone: 'Hide finished', exProgress: '{a} of {b} exercises done', exTextbook: 'Textbook exercises', exAllDone: 'Every exercise is ticked off.', exHint: 'Tap a number once you’ve solved it. Progress is saved in this browser.', exCurrent: 'This week', fEx: 'Exercises: tick off textbook exercises listed under course files',
       gLoginTitle: 'Log in', gLoginSub: 'Use your TSU e-learning account.', gUser: 'Username or email', gPass: 'Password', gShowPw: 'Show password', gHidePw: 'Hide password', gCaps: 'Caps Lock is on', gLogin: 'Log in', gForgot: 'Forgot your password?', gOr: 'or', gGuest: 'Continue as guest', gNoAcc: 'No account yet?', gSignup: 'Create one', gUni: 'Ivane Javakhishvili Tbilisi State University', gTag: 'Courses, deadlines and files in one place.', gHeroT: 'Your courses, deadlines and files', gHeroP: 'Log in to pick up where you left off. You can search the course catalog without an account.', gSearchPh: 'Search courses', gFaculties: 'Faculties', gContact: 'Questions about your account? Write to', gLoginFail: 'The login form didn’t load.', gOpenLogin: 'Open the login page', gLoggingIn: 'Logging in…',
+      assignInfo: 'About this assignment', yourWork: 'Your submission', feedbackT: 'Feedback', attachedF: 'Files', backToAssign: 'Back to the assignment',
       quizInfo: 'About this quiz', attemptN: 'Attempt {n}', startAttempt: 'Start attempt', continueAttempt: 'Continue attempt', finalGrade: 'Final grade', noAttempts: 'You haven’t attempted this quiz yet.',
       review: 'Review', yourAnswer: 'Your answer', teacherComment: 'Teacher’s comment', questionN: 'Question {n}', closedL: 'Closed', notOpenL: 'Not open yet', correctAnswer: 'Correct answer', noReview: 'This review isn’t available. Open it in Moodle instead.',
       yesterday: 'Yesterday', allDone: 'Nothing to do right now.', nothingNew: 'Nothing new yet.', notifyEnd: 'Notify me when it ends',
@@ -327,6 +328,7 @@
       ckTitle: 'თვითშემოწმება', ckSub: 'ამოწმებს პანელის ყველა ნაწილს ცოცხალ საიტზე, იმავე კოდით, რასაც აპი იყენებს.', ckOpen: 'შემოწმების გაშვება', ckHint: 'გაუშვი, როცა რამე არასწორად ჩანს, ან როცა უნივერსიტეტი საიტს განაახლებს.', ckRunAgain: 'თავიდან გაშვება', ckCopy: 'ანგარიშის კოპირება', ckCopied: 'ანგარიში დაკოპირდა', ckRunning: 'მოწმდება {a} / {b}…', ckSummary: 'მუშაობს {p}, სანახავია {w}, გაფუჭებულია {f}, არ შემოწმდა {s}', ckPass: 'მუშაობს', ckWarn: 'ნახე', ckFail: 'გაფუჭებულია', ckSkip: 'არ შემოწმდა', ckFound: 'ნაპოვნია {n}', ckNone: 'შენს კურსებში არ არის, ამიტომ ვერ შემოწმდა', ckEmpty: 'გვერდი ჩაიტვირთა, მაგრამ მისგან ვერაფერი წავიკითხე', ckTimeout: '{n} წამში პასუხი არ მოვიდა', ckReportHint: 'ანგარიშში მხოლოდ შედეგები და გვერდების მისამართებია, სახელები და შეტყობინებები არა. გაგზავნე იმის აღწერასთან ერთად, რაც არასწორად ჩანს.', ckSession: 'შესული სესია', ckCourses: 'შენი კურსების სია', ckCourse: 'კურსის გვერდის წაკითხვა', ckDeadlines: 'მოახლოებული ვადები', ckNotif: 'შეტყობინებები', ckMsgs: 'მიმოწერა', ckAssign: 'დავალების სტატუსი', ckQuiz: 'ქვიზის შეფასება და თარიღები', ckReview: 'ქვიზის მცდელობის მიმოხილვა', ckWorkshop: 'ვორქშოპის ეტაპი', ckFolder: 'საქაღალდის შიგთავსი', ckForum: 'კურსის განცხადებები', ckThread: 'ფორუმის დისკუსია', ckEx: 'სახელმძღვანელოს სავარჯიშოები', ckFront: 'უნივერსიტეტის მთავარი გვერდი', ckCatalog: 'კურსების კატალოგი', ckZip: 'Zip ჩამოტვირთვა', ckOffice: 'Office ფაილების გადახედვა', ckStorage: 'მონაცემების შენახვა',
       exTab: 'სავარჯიშოები', exMaterials: 'მასალები', exPage: 'გვ. {n}', exLeft: 'დარჩა {n}', exMarkAll: 'ყველას მონიშვნა', exClear: 'გასუფთავება', exHideDone: 'დასრულებულების დამალვა', exProgress: 'შესრულებულია {a} / {b}', exTextbook: 'სახელმძღვანელოს სავარჯიშოები', exAllDone: 'ყველა სავარჯიშო მონიშნულია.', exHint: 'დააჭირე ნომერს, როცა ამოხსნი. პროგრესი ამ ბრაუზერში ინახება.', exCurrent: 'ეს კვირა', fEx: 'სავარჯიშოები: მონიშნე ფაილების ქვეშ მითითებული სავარჯიშოები',
       gLoginTitle: 'შესვლა', gLoginSub: 'გამოიყენე შენი თსუ e-learning ანგარიში.', gUser: 'მომხმარებელი ან ელფოსტა', gPass: 'პაროლი', gShowPw: 'პაროლის ჩვენება', gHidePw: 'პაროლის დამალვა', gCaps: 'Caps Lock ჩართულია', gLogin: 'შესვლა', gForgot: 'დაგავიწყდა პაროლი?', gOr: 'ან', gGuest: 'სტუმრად შესვლა', gNoAcc: 'ჯერ არ გაქვს ანგარიში?', gSignup: 'შექმენი', gUni: 'ივანე ჯავახიშვილის სახელობის თბილისის სახელმწიფო უნივერსიტეტი', gTag: 'კურსები, ვადები და ფაილები ერთ ადგილას.', gHeroT: 'შენი კურსები, ვადები და ფაილები', gHeroP: 'შედი და გააგრძელე იქიდან, სადაც გაჩერდი. კურსების კატალოგში ძებნა ანგარიშის გარეშეც შეგიძლია.', gSearchPh: 'მოძებნე კურსები', gFaculties: 'ფაკულტეტები', gContact: 'ანგარიშთან დაკავშირებული კითხვებისთვის მოგვწერე:', gLoginFail: 'შესვლის ფორმა ვერ ჩაიტვირთა.', gOpenLogin: 'შესვლის გვერდის გახსნა', gLoggingIn: 'შესვლა…',
+      assignInfo: 'დავალების შესახებ', yourWork: 'შენი ნაშრომი', feedbackT: 'უკუკავშირი', attachedF: 'ფაილები', backToAssign: 'დავალებაზე დაბრუნება',
       quizInfo: 'ქვიზის შესახებ', attemptN: 'მცდელობა {n}', startAttempt: 'მცდელობის დაწყება', continueAttempt: 'მცდელობის გაგრძელება', finalGrade: 'საბოლოო შეფასება', noAttempts: 'ეს ქვიზი ჯერ არ გაგივლია.',
       review: 'მიმოხილვა', yourAnswer: 'შენი პასუხი', teacherComment: 'ლექტორის კომენტარი', questionN: 'კითხვა {n}', closedL: 'დახურულია', notOpenL: 'ჯერ არ გახსნილა', correctAnswer: 'სწორი პასუხი', noReview: 'მიმოხილვა მიუწვდომელია. გახსენი Moodle-ში.',
       yesterday: 'გუშინ', allDone: 'ახლა გასაკეთებელი არაფერია.', nothingNew: 'ჯერ ახალი არაფერია.', notifyEnd: 'შემატყობინე დასრულებისას',
@@ -358,6 +360,7 @@
       ckTitle: 'Autodiagnostic', ckSub: 'Teste chaque partie du tableau de bord sur le site réel, avec le même code que l’application.', ckOpen: 'Lancer l’autodiagnostic', ckHint: 'À lancer quand quelque chose semble faux, ou après une mise à jour du site par l’université.', ckRunAgain: 'Relancer', ckCopy: 'Copier le rapport', ckCopied: 'Rapport copié', ckRunning: 'Vérification {a} sur {b}…', ckSummary: '{p} fonctionnent, {w} à vérifier, {f} en panne, {s} non testés', ckPass: 'Fonctionne', ckWarn: 'À vérifier', ckFail: 'En panne', ckSkip: 'Non testé', ckFound: '{n} trouvés', ckNone: 'Aucun dans vos cours, donc impossible à tester', ckEmpty: 'La page s’est chargée, mais rien n’a pu y être lu', ckTimeout: 'Pas de réponse après {n} secondes', ckReportHint: 'Le rapport contient seulement les résultats et les adresses des pages, sans noms ni messages. Envoyez-le avec une description du problème.', ckSession: 'Session connectée', ckCourses: 'Votre liste de cours', ckCourse: 'Lecture d’une page de cours', ckDeadlines: 'Échéances à venir', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'État des devoirs', ckQuiz: 'Note et dates des tests', ckReview: 'Relecture d’une tentative', ckWorkshop: 'Phase de l’atelier', ckFolder: 'Contenu des dossiers', ckForum: 'Annonces du cours', ckThread: 'Discussion du forum', ckEx: 'Exercices du manuel', ckFront: 'Page d’accueil de l’université', ckCatalog: 'Catalogue des cours', ckZip: 'Téléchargements zip', ckOffice: 'Aperçu des fichiers Office', ckStorage: 'Enregistrement de vos données',
       exTab: 'Exercices', exMaterials: 'Supports', exPage: 'p. {n}', exLeft: '{n} restants', exMarkAll: 'Tout cocher', exClear: 'Effacer', exHideDone: 'Masquer les terminés', exProgress: '{a} exercices faits sur {b}', exTextbook: 'Exercices du manuel', exAllDone: 'Tous les exercices sont cochés.', exHint: 'Touchez un numéro une fois l’exercice résolu. La progression est enregistrée dans ce navigateur.', exCurrent: 'Cette semaine', fEx: 'Exercices : cocher les exercices indiqués sous les fichiers du cours',
       gLoginTitle: 'Connexion', gLoginSub: 'Utilisez votre compte TSU e-learning.', gUser: 'Nom d’utilisateur ou e-mail', gPass: 'Mot de passe', gShowPw: 'Afficher le mot de passe', gHidePw: 'Masquer le mot de passe', gCaps: 'Verr. Maj est activé', gLogin: 'Se connecter', gForgot: 'Mot de passe oublié ?', gOr: 'ou', gGuest: 'Continuer en invité', gNoAcc: 'Pas encore de compte ?', gSignup: 'Créer un compte', gUni: 'Université d’État de Tbilissi Ivane Javakhishvili', gTag: 'Cours, échéances et fichiers au même endroit.', gHeroT: 'Vos cours, échéances et fichiers', gHeroP: 'Connectez-vous pour reprendre là où vous en étiez. Le catalogue des cours est consultable sans compte.', gSearchPh: 'Rechercher des cours', gFaculties: 'Facultés', gContact: 'Une question sur votre compte ? Écrivez à', gLoginFail: 'Le formulaire de connexion n’a pas pu être chargé.', gOpenLogin: 'Ouvrir la page de connexion', gLoggingIn: 'Connexion…',
+      assignInfo: 'À propos de ce devoir', yourWork: 'Votre travail', feedbackT: 'Commentaires', attachedF: 'Fichiers', backToAssign: 'Retour au devoir',
       quizInfo: 'À propos de ce test', attemptN: 'Tentative {n}', startAttempt: 'Commencer', continueAttempt: 'Continuer la tentative', finalGrade: 'Note finale', noAttempts: 'Vous n’avez pas encore fait ce test.',
       review: 'Relecture', yourAnswer: 'Votre réponse', teacherComment: 'Commentaire de l’enseignant', questionN: 'Question {n}', closedL: 'Fermé', notOpenL: 'Pas encore ouvert', correctAnswer: 'Bonne réponse', noReview: 'Cette relecture n’est pas disponible. Ouvrez-la dans Moodle.',
       yesterday: 'Hier', allDone: 'Rien à faire pour le moment.', nothingNew: 'Rien de nouveau pour l’instant.', notifyEnd: 'Me prévenir à la fin',
@@ -389,6 +392,7 @@
       ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа (ожидание: {n} с)', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckOffice: 'Просмотр файлов Office', ckStorage: 'Сохранение ваших данных',
       exTab: 'Упражнения', exMaterials: 'Материалы', exPage: 'стр. {n}', exLeft: 'осталось {n}', exMarkAll: 'Отметить все', exClear: 'Сбросить', exHideDone: 'Скрыть выполненные', exProgress: 'Выполнено {a} из {b}', exTextbook: 'Упражнения из учебника', exAllDone: 'Все упражнения отмечены.', exHint: 'Нажмите на номер, когда решите задачу. Прогресс сохраняется в этом браузере.', exCurrent: 'Эта неделя', fEx: 'Упражнения: отмечать задачи, указанные под файлами курса',
       gLoginTitle: 'Вход', gLoginSub: 'Используйте свою учётную запись TSU e-learning.', gUser: 'Логин или e-mail', gPass: 'Пароль', gShowPw: 'Показать пароль', gHidePw: 'Скрыть пароль', gCaps: 'Включён Caps Lock', gLogin: 'Войти', gForgot: 'Забыли пароль?', gOr: 'или', gGuest: 'Войти как гость', gNoAcc: 'Нет учётной записи?', gSignup: 'Создать', gUni: 'Тбилисский государственный университет имени Иване Джавахишвили', gTag: 'Курсы, сроки и файлы в одном месте.', gHeroT: 'Ваши курсы, сроки и файлы', gHeroP: 'Войдите, чтобы продолжить с того места, где остановились. Каталог курсов доступен и без учётной записи.', gSearchPh: 'Поиск курсов', gFaculties: 'Факультеты', gContact: 'Вопросы об учётной записи? Пишите на', gLoginFail: 'Не удалось загрузить форму входа.', gOpenLogin: 'Открыть страницу входа', gLoggingIn: 'Вход…',
+      assignInfo: 'О задании', yourWork: 'Ваша работа', feedbackT: 'Отзыв', attachedF: 'Файлы', backToAssign: 'Назад к заданию',
       quizInfo: 'О тесте', attemptN: 'Попытка {n}', startAttempt: 'Начать попытку', continueAttempt: 'Продолжить попытку', finalGrade: 'Итоговая оценка', noAttempts: 'Вы ещё не проходили этот тест.',
       review: 'Просмотр', yourAnswer: 'Ваш ответ', teacherComment: 'Комментарий преподавателя', questionN: 'Вопрос {n}', closedL: 'Закрыт', notOpenL: 'Ещё не открыт', correctAnswer: 'Правильный ответ', noReview: 'Просмотр недоступен. Откройте его в Moodle.',
       yesterday: 'Вчера', allDone: 'Сейчас делать нечего.', nothingNew: 'Пока ничего нового.', notifyEnd: 'Уведомить по окончании',
@@ -507,6 +511,8 @@
     path === '/' || path === '/index.php' ||
     path === '/course/index.php' || path === '/course/search.php' ||
     path === '/mod/quiz/view.php' || path === '/mod/quiz/review.php' ||
+    // Reading an assignment only: uploading, submitting and grading stay on Moodle's own forms
+    (path === '/mod/assign/view.php' && params.has('id') && /^(view)?$/.test(params.get('action') || '')) ||
     path === '/login/index.php';
   const classicMode = params.has('classic') || sessionStorage.getItem('tsu-classic') === '1';
   if (params.has('classic')) sessionStorage.setItem('tsu-classic', '1');
@@ -1295,6 +1301,13 @@
   .t-quiz-go{margin:4px 0 0;}
   .t-pad-l{padding:16px 20px;}
   .t-attempts{display:flex;flex-direction:column;gap:12px;}
+  .t-asg > div{min-width:0;overflow-wrap:anywhere;}
+  .t-asg > .wide{grid-column:1/-1;}
+  .t-asg .t-list{margin:0 -12px;}
+  .t-asg dd > a{color:var(--acc-text);}
+  .t-asg-act{display:flex;flex-wrap:wrap;gap:10px;}
+  .t-asg-note{padding:14px 20px;margin-bottom:16px;}
+  @media (max-width:760px){ .t-asg-act{flex-direction:column;} .t-asg-act .t-btn{width:100%;justify-content:center;} }
   .t-attempt{padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
   .t-attempt-h{display:flex;align-items:center;justify-content:space-between;gap:12px;}
   @media (max-width:760px){ .t-quizhead{padding:20px;gap:20px;} .t-quizhead .t-ring{width:110px;height:110px;} .t-quiz-go .t-btn{width:100%;justify-content:center;} }
@@ -1597,6 +1610,14 @@
   body.tsu-restyle th{color:var(--muted)!important;font-weight:600;}
   body.tsu-restyle pre, body.tsu-restyle code, body.tsu-restyle .qtype_essay_response{background:var(--bg)!important;color:var(--text)!important;border-color:var(--line)!important;}
   body.tsu-restyle .qnbutton .thispageholder, body.tsu-restyle .qnbutton{background:var(--raise)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-form #adaptable-page-header-wrapper, body.tsu-form #page-second-header, body.tsu-form #page-footer, body.tsu-form #back-to-top,
+  body.tsu-form #theme_adaptable-drawers-courseindex, body.tsu-form #theme_adaptable-drawers-sidepost, body.tsu-form #theme_adaptable-drawers-primary,
+  body.tsu-form .drawer-toggles, body.tsu-form .secondary-navigation{display:none!important;}
+  body.tsu-form #page{margin:0!important;padding:0!important;}
+  body.tsu-form #maincontainer{max-width:900px!important;margin:0 auto!important;padding:32px 16px 96px!important;background:var(--bg)!important;}
+  body.tsu-form #page-content{background:var(--bg)!important;margin:0!important;}
+  body.tsu-form #region-main{border:1px solid var(--line)!important;border-radius:16px!important;padding:24px!important;}
+  body.tsu-form .btn{border-radius:10px!important;min-height:40px;}
   #tsu-back{position:fixed;left:16px;bottom:16px;z-index:99999;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;
     background:var(--acc);color:var(--on-acc)!important;font:600 14px Onest,"Noto Sans Georgian",system-ui,sans-serif;text-decoration:none!important;box-shadow:0 8px 24px rgba(0,0,0,.3);}
   #tsu-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
@@ -2356,7 +2377,7 @@
       ].filter(Boolean),
     };
   }
-  const activeKey = (r) => ({ course: 'courses', chat: 'inbox', thread: 'inbox', review: feat('tasks') ? 'tasks' : 'courses', quiz: feat('tasks') ? 'tasks' : 'courses' }[r.name] || r.name);
+  const activeKey = (r) => ({ course: 'courses', chat: 'inbox', thread: 'inbox', review: feat('tasks') ? 'tasks' : 'courses', quiz: feat('tasks') ? 'tasks' : 'courses', assign: feat('tasks') ? 'tasks' : 'courses' }[r.name] || r.name);
   const tabKeys = () => ['home', 'courses', feat('tasks') ? 'tasks' : 'search', 'inbox'];
   function studyChip(cls) {
     const r = study.running;
@@ -2513,7 +2534,7 @@
       home: viewHome, courses: viewCourses, course: viewCourse, search: viewSearch, inbox: viewInbox, settings: viewSettings, info: viewInfo, catalog: viewCatalog,
       notes: viewNotes, more: viewMore,
       tasks: feat('tasks') ? viewTasks : null, news: feat('news') ? viewNews : null, grades: feat('grades') ? viewGrades : null,
-      study: feat('study') ? viewStudy : null, chat: feat('chat') ? viewChat : null, thread: feat('chat') ? viewThread : null, review: viewReview, quiz: viewQuiz, check: viewCheck,
+      study: feat('study') ? viewStudy : null, chat: feat('chat') ? viewChat : null, thread: feat('chat') ? viewThread : null, review: viewReview, quiz: viewQuiz, assign: viewAssign, check: viewCheck,
     };
     // A page that throws while drawing shows an error with a way to Settings (where Reset lives)
     // instead of leaving an empty screen
@@ -2531,7 +2552,7 @@
     }
     if (isLively()) [...main.children].slice(0, 12).forEach((el, i) => el.style.setProperty('--i', i));
     document.title = pageTitle ? pageTitle + ' · e-learning' : ({ home: t('home'), courses: t('courses'), search: t('search'), inbox: t('inbox'), settings: t('settings'), info: t('university'), catalog: t('catalog'),
-      tasks: t('tasks'), news: t('news'), grades: t('grades'), study: t('study'), notes: t('notesAll'), chat: t('messages'), thread: t('thread'), more: t('more'), review: t('review'), quiz: t('quiz'), check: t('ckTitle') }[r.name] || 'TSU') + ' · e-learning';
+      tasks: t('tasks'), news: t('news'), grades: t('grades'), study: t('study'), notes: t('notesAll'), chat: t('messages'), thread: t('thread'), more: t('more'), review: t('review'), quiz: t('quiz'), assign: t('assign'), check: t('ckTitle') }[r.name] || 'TSU') + ' · e-learning';
   }
   const stale = (tok) => tok !== renderToken;
   // Redraw the same page without jumping back to the top
@@ -3103,7 +3124,7 @@
       h('div', { class: 't-row-main' },
         h('span', { class: 't-row-title' },
           h('a', {
-            href: it.mod === 'quiz' ? '#/quiz/' + it.id : it.url, target: it.mod === 'resource' || it.mod === 'url' ? '_blank' : null, rel: 'noopener',
+            href: it.mod === 'quiz' || it.mod === 'assign' ? '#/' + it.mod + '/' + it.id : it.url, target: it.mod === 'resource' || it.mod === 'url' ? '_blank' : null, rel: 'noopener',
             onclick: (e) => { onOpen(); if (preview && plainClick(e)) { e.preventDefault(); openPreview({ title: it.name, item: it }); } },
           }, it.name),
           isNew ? h('span', { class: 't-new' }, t('newBadge')) : null),
@@ -4770,7 +4791,7 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     return h('div', { class: 't-row t-task' + (compact ? ' compact' : '') },
       typeBadge({ mod: x.mod }),
       h('div', { class: 't-row-main' },
-        h('a', { class: 't-row-title', href: x.mod === 'quiz' ? '#/quiz/' + x.id : x.url }, tidy(x.n)),
+        h('a', { class: 't-row-title', href: x.mod === 'quiz' || x.mod === 'assign' ? '#/' + x.mod + '/' + x.id : x.url }, tidy(x.n)),
         h('span', { class: 't-meta' },
           courseTag(x.c),
           x.due ? h('span', { class: x.due < NOW() && tone === 'bad' ? 't-late' : null }, icon('clock'), fmtDate(x.due, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))
@@ -4898,6 +4919,142 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
             h('div', { class: 't-attempt-h' }, h('b', null, a.head), a.review ? h('a', { class: 't-btn primary', href: a.review }, icon('eye'), t('review')) : null),
             h('dl', { class: 't-rvfacts' }, a.rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))))
             : h('div', { class: 't-panel t-empty' }, quizNote || t('noAttempts')))].filter(Boolean));
+      refreshChrome();
+    }).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
+    load();
+  }
+  // An assignment as a student sees it (not the grading summary teachers get)
+  function isAssignPage(doc) {
+    if (doc.querySelector('a[href*="action=grading"], a[href*="action=grader"]')) return false;
+    return !!doc.querySelector('.submissionstatustable, td[class*="submissionstatus"], #intro, .activity-description, [data-region="activity-dates"]');
+  }
+  const ASSIGN_FILE = /pluginfile\.php\/.*\/(assignsubmission_\w+|assignfeedback_\w+|introattachment)\//;
+  const siteUrl = (u) => (u || '').startsWith('/') ? ROOT + u : (u || '').replace(/^https?:\/\/e-learning\.tsu\.ge/, ROOT);
+  function assignFiles(el) {
+    const seen = new Set();
+    return [...(el ? el.querySelectorAll('a[href*="pluginfile.php"]') : [])].map((a) => ({ name: clean(a), url: siteUrl(a.getAttribute('href')) }))
+      .filter((f) => f.name && ASSIGN_FILE.test(f.url) && !seen.has(f.url) && seen.add(f.url));
+  }
+  function fileRows(files) {
+    return h('div', { class: 't-list' }, files.map((f) => {
+      const ty = TYPE_INFO[guessType(f.name)] || TYPE_INFO.unknown;
+      const canPreview = feat('preview') && previewKind('', f.name);
+      const open = () => openPreview({ title: f.name, name: f.name, url: f.url });
+      return h('div', { class: 't-row' },
+        h('span', { class: 't-type', vars: { '--tc': ty[1] } }, ty[0]),
+        h('div', { class: 't-row-main' }, h('a', { class: 't-row-title', href: f.url.replace(/[?&]forcedownload=1/, ''), target: '_blank', rel: 'noopener',
+          onclick: (e) => { if (canPreview && plainClick(e)) { e.preventDefault(); open(); } } }, f.name)),
+        h('div', { class: 't-row-act' },
+          canPreview ? h('button', { class: 't-icon-btn', title: t('preview'), 'aria-label': t('preview') + ': ' + f.name, onclick: open }, icon('eye')) : null,
+          h('a', { class: 't-icon-btn', href: f.url, title: t('download'), 'aria-label': t('download') + ': ' + f.name }, icon('download'))));
+    }));
+  }
+  // One row of Moodle's status or feedback table: its label, and text or files
+  function assignRow(tr, url) {
+    const th = tr.querySelector('th, td.c0'), td = tr.querySelector('td.c1, td.lastcol') || [...tr.querySelectorAll('td')].pop();
+    const k = clean(th);
+    if (!k || !td || td === th) return null;
+    const talk = td.querySelector('.comment-link, .comment-ctrl');
+    if (talk) {
+      // Moodle draws this thread with its own scripts, so it opens there
+      const n = (/\((\d+)\)/.exec(clean(td)) || [])[1];
+      return { k, wide: false, el: h('a', { href: url + '&classic=1' }, t('openMoodle') + (n ? ' (' + n + ')' : '')) };
+    }
+    const files = assignFiles(td);
+    if (files.length) return { k, wide: true, el: fileRows(files) };
+    if (td.querySelector('a[href*="/user/view.php"], a[href*="/user/profile.php"]')) return clean(td) ? { k, el: clean(td) } : null;
+    // Long texts come twice, shortened and in full: show the full one
+    const full = [...td.querySelectorAll('.fulltext, [class*="full_assign"]')].find((x) => clean(x));
+    const src = (full || td).cloneNode(true);
+    src.querySelectorAll('.accesshide, .sr-only, .expandsummaryicon, script').forEach((x) => x.remove());
+    if (!clean(src) && !src.querySelector('img')) return null;
+    return { k, wide: !!full || clean(src).length > 90 || !!src.querySelector('p, ul, ol, pre, table, img'), el: richIn(src) };
+  }
+  // Moodle's own buttons (add, edit, remove, submit). They open Moodle's form, with Moodle's words on them
+  function assignActions(doc, url, primary) {
+    const seen = new Set(), out = [];
+    const OK = /^(editsubmission|editprevioussubmission|submit|removesubmissionconfirm)$/;
+    const add = (act, label, make) => {
+      if (!OK.test(act) || !label || seen.has(act)) return;
+      seen.add(act);
+      out.push(make('t-btn' + (act === 'submit' || (act !== 'removesubmissionconfirm' && primary) ? ' primary t-sbtn' : ''), icon(act === 'removesubmissionconfirm' ? 'x' : act === 'submit' ? 'check' : 'note')));
+    };
+    doc.querySelectorAll('form').forEach((f) => {
+      const inp = [...f.querySelectorAll('input[type=hidden]')];
+      const act = (inp.find((i) => i.name === 'action') || {}).value || '';
+      const b = f.querySelector('button, input[type=submit]');
+      const label = b ? clean(b) || b.value || '' : '';
+      // A timed assignment starts its clock here, and Moodle warns first: leave that to Moodle
+      if (inp.some((i) => i.name === 'beginassignment')) { add(act, label, (cls, ic) => h('a', { class: cls, href: url + '&classic=1' }, ic, label)); return; }
+      add(act, label, (cls, ic) => h('form', { class: 't-quiz-go', method: (f.getAttribute('method') || 'get').toLowerCase(), action: siteUrl(f.getAttribute('action') || url) },
+        inp.map((i) => h('input', { type: 'hidden', name: i.name, value: i.value })), h('button', { class: cls, type: 'submit' }, ic, label)));
+    });
+    doc.querySelectorAll('a[href*="/mod/assign/view.php"][href*="action="]').forEach((a) => {
+      const href = a.getAttribute('href');
+      add((/[?&]action=(\w+)/.exec(href) || [])[1] || '', clean(a), (cls, ic) => h('a', { class: cls, href: /beginassignment/.test(href) ? url + '&classic=1' : siteUrl(href) }, ic, clean(a)));
+    });
+    return out;
+  }
+  function viewAssign(r, tok) {
+    const cmid = +r.arg;
+    const url = ROOT + '/mod/assign/view.php?id=' + cmid;
+    const task = tasksStore.items[cmid];
+    const titleEl = h('h1', { class: 't-h1' }, task ? tidy(task.n) : t('assign'));
+    const meta = h('div', { class: 't-meta' }, task ? courseTag(task.c) : null);
+    if (task) setPageTitle(tidy(task.n));
+    main.append(topbar(t('assign'), feat('tasks') ? '#/tasks' : '#/courses'),
+      h('div', { class: 't-pagehead' }, h('div', { style: { minWidth: 0 } }, titleEl, meta),
+        h('div', { class: 't-pagehead-act' }, h('a', { class: 't-btn ghost', href: url + '&classic=1' }, icon('external'), t('openMoodle')))));
+    const body = h('div', null, h('div', { class: 't-panel' }, skeleton(5)));
+    main.append(body);
+    const load = () => quizDoc('assign:' + cmid, url).then((doc) => {
+      if (stale(tok)) return;
+      if (!isAssignPage(doc)) { location.href = url; return; } // teachers get Moodle's page, see mount()
+      const info = parseAssignDoc(doc);
+      const courseId = +((/course-(\d+)/.exec(doc.body.className) || [])[1] || (task && task.c) || 0);
+      // The tab title reads "Course: Assignment | site"
+      const name = (task && task.n) || clean({ textContent: doc.title.replace(/\s*\|\s*[^|]*$/, '').replace(/^.*?:\s+/, '') });
+      if (courseId && name) {
+        tasksStore.items[cmid] = Object.assign({}, tasksStore.items[cmid], { id: cmid, c: courseId, n: name, mod: 'assign', url, t: NOW() }, info);
+        persistTasks();
+      }
+      if (!task && name) { titleEl.textContent = tidy(name); setPageTitle(tidy(name)); }
+      if (!task && courseId) meta.replaceChildren(courseTag(courseId));
+
+      const intro = doc.querySelector('.activity-description, #intro');
+      const attached = assignFiles(doc.body).filter((f) => /\/introattachment\//.test(f.url));
+      const text = intro ? intro.cloneNode(true) : null;
+      if (text) text.querySelectorAll('[id^="assign_files_tree"], .fileuploadsubmission, .fileuploadsubmissiontime').forEach((x) => x.remove());
+      const hasText = text && (clean(text) || text.querySelector('img, iframe'));
+
+      const isStatus = (tr) => tr.querySelector('td[class*="submissionstatus"]');
+      const rowsOf = (sel) => [...doc.querySelectorAll(sel)];
+      const fbTr = rowsOf('.feedback table tr');
+      const stTr = rowsOf('.submissionstatustable table tr').filter((tr) => !fbTr.includes(tr));
+      const statusTr = stTr.find(isStatus);
+      const status = statusTr ? clean(isStatus(statusTr)) : '';
+      const rows = stTr.filter((tr) => tr !== statusTr).map((tr) => assignRow(tr, url)).filter(Boolean);
+      const fb = fbTr.map((tr) => assignRow(tr, url)).filter(Boolean);
+      const facts = (list) => h('div', { class: 't-panel t-pad-l' }, h('dl', { class: 't-rvfacts t-asg' }, list.map((x) => h('div', { class: x.wide ? 'wide' : null }, h('dt', null, x.k), h('dd', null, x.el)))));
+      // A saved draft isn't handed in yet, so there Submit is the one button that stands out
+      const canSubmit = !!doc.querySelector('form input[name="action"][value="submit"], a[href*="/mod/assign/view.php"][href*="action=submit"]');
+      const actions = assignActions(doc, url, !canSubmit && (info.st === 'todo' || info.st === 'draft'));
+      const tone = info.st === 'graded' || info.st === 'submitted' ? 'good' : info.overdue ? 'bad' : 'warn';
+      const news = [...doc.querySelectorAll('#user-notifications .alert')].map((a) => { const c = a.cloneNode(true); c.querySelectorAll('button, .sr-only').forEach((x) => x.remove()); return clean(c); }).filter(Boolean);
+      const block = (title, el) => h('section', { class: 't-block' }, h('div', { class: 't-blockhead' }, h('h2', { class: 't-h2' }, title)), el);
+      const head = [
+        status ? h('div', null, h('span', { class: 't-pill ' + tone }, status)) : null,
+        info.dates.length ? h('ul', { class: 't-quizdates' }, info.dates.map((d) => h('li', null, icon('clock'), h('span', null, d)))) : null,
+        actions.length ? h('div', { class: 't-asg-act' }, actions) : null].filter(Boolean);
+      body.replaceChildren(...[
+        ...news.map((n) => h('div', { class: 't-panel t-asg-note', role: 'status' }, n)),
+        head.length || info.grade ? h('section', { class: 't-panel t-quizhead' },
+          info.grade ? ring(info.grade.s / info.grade.m, fmtNum(info.grade.s) + '/' + fmtNum(info.grade.m)) : null,
+          h('div', { class: 't-quizhead-main' }, head)) : null,
+        fb.length ? block(t('feedbackT'), facts(fb)) : null,
+        hasText ? block(t('assignInfo'), h('div', { class: 't-panel t-pad-l' }, richIn(text))) : null,
+        attached.length ? block(t('attachedF'), h('div', { class: 't-panel' }, fileRows(attached))) : null,
+        rows.length ? block(t('yourWork'), facts(rows)) : null].filter(Boolean));
       refreshChrome();
     }).catch(() => { if (!stale(tok)) body.replaceChildren(errorBox(load)); });
     load();
@@ -6259,6 +6416,15 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.17.1', items: [{
+      en: 'Assignments have their own page in the new design: status, dates, grade, feedback, instructions and your files in one place.',
+      ka: 'დავალებებს ახალ დიზაინში საკუთარი გვერდი აქვს: სტატუსი, ვადები, ქულა, უკუკავშირი, პირობა და შენი ფაილები ერთ ადგილას.',
+      fr: 'Les devoirs ont leur propre page dans le nouveau design : statut, dates, note, commentaires, consignes et vos fichiers au même endroit.',
+      ru: 'У заданий появилась своя страница в новом дизайне: статус, сроки, оценка, отзыв, условия и ваши файлы в одном месте.' }, {
+      en: 'Uploading and submitting still use Moodle’s own form, now on a cleaner page with a button back to the assignment.',
+      ka: 'ატვირთვა და ჩაბარება ისევ Moodle-ის ფორმით ხდება, ოღონდ უფრო სუფთა გვერდზე, დავალებაზე დასაბრუნებელი ღილაკით.',
+      fr: 'Le dépôt et la remise passent toujours par le formulaire de Moodle, sur une page plus claire avec un bouton de retour au devoir.',
+      ru: 'Загрузка и отправка по-прежнему идут через форму Moodle, но на более чистой странице с кнопкой возврата к заданию.' }] },
     { v: '0.17.0', items: [{
       en: 'Short, quiet sounds for clicks, messages and timers. Turn them off in Settings → Sounds.',
       ka: 'მოკლე, ჩუმი ხმები დაჭერისას, შეტყობინებისას და ტაიმერისას. გამორთვა: პარამეტრები → ხმები.',
@@ -7235,6 +7401,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
         const cid = params.get('categoryid');
         history.replaceState(null, '', location.pathname + location.search + (q ? '#/catalog?q=' + encodeURIComponent(q) : '#/catalog' + (cid ? '/' + cid : '')));
       }
+    } else if (path === '/mod/assign/view.php') {
+      // Teachers' pages and anything unexpected keep Moodle's own layout
+      if (!isAssignPage(document)) { unboot(); restyleOtherPage(); return; }
+      initialQuizDoc = { key: 'assign:' + params.get('id'), doc: new DOMParser().parseFromString(html, 'text/html') };
+      if (!/^#\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/assign/' + params.get('id'));
     } else if (path === '/mod/quiz/view.php' && params.get('id')) {
       initialQuizDoc = { key: 'view:' + params.get('id'), doc: new DOMParser().parseFromString(html, 'text/html') };
       if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/quiz/' + params.get('id'));
@@ -7290,6 +7461,14 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
     back.href = document.body.classList.contains('loggedin') ? ROOT + '/my/' : ROOT + '/';
     back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.back + '</svg>';
     back.appendChild(document.createTextNode(t('home')));
+    // Handing in work: Moodle's own form, on a clean page that leads back to the assignment
+    const form = path === '/mod/assign/view.php' && document.querySelector('input[name="action"][value="savesubmission"], input[name="action"][value="confirmsubmit"], input[name="action"][value="removesubmission"]');
+    if (form && document.getElementById('region-main')) {
+      const idIn = form.form && form.form.querySelector('input[name="id"]');
+      const cm = +(params.get('id') || (idIn && idIn.value) || 0);
+      document.body.classList.add('tsu-form');
+      if (cm) { back.href = ROOT + '/mod/assign/view.php?id=' + cm; back.lastChild.textContent = t('backToAssign'); }
+    }
     document.body.appendChild(back);
   }
 
