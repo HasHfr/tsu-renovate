@@ -14,7 +14,7 @@
   const CHECK = '<path d="m6 12.500 4 4 8-8.500"/>', REPLAY = '<path d="M4.500 12a7.500 7.500 0 1 0 2.500-5.600M4.500 4v4.500H9"/>';
   const CURSOR = '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 3v24l6.200-5.800 4.100 9.300 4.700-2.100-4.100-9.100H24z" fill="#14161c" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
   let lang = 'ka';
-  const pic = (n) => 'img/' + n.replace('*', lang) + '.webp?v=17';
+  const pic = (n) => 'img/' + n.replace('*', lang) + '.webp?v=18';
 
   /* ---- Scenes: what the cursor does. Each move is [picture, x, y, name of the button], x and y
    * as a share of the picture. `end` is the picture shown after the last click. An optional fifth value is how far the camera moves in. ---- */
