@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TSU e-learning, renovated
 // @namespace    tsu-renovate
-// @version      0.17.8
+// @version      0.18.0
 // @description  A clean, dark, customizable dashboard for e-learning.tsu.ge (Moodle 4.5)
 // @match        https://e-learning.tsu.ge/*
 // @run-at       document-start
@@ -303,7 +303,7 @@
       ckTitle: 'Self-check', ckSub: 'Tests every part of the dashboard against the live site, using the same code the app uses.', ckOpen: 'Run self-check', ckHint: 'Run this when something looks wrong, or after the university updates the site.', ckRunAgain: 'Run again', ckCopy: 'Copy report', ckCopied: 'Report copied', ckRunning: 'Checking {a} of {b}…', ckSummary: '{p} working, {w} to look at, {f} broken, {s} not tested', ckPass: 'Works', ckWarn: 'Look at this', ckFail: 'Broken', ckSkip: 'Not tested', ckFound: '{n} found', ckNone: 'None in your courses, so it couldn’t be tested', ckEmpty: 'The page loaded, but nothing could be read from it', ckTimeout: 'No answer after {n} seconds', ckReportHint: 'The report lists results and page addresses only, no names or messages. Send it along with a description of what looks wrong.', ckSession: 'Signed-in session', ckCourses: 'Your course list', ckCourse: 'Reading a course page', ckDeadlines: 'Upcoming deadlines', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'Assignment status', ckQuiz: 'Quiz grade and dates', ckReview: 'Quiz attempt review', ckWorkshop: 'Workshop phase', ckFolder: 'Folder contents', ckForum: 'Course announcements', ckThread: 'Forum discussion', ckEx: 'Textbook exercises', ckFront: 'University front page', ckCatalog: 'Course catalog', ckZip: 'Zip downloads', ckOffice: 'Office previews', ckStorage: 'Saving your data',
       exTab: 'Exercises', exMaterials: 'Materials', exPage: 'p. {n}', exLeft: '{n} left', exMarkAll: 'Mark all done', exClear: 'Clear', exHideDone: 'Hide finished', exProgress: '{a} of {b} exercises done', exTextbook: 'Textbook exercises', exAllDone: 'Every exercise is ticked off.', exHint: 'Tap a number once you’ve solved it. Progress is saved in this browser.', exCurrent: 'This week', fEx: 'Exercises: tick off textbook exercises listed under course files',
       gLoginTitle: 'Log in', gLoginSub: 'Use your TSU e-learning account.', gUser: 'Username or email', gPass: 'Password', gShowPw: 'Show password', gHidePw: 'Hide password', gCaps: 'Caps Lock is on', gLogin: 'Log in', gForgot: 'Forgot your password?', gOr: 'or', gGuest: 'Continue as guest', gNoAcc: 'No account yet?', gSignup: 'Create one', gUni: 'Ivane Javakhishvili Tbilisi State University', gTag: 'Courses, deadlines and files in one place.', gHeroT: 'Your courses, deadlines and files', gHeroP: 'Log in to pick up where you left off. You can search the course catalog without an account.', gSearchPh: 'Search courses', gFaculties: 'Faculties', gContact: 'Questions about your account? Write to', gLoginFail: 'The login form didn’t load.', gOpenLogin: 'Open the login page', gLoggingIn: 'Logging in…',
-      assignInfo: 'About this assignment', yourWork: 'Your submission', feedbackT: 'Feedback', attachedF: 'Files', backToAssign: 'Back to the assignment',
+      assignInfo: 'About this assignment', yourWork: 'Your submission', feedbackT: 'Feedback', attachedF: 'Files', backToAssign: 'Back to the assignment', pickFiles: 'Choose files', moreSrc: 'Other sources',
       quizInfo: 'About this quiz', attemptN: 'Attempt {n}', startAttempt: 'Start attempt', continueAttempt: 'Continue attempt', finalGrade: 'Final grade', noAttempts: 'You haven’t attempted this quiz yet.',
       review: 'Review', yourAnswer: 'Your answer', teacherComment: 'Teacher’s comment', questionN: 'Question {n}', closedL: 'Closed', notOpenL: 'Not open yet', correctAnswer: 'Correct answer', noReview: 'This review isn’t available. Open it in Moodle instead.',
       yesterday: 'Yesterday', allDone: 'Nothing to do right now.', nothingNew: 'Nothing new yet.', notifyEnd: 'Notify me when it ends',
@@ -335,7 +335,7 @@
       ckTitle: 'თვითშემოწმება', ckSub: 'ამოწმებს პანელის ყველა ნაწილს ცოცხალ საიტზე, იმავე კოდით, რასაც აპი იყენებს.', ckOpen: 'შემოწმების გაშვება', ckHint: 'გაუშვი, როცა რამე არასწორად ჩანს, ან როცა უნივერსიტეტი საიტს განაახლებს.', ckRunAgain: 'თავიდან გაშვება', ckCopy: 'ანგარიშის კოპირება', ckCopied: 'ანგარიში დაკოპირდა', ckRunning: 'მოწმდება {a} / {b}…', ckSummary: 'მუშაობს {p}, სანახავია {w}, გაფუჭებულია {f}, არ შემოწმდა {s}', ckPass: 'მუშაობს', ckWarn: 'ნახე', ckFail: 'გაფუჭებულია', ckSkip: 'არ შემოწმდა', ckFound: 'ნაპოვნია {n}', ckNone: 'შენს კურსებში არ არის, ამიტომ ვერ შემოწმდა', ckEmpty: 'გვერდი ჩაიტვირთა, მაგრამ მისგან ვერაფერი წავიკითხე', ckTimeout: '{n} წამში პასუხი არ მოვიდა', ckReportHint: 'ანგარიშში მხოლოდ შედეგები და გვერდების მისამართებია, სახელები და შეტყობინებები არა. გაგზავნე იმის აღწერასთან ერთად, რაც არასწორად ჩანს.', ckSession: 'შესული სესია', ckCourses: 'შენი კურსების სია', ckCourse: 'კურსის გვერდის წაკითხვა', ckDeadlines: 'მოახლოებული ვადები', ckNotif: 'შეტყობინებები', ckMsgs: 'მიმოწერა', ckAssign: 'დავალების სტატუსი', ckQuiz: 'ქვიზის შეფასება და თარიღები', ckReview: 'ქვიზის მცდელობის მიმოხილვა', ckWorkshop: 'ვორქშოპის ეტაპი', ckFolder: 'საქაღალდის შიგთავსი', ckForum: 'კურსის განცხადებები', ckThread: 'ფორუმის დისკუსია', ckEx: 'სახელმძღვანელოს სავარჯიშოები', ckFront: 'უნივერსიტეტის მთავარი გვერდი', ckCatalog: 'კურსების კატალოგი', ckZip: 'Zip ჩამოტვირთვა', ckOffice: 'Office ფაილების გადახედვა', ckStorage: 'მონაცემების შენახვა',
       exTab: 'სავარჯიშოები', exMaterials: 'მასალები', exPage: 'გვ. {n}', exLeft: 'დარჩა {n}', exMarkAll: 'ყველას მონიშვნა', exClear: 'გასუფთავება', exHideDone: 'დასრულებულების დამალვა', exProgress: 'შესრულებულია {a} / {b}', exTextbook: 'სახელმძღვანელოს სავარჯიშოები', exAllDone: 'ყველა სავარჯიშო მონიშნულია.', exHint: 'დააჭირე ნომერს, როცა ამოხსნი. პროგრესი ამ ბრაუზერში ინახება.', exCurrent: 'ეს კვირა', fEx: 'სავარჯიშოები: მონიშნე ფაილების ქვეშ მითითებული სავარჯიშოები',
       gLoginTitle: 'შესვლა', gLoginSub: 'გამოიყენე შენი თსუ e-learning ანგარიში.', gUser: 'მომხმარებელი ან ელფოსტა', gPass: 'პაროლი', gShowPw: 'პაროლის ჩვენება', gHidePw: 'პაროლის დამალვა', gCaps: 'Caps Lock ჩართულია', gLogin: 'შესვლა', gForgot: 'დაგავიწყდა პაროლი?', gOr: 'ან', gGuest: 'სტუმრად შესვლა', gNoAcc: 'ჯერ არ გაქვს ანგარიში?', gSignup: 'შექმენი', gUni: 'ივანე ჯავახიშვილის სახელობის თბილისის სახელმწიფო უნივერსიტეტი', gTag: 'კურსები, ვადები და ფაილები ერთ ადგილას.', gHeroT: 'შენი კურსები, ვადები და ფაილები', gHeroP: 'შედი და გააგრძელე იქიდან, სადაც გაჩერდი. კურსების კატალოგში ძებნა ანგარიშის გარეშეც შეგიძლია.', gSearchPh: 'მოძებნე კურსები', gFaculties: 'ფაკულტეტები', gContact: 'ანგარიშთან დაკავშირებული კითხვებისთვის მოგვწერე:', gLoginFail: 'შესვლის ფორმა ვერ ჩაიტვირთა.', gOpenLogin: 'შესვლის გვერდის გახსნა', gLoggingIn: 'შესვლა…',
-      assignInfo: 'დავალების შესახებ', yourWork: 'შენი ნაშრომი', feedbackT: 'უკუკავშირი', attachedF: 'ფაილები', backToAssign: 'დავალებაზე დაბრუნება',
+      assignInfo: 'დავალების შესახებ', yourWork: 'შენი ნაშრომი', feedbackT: 'უკუკავშირი', attachedF: 'ფაილები', backToAssign: 'დავალებაზე დაბრუნება', pickFiles: 'აირჩიე ფაილები', moreSrc: 'სხვა წყაროები',
       quizInfo: 'ქვიზის შესახებ', attemptN: 'მცდელობა {n}', startAttempt: 'მცდელობის დაწყება', continueAttempt: 'მცდელობის გაგრძელება', finalGrade: 'საბოლოო შეფასება', noAttempts: 'ეს ქვიზი ჯერ არ გაგივლია.',
       review: 'მიმოხილვა', yourAnswer: 'შენი პასუხი', teacherComment: 'ლექტორის კომენტარი', questionN: 'კითხვა {n}', closedL: 'დახურულია', notOpenL: 'ჯერ არ გახსნილა', correctAnswer: 'სწორი პასუხი', noReview: 'მიმოხილვა მიუწვდომელია. გახსენი Moodle-ში.',
       yesterday: 'გუშინ', allDone: 'ახლა გასაკეთებელი არაფერია.', nothingNew: 'ჯერ ახალი არაფერია.', notifyEnd: 'შემატყობინე დასრულებისას',
@@ -367,7 +367,7 @@
       ckTitle: 'Autodiagnostic', ckSub: 'Teste chaque partie du tableau de bord sur le site réel, avec le même code que l’application.', ckOpen: 'Lancer l’autodiagnostic', ckHint: 'À lancer quand quelque chose semble faux, ou après une mise à jour du site par l’université.', ckRunAgain: 'Relancer', ckCopy: 'Copier le rapport', ckCopied: 'Rapport copié', ckRunning: 'Vérification {a} sur {b}…', ckSummary: '{p} fonctionnent, {w} à vérifier, {f} en panne, {s} non testés', ckPass: 'Fonctionne', ckWarn: 'À vérifier', ckFail: 'En panne', ckSkip: 'Non testé', ckFound: '{n} trouvés', ckNone: 'Aucun dans vos cours, donc impossible à tester', ckEmpty: 'La page s’est chargée, mais rien n’a pu y être lu', ckTimeout: 'Pas de réponse après {n} secondes', ckReportHint: 'Le rapport contient seulement les résultats et les adresses des pages, sans noms ni messages. Envoyez-le avec une description du problème.', ckSession: 'Session connectée', ckCourses: 'Votre liste de cours', ckCourse: 'Lecture d’une page de cours', ckDeadlines: 'Échéances à venir', ckNotif: 'Notifications', ckMsgs: 'Messages', ckAssign: 'État des devoirs', ckQuiz: 'Note et dates des tests', ckReview: 'Relecture d’une tentative', ckWorkshop: 'Phase de l’atelier', ckFolder: 'Contenu des dossiers', ckForum: 'Annonces du cours', ckThread: 'Discussion du forum', ckEx: 'Exercices du manuel', ckFront: 'Page d’accueil de l’université', ckCatalog: 'Catalogue des cours', ckZip: 'Téléchargements zip', ckOffice: 'Aperçu des fichiers Office', ckStorage: 'Enregistrement de vos données',
       exTab: 'Exercices', exMaterials: 'Supports', exPage: 'p. {n}', exLeft: '{n} restants', exMarkAll: 'Tout cocher', exClear: 'Effacer', exHideDone: 'Masquer les terminés', exProgress: '{a} exercices faits sur {b}', exTextbook: 'Exercices du manuel', exAllDone: 'Tous les exercices sont cochés.', exHint: 'Touchez un numéro une fois l’exercice résolu. La progression est enregistrée dans ce navigateur.', exCurrent: 'Cette semaine', fEx: 'Exercices : cocher les exercices indiqués sous les fichiers du cours',
       gLoginTitle: 'Connexion', gLoginSub: 'Utilisez votre compte TSU e-learning.', gUser: 'Nom d’utilisateur ou e-mail', gPass: 'Mot de passe', gShowPw: 'Afficher le mot de passe', gHidePw: 'Masquer le mot de passe', gCaps: 'Verr. Maj est activé', gLogin: 'Se connecter', gForgot: 'Mot de passe oublié ?', gOr: 'ou', gGuest: 'Continuer en invité', gNoAcc: 'Pas encore de compte ?', gSignup: 'Créer un compte', gUni: 'Université d’État de Tbilissi Ivane Javakhishvili', gTag: 'Cours, échéances et fichiers au même endroit.', gHeroT: 'Vos cours, échéances et fichiers', gHeroP: 'Connectez-vous pour reprendre là où vous en étiez. Le catalogue des cours est consultable sans compte.', gSearchPh: 'Rechercher des cours', gFaculties: 'Facultés', gContact: 'Une question sur votre compte ? Écrivez à', gLoginFail: 'Le formulaire de connexion n’a pas pu être chargé.', gOpenLogin: 'Ouvrir la page de connexion', gLoggingIn: 'Connexion…',
-      assignInfo: 'À propos de ce devoir', yourWork: 'Votre travail', feedbackT: 'Commentaires', attachedF: 'Fichiers', backToAssign: 'Retour au devoir',
+      assignInfo: 'À propos de ce devoir', yourWork: 'Votre travail', feedbackT: 'Commentaires', attachedF: 'Fichiers', backToAssign: 'Retour au devoir', pickFiles: 'Choisir des fichiers', moreSrc: 'Autres sources',
       quizInfo: 'À propos de ce test', attemptN: 'Tentative {n}', startAttempt: 'Commencer', continueAttempt: 'Continuer la tentative', finalGrade: 'Note finale', noAttempts: 'Vous n’avez pas encore fait ce test.',
       review: 'Relecture', yourAnswer: 'Votre réponse', teacherComment: 'Commentaire de l’enseignant', questionN: 'Question {n}', closedL: 'Fermé', notOpenL: 'Pas encore ouvert', correctAnswer: 'Bonne réponse', noReview: 'Cette relecture n’est pas disponible. Ouvrez-la dans Moodle.',
       yesterday: 'Hier', allDone: 'Rien à faire pour le moment.', nothingNew: 'Rien de nouveau pour l’instant.', notifyEnd: 'Me prévenir à la fin',
@@ -399,7 +399,7 @@
       ckTitle: 'Самопроверка', ckSub: 'Проверяет каждую часть панели на живом сайте тем же кодом, что использует приложение.', ckOpen: 'Запустить самопроверку', ckHint: 'Запускайте, если что-то выглядит неправильно или университет обновил сайт.', ckRunAgain: 'Запустить снова', ckCopy: 'Скопировать отчёт', ckCopied: 'Отчёт скопирован', ckRunning: 'Проверка {a} из {b}…', ckSummary: 'Работает: {p}, проверить: {w}, сломано: {f}, не проверено: {s}', ckPass: 'Работает', ckWarn: 'Проверьте', ckFail: 'Сломано', ckSkip: 'Не проверено', ckFound: 'найдено: {n}', ckNone: 'В ваших курсах нет, поэтому проверить нельзя', ckEmpty: 'Страница загрузилась, но из неё ничего не удалось прочитать', ckTimeout: 'Нет ответа (ожидание: {n} с)', ckReportHint: 'В отчёте только результаты и адреса страниц, без имён и сообщений. Отправьте его вместе с описанием проблемы.', ckSession: 'Сеанс входа', ckCourses: 'Список ваших курсов', ckCourse: 'Чтение страницы курса', ckDeadlines: 'Ближайшие сроки', ckNotif: 'Уведомления', ckMsgs: 'Сообщения', ckAssign: 'Статус задания', ckQuiz: 'Оценка и даты теста', ckReview: 'Просмотр попытки теста', ckWorkshop: 'Этап семинара', ckFolder: 'Содержимое папки', ckForum: 'Объявления курса', ckThread: 'Обсуждение на форуме', ckEx: 'Упражнения из учебника', ckFront: 'Главная страница университета', ckCatalog: 'Каталог курсов', ckZip: 'Скачивание zip', ckOffice: 'Просмотр файлов Office', ckStorage: 'Сохранение ваших данных',
       exTab: 'Упражнения', exMaterials: 'Материалы', exPage: 'стр. {n}', exLeft: 'осталось {n}', exMarkAll: 'Отметить все', exClear: 'Сбросить', exHideDone: 'Скрыть выполненные', exProgress: 'Выполнено {a} из {b}', exTextbook: 'Упражнения из учебника', exAllDone: 'Все упражнения отмечены.', exHint: 'Нажмите на номер, когда решите задачу. Прогресс сохраняется в этом браузере.', exCurrent: 'Эта неделя', fEx: 'Упражнения: отмечать задачи, указанные под файлами курса',
       gLoginTitle: 'Вход', gLoginSub: 'Используйте свою учётную запись TSU e-learning.', gUser: 'Логин или e-mail', gPass: 'Пароль', gShowPw: 'Показать пароль', gHidePw: 'Скрыть пароль', gCaps: 'Включён Caps Lock', gLogin: 'Войти', gForgot: 'Забыли пароль?', gOr: 'или', gGuest: 'Войти как гость', gNoAcc: 'Нет учётной записи?', gSignup: 'Создать', gUni: 'Тбилисский государственный университет имени Иване Джавахишвили', gTag: 'Курсы, сроки и файлы в одном месте.', gHeroT: 'Ваши курсы, сроки и файлы', gHeroP: 'Войдите, чтобы продолжить с того места, где остановились. Каталог курсов доступен и без учётной записи.', gSearchPh: 'Поиск курсов', gFaculties: 'Факультеты', gContact: 'Вопросы об учётной записи? Пишите на', gLoginFail: 'Не удалось загрузить форму входа.', gOpenLogin: 'Открыть страницу входа', gLoggingIn: 'Вход…',
-      assignInfo: 'О задании', yourWork: 'Ваша работа', feedbackT: 'Отзыв', attachedF: 'Файлы', backToAssign: 'Назад к заданию',
+      assignInfo: 'О задании', yourWork: 'Ваша работа', feedbackT: 'Отзыв', attachedF: 'Файлы', backToAssign: 'Назад к заданию', pickFiles: 'Выбрать файлы', moreSrc: 'Другие источники',
       quizInfo: 'О тесте', attemptN: 'Попытка {n}', startAttempt: 'Начать попытку', continueAttempt: 'Продолжить попытку', finalGrade: 'Итоговая оценка', noAttempts: 'Вы ещё не проходили этот тест.',
       review: 'Просмотр', yourAnswer: 'Ваш ответ', teacherComment: 'Комментарий преподавателя', questionN: 'Вопрос {n}', closedL: 'Закрыт', notOpenL: 'Ещё не открыт', correctAnswer: 'Правильный ответ', noReview: 'Просмотр недоступен. Откройте его в Moodle.',
       yesterday: 'Вчера', allDone: 'Сейчас делать нечего.', nothingNew: 'Пока ничего нового.', notifyEnd: 'Уведомить по окончании',
@@ -1657,10 +1657,147 @@
   body.tsu-form #theme_adaptable-drawers-courseindex, body.tsu-form #theme_adaptable-drawers-sidepost, body.tsu-form #theme_adaptable-drawers-primary,
   body.tsu-form .drawer-toggles, body.tsu-form .secondary-navigation{display:none!important;}
   body.tsu-form #page{margin:0!important;padding:0!important;}
-  body.tsu-form #maincontainer{max-width:900px!important;margin:0 auto!important;padding:32px 16px 96px!important;background:var(--bg)!important;}
-  body.tsu-form #page-content{background:var(--bg)!important;margin:0!important;}
-  body.tsu-form #region-main{border:1px solid var(--line)!important;border-radius:16px!important;padding:24px!important;}
-  body.tsu-form .btn{border-radius:10px!important;min-height:40px;}
+  body.tsu-form #maincontainer{max-width:800px!important;margin:0 auto!important;padding:32px 16px 48px!important;background:var(--bg)!important;}
+  body.tsu-form #page-content, body.tsu-form #region-main-box{background:var(--bg)!important;margin:0!important;padding:0!important;}
+  body.tsu-form #region-main{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow:visible!important;}
+  body.tsu-form :is(h1,h2,h3,h4,h5){font-family:Onest,"Noto Sans Georgian",system-ui,sans-serif!important;font-weight:600!important;}
+  body.tsu-form #region-main > h2{font-size:28px!important;line-height:1.25!important;margin:0 0 12px!important;padding:0!important;overflow-wrap:anywhere;}
+  body.tsu-form svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+  body.tsu-form #tsu-back{position:static;height:36px;margin:0 0 20px;padding:0 12px 0 8px;background:none;color:var(--muted)!important;box-shadow:none;border-radius:var(--r);font-weight:500;}
+  body.tsu-form #tsu-back:hover{background:var(--raise);color:var(--text)!important;}
+  body.tsu-form :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px;box-shadow:none!important;}
+  body.tsu-form .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px!important;border-radius:var(--r)!important;font:500 15px Onest,"Noto Sans Georgian",system-ui,sans-serif!important;
+    box-shadow:none!important;transition:background-color .15s,border-color .15s;}
+  body.tsu-form .btn-primary:hover{background:color-mix(in srgb,var(--acc) 88%,var(--text))!important;}
+  body.tsu-form .btn-secondary:hover{border-color:var(--muted)!important;}
+  /* Dates, and how long is left */
+  body.tsu-form .activity-header{background:none!important;border:0!important;padding:0!important;margin:0!important;max-width:none!important;}
+  body.tsu-form .activity-information{background:none!important;border:0!important;padding:0!important;margin:0!important;}
+  body.tsu-form .activity-dates{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 24px!important;padding:0!important;border:0!important;font-size:15px;}
+  body.tsu-form .activity-dates strong{font-weight:500;}
+  body.tsu-form .tsu-left{display:inline-block;margin-left:6px;padding:0 8px;border-radius:6px;font-weight:600;line-height:22px;font-size:13px;color:var(--text)!important;background:var(--raise);}
+  body.tsu-form .tsu-left.soon{color:var(--warn)!important;background:color-mix(in srgb,var(--warn) 14%,transparent);}
+  body.tsu-form .tsu-left.late{color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 14%,transparent);}
+  /* The task text, foldable */
+  body.tsu-form .tsu-card, body.tsu-form form.mform > fieldset, body.tsu-form .submitforgrading{display:block;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:calc(var(--r) + 6px)!important;margin:0 0 16px!important;padding:20px 24px!important;}
+  body.tsu-form .tsu-card summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:600;font-size:17px;border-radius:4px;}
+  body.tsu-form .tsu-card summary::-webkit-details-marker{display:none;}
+  body.tsu-form .tsu-card summary svg{margin-left:auto;color:var(--muted);transition:transform .2s;}
+  body.tsu-form .tsu-card[open] summary svg{transform:rotate(90deg);}
+  body.tsu-form .tsu-card .activity-description, body.tsu-form .tsu-card .box{border:0!important;margin:0!important;padding:0!important;background:none!important;}
+  body.tsu-form .tsu-card .activity-description{margin-top:12px!important;font-size:15px;line-height:1.6;overflow-wrap:break-word;}
+  body.tsu-form .tsu-card .activity-description p{margin:0 0 10px;}
+  body.tsu-form .tsu-card img{max-width:100%;height:auto;}
+  body.tsu-form .tsu-file{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--raise);color:var(--text)!important;text-decoration:none!important;overflow-wrap:anywhere;}
+  body.tsu-form .tsu-file:hover{background:color-mix(in srgb,var(--raise) 80%,var(--text) 8%);}
+  body.tsu-form .tsu-file b{flex:none;min-width:40px;text-align:center;font-size:11px;font-weight:600;line-height:24px;border-radius:6px;color:color-mix(in srgb,var(--tc) var(--tmix),var(--text));background:color-mix(in srgb,var(--tc) 16%,transparent);}
+  body.tsu-form .tsu-file svg{margin-left:auto;color:var(--muted);}
+  /* The form: label above its field, one column */
+  body.tsu-form :is(.editsubmissionform,.submitforgrading form,.box.boxaligncenter){background:none!important;border:0!important;padding:0!important;margin:0!important;}
+  body.tsu-form form.mform fieldset > .d-flex:first-of-type{margin:0 0 16px!important;}
+  body.tsu-form .ftoggler h3, body.tsu-form .submitforgrading h3{font-size:17px!important;line-height:1.4!important;margin:0 0 4px!important;padding:0!important;}
+  body.tsu-form .ftoggler .btn-icon{min-height:32px;width:32px;padding:0!important;margin-right:8px!important;background:var(--raise)!important;border:0!important;color:var(--muted)!important;}
+  body.tsu-form .ftoggler .btn-icon :is(i,span){background:none!important;color:inherit!important;margin:0!important;}
+  body.tsu-form.tsu-one .ftoggler .fheader{display:none!important;}
+  body.tsu-form .fcontainer, body.tsu-form form.mform{padding:0!important;}
+  body.tsu-form .fitem.row{display:block!important;margin:0 0 20px!important;}
+  body.tsu-form .fcontainer > .fitem:last-child{margin-bottom:0!important;}
+  body.tsu-form .fitem.row > [class*="col-md-"]{width:100%!important;max-width:none!important;flex:none!important;padding:0!important;}
+  body.tsu-form .fitem.row > .col-form-label{margin-bottom:8px;font-weight:500;}
+  body.tsu-form .fitem.row > .col-form-label:not(:has(label,span,img,a)){display:none!important;}
+  body.tsu-form .felement > p{margin:16px 0 8px;width:100%;color:var(--muted);font-size:14px;}
+  body.tsu-form .form-check{gap:10px;align-items:flex-start;padding:0!important;}
+  body.tsu-form .form-check input[type=checkbox]{position:static!important;width:20px;height:20px;margin:2px 0 0!important;flex:none;float:none;accent-color:var(--acc);}
+  body.tsu-form .form-check input[type=checkbox]:checked{background-color:var(--acc)!important;border-color:var(--acc)!important;}
+  body.tsu-form .invalid-feedback{color:var(--bad)!important;font-size:14px;}
+  body.tsu-form .is-invalid{border-color:var(--bad)!important;}
+  body.tsu-form .tox-tinymce{border:1px solid var(--line)!important;border-radius:var(--r)!important;}
+  /* Moodle's upload box */
+  body.tsu-form .filemanager .fp-restrictions{text-align:left;margin:-4px 0 12px;font-size:14px;color:var(--muted);}
+  body.tsu-form .filemanager .fp-navbar{background:none!important;border:0!important;box-shadow:none!important;}
+  body.tsu-form .filemanager-toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:0 0 12px;overflow:visible;}
+  body.tsu-form .filemanager.fm-loading .filemanager-toolbar, body.tsu-form .fitem.disabled .filemanager-toolbar{display:none;}
+  body.tsu-form .filemanager .fp-toolbar{float:none;display:flex;flex-wrap:wrap;gap:8px;}
+  body.tsu-form .filemanager .fp-toolbar > div{float:none;margin:0;}
+  body.tsu-form .filemanager .fp-toolbar .btn, body.tsu-form .filemanager .fp-viewbar .btn{min-height:36px;padding:0 12px!important;font-size:14px!important;margin:0!important;}
+  body.tsu-form .filemanager .btn .icon{margin:0!important;width:auto;height:auto;font-size:14px;}
+  body.tsu-form .filemanager .fp-viewbar .btn{border-radius:0!important;margin-left:-1px!important;}
+  body.tsu-form .filemanager .fp-viewbar .btn:first-child{border-radius:var(--r) 0 0 var(--r)!important;}
+  body.tsu-form .filemanager .fp-viewbar .btn:last-child{border-radius:0 var(--r) var(--r) 0!important;}
+  body.tsu-form .filemanager .fp-viewbar .btn.checked{background:var(--acc-soft)!important;color:var(--acc-text)!important;}
+  body.tsu-form .filemanager.fm-noitems .fp-viewbar, body.tsu-form .filemanager.fm-noitems .fp-toolbar .tsu-pickw,
+  body.tsu-form .filemanager.fm-maxfiles .tsu-pickw{display:none!important;}
+  body.tsu-form .filemanager .fp-pathbar{padding:0 0 8px;font-size:14px;}
+  body.tsu-form .filemanager .fp-pathbar .fp-path-folder{background:none!important;margin:0;height:auto;}
+  body.tsu-form .filemanager .fp-pathbar .fp-path-folder-name{margin:0;}
+  body.tsu-form .filemanager .fp-pathbar .fp-path-folder + .fp-path-folder::before{content:"/";margin:0 8px;color:var(--faint);}
+  body.tsu-form .filemanager .fp-pathbar:not(:has(.fp-path-folder + .fp-path-folder)){display:none;}
+  body.tsu-form .filemanager-container{position:relative;min-height:216px;background:var(--bg)!important;border:0!important;border-radius:var(--r)!important;}
+  body.tsu-form .filemanager .fp-content{background:none!important;min-height:216px;padding:8px;}
+  body.tsu-form .filemanager.fm-noitems .fm-empty-container{inset:0;padding:16px;border:2px dashed color-mix(in srgb,var(--muted) 55%,transparent);border-radius:var(--r);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:14px;}
+  body.tsu-form .filemanager.fm-noitems .dndupload-inprogress .fm-empty-container{display:none;}
+  body.tsu-form .fm-empty-container :is(.dndupload-arrow,br){display:none!important;}
+  body.tsu-form .filemanager-container .dndupload-target{inset:0;padding:0;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--acc) 14%,var(--bg))!important;
+    border:2px dashed var(--acc)!important;border-radius:var(--r);box-shadow:none;color:var(--text);font-weight:500;z-index:2;}
+  body.tsu-form.dndsupported .dndupload-ready .dndupload-target, .dndsupported body.tsu-form .dndupload-ready .dndupload-target{display:flex;}
+  body.tsu-form .filemanager .dndupload-target :is(.dndupload-arrow,br){display:none!important;}
+  body.tsu-form .dndupload-progressbars{padding:16px;font-size:14px;}
+  body.tsu-form .dndupload-progressbars .progress, body.tsu-form .dndupload-progressbars progress{width:100%;height:8px;margin:6px 0 12px;border-radius:4px;background:var(--raise)!important;accent-color:var(--acc);}
+  body.tsu-form .progress-bar{background:var(--acc)!important;color:transparent;}
+  body.tsu-form .filemanager .fp-iconview .fp-file{margin:6px;width:128px;}
+  body.tsu-form .filemanager .fp-iconview .fp-file > a.d-block{display:block;border-radius:var(--r);padding:8px;color:var(--text)!important;text-decoration:none!important;}
+  body.tsu-form .filemanager .fp-iconview .fp-file > a.d-block:hover{background:var(--raise);}
+  body.tsu-form .filemanager .fp-iconview .fp-thumbnail{min-width:0;width:100%!important;min-height:0;height:96px!important;line-height:96px;border:0!important;background:none!important;box-shadow:none!important;}
+  body.tsu-form .filemanager .fp-iconview .fp-thumbnail img{border:0!important;background:none!important;box-shadow:none!important;max-height:80px!important;}
+  body.tsu-form .filemanager .fp-iconview .fp-filename-field{position:static;height:auto;margin:0;overflow:hidden!important;}
+  body.tsu-form .filemanager .fp-iconview .fp-filename{min-width:0;width:auto!important;padding:4px 0 0;background:none!important;font-size:14px;line-height:1.35;color:var(--text);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;white-space:normal!important;overflow-wrap:anywhere;}
+  body.tsu-form .filemanager .fp-contextmenu.btn{display:none;min-height:28px;width:28px;padding:0!important;background:var(--raise)!important;border-color:var(--line)!important;color:var(--text)!important;}
+  body.tsu-form .filemanager .fp-iconview .fp-folder.fp-hascontextmenu .fp-contextmenu{display:flex;right:4px;bottom:auto;top:4px;}
+  body.tsu-restyle :is(.filemanager,.file-picker) .yui3-datatable-header{background:none!important;color:var(--muted)!important;border-color:var(--line)!important;}
+  body.tsu-restyle :is(.filemanager,.file-picker) :is(.yui3-datatable-odd,.yui3-datatable-even) .yui3-datatable-cell{background:none!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle :is(.filemanager,.file-picker) .yui3-datatable-table{border-color:var(--line)!important;}
+  body.tsu-restyle .form-filetypes-descriptions small{color:var(--muted)!important;}
+  body.tsu-form .tsu-types{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:0;padding:0;list-style:none;}
+  body.tsu-form .tsu-types li{padding:0 8px;line-height:24px;border-radius:6px;font-size:13px;color:var(--muted);background:var(--raise);}
+  /* Save and Cancel stay in reach */
+  body.tsu-form form.mform > #fgroup_id_buttonar{position:sticky;bottom:0;z-index:5;margin:0!important;padding:12px 0 calc(12px + env(safe-area-inset-bottom))!important;border:0!important;background:var(--bg)!important;}
+  body.tsu-form .submitforgrading form.mform > #fgroup_id_buttonar{position:static;background:none!important;padding-bottom:0!important;}
+  body.tsu-form #fgroup_id_buttonar .d-flex{gap:8px;}
+  body.tsu-form #fgroup_id_buttonar .fitem{margin:0!important;}
+  body.tsu-form #fgroup_id_buttonar input.btn{min-height:44px;padding:0 20px!important;}
+  body.tsu-form #fgroup_id_buttonar input.btn[name="cancel"]{background:none!important;border-color:transparent!important;color:var(--muted)!important;}
+  body.tsu-form #fgroup_id_buttonar input.btn[name="cancel"]:hover{background:var(--raise)!important;color:var(--text)!important;}
+  @media (hover:none){body.tsu-form .fm-empty-container .dndupload-message{display:none!important;}}
+  @media (max-width:600px){
+    body.tsu-form #maincontainer{padding:16px 12px 24px!important;}
+    body.tsu-form #region-main > h2{font-size:22px!important;}
+    body.tsu-form .tsu-left{display:block;width:max-content;margin:4px 0 0;}
+    body.tsu-form .tsu-card, body.tsu-form form.mform > fieldset, body.tsu-form .submitforgrading{padding:16px!important;}
+    body.tsu-form #fgroup_id_buttonar .fitem:not(.btn-cancel){flex:1;}
+    body.tsu-form #fgroup_id_buttonar .fitem:not(.btn-cancel) :is(span,input.btn-primary){display:block;width:100%;}
+    body.tsu-form .filemanager .fp-iconview{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));}
+    body.tsu-form .filemanager .fp-iconview .fp-file{width:auto;margin:2px;}
+  }
+  @media (prefers-reduced-motion:reduce){body.tsu-form *{transition:none!important;}}
+  /* Moodle's pop-up windows: file details, upload, questions */
+  body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-wrap{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 24px 64px rgba(0,0,0,.4)!important;overflow:hidden;}
+  body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-fullscreen .moodle-dialogue-wrap{border-radius:0!important;overflow:auto;}
+  body.tsu-restyle .moodle-dialogue-base :is(.moodle-dialogue-hd,.moodle-dialogue-bd,.moodle-dialogue-ft){background:none!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-hd{display:flex!important;align-items:center;gap:12px;min-height:56px;padding:8px 8px 8px 20px!important;}
+  body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-hd .yui3-widget-buttons{position:static!important;margin-left:auto;}
+  body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-bd{padding:16px 20px!important;}
+  body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-hd, body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-hd :is(h1,h2,h3,h4,h5){font:600 17px/1.4 Onest,"Noto Sans Georgian",system-ui,sans-serif!important;margin:0;overflow-wrap:anywhere;}
+  body.tsu-restyle .moodle-dialogue-base .closebutton{color:var(--muted)!important;background:none!important;text-shadow:none;opacity:1;}
+  body.tsu-restyle .moodle-dialogue-base .moodle-dialogue-lightbox{background:#000!important;}
+  body.tsu-restyle .file-picker :is(.fp-content,.fp-navbar,.fp-repo-items,.fp-iconview .fp-filename), body.tsu-restyle .moodle-dialogue-base .filemanager{background:none!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle :is(.filemanager,.file-picker).fp-select .fp-thumbnail{background:var(--raise)!important;border-color:var(--line)!important;box-shadow:none!important;}
+  body.tsu-restyle .file-picker .fp-repo.active a, body.tsu-restyle .file-picker .nav-link.active{background:var(--acc-soft)!important;color:var(--text)!important;border-radius:var(--r);}
+  body.tsu-restyle :is(.filemanager,.file-picker).fp-select .fp-thumbnail img{border:0!important;background:none!important;box-shadow:none!important;}
+  body.tsu-restyle .moodle-dialogue-base .btn-cancel{background:var(--raise)!important;color:var(--text)!important;border-color:var(--line)!important;}
+  body.tsu-restyle :is(.filemanager,.file-picker) :is(.yui3-datatable,.yui3-datatable-cell,.yui3-datatable-header,.ygtvlabel){font-family:inherit!important;font-size:14px;}
+  body.tsu-restyle .fp-info{color:var(--muted);}
   #tsu-back{position:fixed;left:16px;bottom:16px;z-index:99999;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;
     background:var(--acc);color:var(--on-acc)!important;font:600 14px Onest,"Noto Sans Georgian",system-ui,sans-serif;text-decoration:none!important;box-shadow:0 8px 24px rgba(0,0,0,.3);}
   #tsu-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
@@ -6598,6 +6735,11 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
    * Newest first. Add an entry here with every version bump.
    * ------------------------------------------------------------------ */
   const CHANGES = [
+    { v: '0.18.0', items: [{
+      en: 'New page for handing in assignments: pick your files with one click, see how long is left, and Save stays in reach.',
+      ka: 'დავალების ჩაბარების ახალი გვერდი: ფაილებს ერთი დაჭერით ირჩევ, ხედავ, რამდენი დრო დარჩა, შენახვის ღილაკი კი ყოველთვის ხელთ გაქვს.',
+      fr: 'Nouvelle page pour rendre un devoir : choisissez vos fichiers en un clic, voyez le temps restant, et le bouton Enregistrer reste à portée.',
+      ru: 'Новая страница сдачи заданий: файлы выбираются одним нажатием, видно, сколько осталось времени, а кнопка сохранения всегда под рукой.' }] },
     { v: '0.17.8', items: [{
       en: 'Fixed: the dashboard shows its own font again. Since 0.17.4, fast start had been blocking it.',
       ka: 'გასწორდა: მთავარ გვერდს ისევ თავისი შრიფტი აქვს. 0.17.4 ვერსიიდან მას სწრაფი გახსნა ბლოკავდა.',
@@ -7616,9 +7758,94 @@ iframe.pdf{flex:1;border:0;width:100%;background:#fff}
       const idIn = form.form && form.form.querySelector('input[name="id"]');
       const cm = +(params.get('id') || (idIn && idIn.value) || 0);
       document.body.classList.add('tsu-form');
+      try { dressHandIn(form.form); } catch (e) { noteError(e && e.message); console.error('[tsu-renovate]', e); }
       if (cm) { back.href = ROOT + '/mod/assign/view.php?id=' + cm; back.lastChild.textContent = t('backToAssign'); }
     }
-    document.body.appendChild(back);
+    const region = document.body.classList.contains('tsu-form') && document.getElementById('region-main');
+    if (region) region.prepend(back); else document.body.appendChild(back);
+  }
+
+  // "Wednesday, 30 December 2026, 12:00 AM" as Moodle writes it in English or Georgian, to seconds; 0 if unsure
+  function moodleDate(txt) {
+    const EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    const KA = ['იანვარ', 'თებერვ', 'მარტ', 'აპრილ', 'მაის', 'ივნის', 'ივლის', 'აგვისტ', 'სექტემბ', 'ოქტომბ', 'ნოემბ', 'დეკემბ'];
+    const low = (txt || '').toLowerCase();
+    const mon = EN.findIndex((m, i) => low.includes(m) || low.includes(KA[i]));
+    const y = /\b(20\d\d)\b/.exec(low), tm = /(\d{1,2}):(\d{2})\s*([ap]m)?/.exec(low);
+    const d = /(?:^|\D)([0-3]?\d)(?![\d:])/.exec(tm ? low.replace(tm[0], ' ') : low);
+    if (mon < 0 || !y || !d || !+d[1]) return 0;
+    let hr = tm ? +tm[1] : 0;
+    if (tm && tm[3]) hr = hr % 12 + (tm[3] === 'pm' ? 12 : 0);
+    return Date.UTC(+y[1], mon, +d[1], hr - 4, tm ? +tm[2] : 0) / 1000; // Tbilisi time, UTC+4
+  }
+
+  // The page for handing in work. The form and its upload box stay Moodle's own; this arranges what is around them
+  function dressHandIn(form) {
+    const region = document.getElementById('region-main');
+    if (region.querySelectorAll('form.mform > fieldset').length < 2) document.body.classList.add('tsu-one');
+
+    // How long is left, next to the due date
+    const dates = region.querySelector('[data-region="activity-dates"], .activity-dates');
+    const rows = dates ? [...dates.children] : [];
+    const due = rows.length > 1 ? rows[rows.length - 1] : rows.find((x) => /due|clos|ვადა|ჩაბარ|დასრულ|დაიხურ/i.test(clean(x)));
+    const at = due ? moodleDate(clean(due)) : 0;
+    if (at) {
+      const left = at - NOW();
+      due.append(h('span', { class: 'tsu-left' + (left < 0 ? ' late' : left < 86400 * 2 ? ' soon' : '') }, left < 0 ? t('overdue') : fmtRel(at)));
+    }
+
+    // The task text folds away; its files become rows
+    const intro = region.querySelector('.activity-description');
+    if (intro && (clean(intro) || intro.querySelector('img, iframe'))) {
+      const files = assignFiles(intro);
+      const card = h('details', { class: 'tsu-card' }, h('summary', null, t('assignInfo'), icon('chev')));
+      card.open = clean(intro).length < 900;
+      intro.before(card);
+      card.append(intro);
+      if (files.length) {
+        intro.querySelectorAll('[id^="assign_files_tree"]').forEach((x) => { x.style.display = 'none'; });
+        files.forEach((f) => {
+          const ty = TYPE_INFO[guessType(f.name)] || TYPE_INFO.unknown;
+          card.append(h('a', { class: 'tsu-file', href: f.url, title: t('download') }, h('b', { vars: { '--tc': ty[1] } }, ty[0]), h('span', null, f.name), icon('download')));
+        });
+      }
+    }
+
+    form.querySelectorAll('.filemanager').forEach((fm) => {
+      const field = fm.closest('.felement') || fm.parentElement;
+      // Accepted types: every ending once, the usual ones first
+      const list = field.querySelector('.form-filetypes-descriptions');
+      const ends = list ? [...new Set([...list.querySelectorAll('small')].flatMap((x) => clean(x).split(/[\s,]+/)).filter((x) => /^\.\w+$/.test(x)))] : [];
+      if (ends.length) {
+        const usual = ['.pdf', '.docx', '.doc', '.pptx', '.xlsx', '.zip', '.rar', '.7z'];
+        const rank = (x) => (usual.includes(x) ? usual.indexOf(x) : 99);
+        list.replaceWith(h('ul', { class: 'tsu-types' }, [...ends].sort((a, b) => rank(a) - rank(b)).map((x) => h('li', null, x))));
+      }
+
+      // Moodle's icon-only buttons get words
+      const add = fm.querySelector('.fp-btn-add a');
+      if (add) add.title = t('moreSrc');
+      fm.querySelectorAll('.fp-toolbar a[title]').forEach((a) => a.append(h('span', null, a.title)));
+
+      // One click to pick files, instead of Moodle's upload window. They are handed to Moodle's own
+      // drag-and-drop upload; if it doesn't take them, Moodle's window opens as before.
+      const box = fm.querySelector('.filemanager-container'), bar = fm.querySelector('.fp-toolbar'), empty = fm.querySelector('.fm-empty-container');
+      if (!box || !bar || !empty || !add) return;
+      const touch = matchMedia('(hover: none)').matches;
+      const input = h('input', { type: 'file', multiple: true, tabindex: '-1', 'aria-hidden': 'true', style: { display: 'none' }, accept: ends.length && !touch ? ends.join(',') : null });
+      document.body.append(input); // outside the form, so it is never sent with it
+      input.addEventListener('change', () => {
+        const dt = new DataTransfer();
+        [...input.files].forEach((f) => dt.items.add(f));
+        input.value = '';
+        if (!dt.files.length) return;
+        const taken = !box.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+        if (!taken) add.click();
+      });
+      const pick = () => h('button', { type: 'button', class: 'btn btn-primary', onclick: () => input.click() }, icon('plus'), t('pickFiles'));
+      empty.prepend(pick());
+      bar.prepend(h('div', { class: 'tsu-pickw' }, pick()));
+    });
   }
 
   if (classicMode) {
